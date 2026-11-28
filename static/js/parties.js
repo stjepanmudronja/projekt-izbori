@@ -140,11 +140,98 @@ function renderPartyDetail(d) {
             </table></div>
         </div>` : `<div class="alert alert-light">Stranka nije pronađena ni na jednoj izbornoj listi u bazi.
             Male i lokalne stranke često nastupaju pod drugim nazivom ili samo u koaliciji.</div>`}
+        <div id="partyPeople"></div>
         <div class="party-source">${PARTY_SOURCE_HTML}</div>`;
     box.style.display = '';
     document.getElementById('partyBack').addEventListener('click', () => closeParty({ push: true }));
     renderPartyChart(d);
+    loadPartyPeople(d.registry_number);
 }
+
+// ---- Vjernost i prelasci: the party's medal holders, who left and who joined ----
+// /api/stranke/<n>/ljudi (webapp/switchers.py party_people), fetched after the
+// page is drawn: the first read after a data change builds every party path.
+const _pp = { data: null, tab: 'loyal', elected: true, n: null };
+
+async function loadPartyPeople(n) {
+    _pp.n = n;
+    const box = document.getElementById('partyPeople');
+    box.innerHTML = '<div class="card p-3 mb-3 text-muted small"><span class="spinner-border spinner-border-sm me-2"></span>Učitavam vjernost i prelaske…</div>';
+    let d;
+    try {
+        d = await fetch(`/api/stranke/${n}/ljudi`).then(r => r.json());
+    } catch (e) {
+        box.innerHTML = '';
+        return;
+    }
+    if (_pp.n !== n || !document.getElementById('partyPeople')) return;
+    _pp.data = d;
+    if (!d.loyal.length && !d.left.length && !d.joined.length) { box.innerHTML = ''; return; }
+    renderPartyPeople();
+}
+
+function renderPartyPeople() {
+    const d = _pp.data;
+    const box = document.getElementById('partyPeople');
+    const pick = rows => rows.filter(r => !_pp.elected || r.elected);
+    const loyal = pick(d.loyal), left = pick(d.left), joined = pick(d.joined);
+    const tabs = [['loyal', 'Vjerni stranci', loyal.length, 'bi-award-fill'],
+                  ['left', 'Otišli', left.length, 'bi-box-arrow-right'],
+                  ['joined', 'Došli', joined.length, 'bi-box-arrow-in-right']];
+    const party = p => p.registry_number
+        ? `<a href="#" class="party-people-party" data-reg="${p.registry_number}" title="${escapeHtml(p.name)}">${escapeHtml(p.label)}</a>`
+        : `<span title="${escapeHtml(p.name)}">${escapeHtml(p.label)}</span>`;
+    const who = r => `${personLinkHtml(r.name, r.person_id)}${r.label ? ` <span class="text-muted small">${escapeHtml(r.label)}</span>` : ''}`;
+    let body;
+    if (_pp.tab === 'loyal') {
+        body = loyal.length ? `<table class="table table-sm mb-0"><thead><tr><th>Političar</th><th>Uz stranku</th><th class="text-end">Izbora</th><th>Prije</th></tr></thead><tbody>
+            ${loyal.slice(0, 200).map(r => `<tr><td>${who(r)} <i class="bi bi-award-fill ${r.kind === 'career' ? 'loyalty-gold' : 'text-secondary'}" title="${r.kind === 'career' ? 'Cijelu karijeru' : 'Od ' + r.from + '.'}"></i></td>
+                <td>${r.from}.–${r.to}.</td><td class="text-end">${r.elections}</td>
+                <td class="small text-muted">${r.before ? escapeHtml(r.before) : 'cijelu karijeru'}</td></tr>`).join('')}
+            </tbody></table>${loyal.length > 200 ? `<div class="small text-muted p-2">Prikazano prvih 200 od ${loyal.length}.</div>` : ''}`
+            : '<div class="text-muted small p-3">Nitko.</div>';
+    } else {
+        const rows = _pp.tab === 'left' ? left : joined;
+        const by = {};
+        rows.forEach(r => { const k = r.party.label; (by[k] = by[k] || { p: r.party, n: 0 }).n++; });
+        const chips = Object.values(by).sort((a, b) => b.n - a.n || a.p.label.localeCompare(b.p.label, 'hr')).slice(0, 12)
+            .map(x => `<span class="badge text-bg-light border me-1 mb-1">${escapeHtml(x.p.label)} <b>${x.n}</b></span>`).join('');
+        body = rows.length ? `<div class="px-3 pt-2">${chips}</div><table class="table table-sm mb-0"><thead><tr><th>Političar</th><th>Godina</th>
+            <th>${_pp.tab === 'left' ? 'Prešao/la u' : 'Došao/la iz'}</th></tr></thead><tbody>
+            ${rows.slice(0, 200).map(r => `<tr><td>${who(r)}</td><td>${r.year}.</td><td>${party(r.party)}</td></tr>`).join('')}
+            </tbody></table>${rows.length > 200 ? `<div class="small text-muted p-2">Prikazano prvih 200 od ${rows.length}.</div>` : ''}`
+            : '<div class="text-muted small p-3">Nitko.</div>';
+    }
+    box.innerHTML = `<div class="card p-0 mb-3">
+        <div class="p-3 pb-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <h6 class="fw-bold mb-0 me-auto">Vjernost i prelasci</h6>
+                <div class="form-check form-switch mb-0 small">
+                    <input class="form-check-input" type="checkbox" id="ppElected" ${_pp.elected ? 'checked' : ''}>
+                    <label class="form-check-label" for="ppElected">samo barem jednom izabrani</label>
+                </div>
+            </div>
+            <small class="text-muted">Vjerni: medalja vjernosti — ista stranka posljednjih deset godina, i dalje na izborima (zlatna: cijelu karijeru).
+            Otišli i došli: prelasci kao na stranici <a href="/prelasci" class="pp-switchers">Prelasci</a>, iz lista na izborima za Sabor i Europski parlament, popisa zastupnika i predlagatelja načelnika, gradonačelnika i župana (2009.–2025.).
+            ${d.lineage ? `Ranija registracija iste stranke: prikazano kao ${escapeHtml(d.label)}.` : ''}</small>
+            <div class="btn-group btn-group-sm mt-2" id="ppTabs">${tabs.map(([k, t, n, icon]) =>
+                `<button type="button" class="btn btn-outline-secondary${_pp.tab === k ? ' active' : ''}" data-pp-tab="${k}"><i class="bi ${icon} me-1"></i>${t} (${n.toLocaleString('hr-HR')})</button>`).join('')}</div>
+        </div>
+        <div class="table-responsive party-people-table">${body}</div>
+    </div>`;
+}
+
+document.addEventListener('click', e => {
+    const t = e.target.closest('[data-pp-tab]');
+    if (t) { _pp.tab = t.dataset.ppTab; renderPartyPeople(); return; }
+    const a = e.target.closest('.party-people-party');
+    if (a) { e.preventDefault(); openParty(+a.dataset.reg, { push: true }); return; }
+    const s = e.target.closest('.pp-switchers');
+    if (s) { e.preventDefault(); activateModule('analytics-switchers', { pushState: true, focusInput: false }); }
+});
+document.addEventListener('change', e => {
+    if (e.target.id === 'ppElected') { _pp.elected = e.target.checked; renderPartyPeople(); }
+});
 
 function renderPartyChart(d) {
     if (_partyChart) { _partyChart.destroy(); _partyChart = null; }

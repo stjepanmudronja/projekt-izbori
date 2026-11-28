@@ -31,6 +31,7 @@ PAGE_META = {
     'zene-u-politici': ('Žene u politici', 'Koliko je žena među kandidatima i izabranima na hrvatskim izborima: Sabor, Europski parlament, predsjednik, gradonačelnici i župani, po godinama i strankama.'),
     'ponovni-izbor': ('Ponovni izbor', 'Dobivaju li načelnici, gradonačelnici i župani ponovno izbore? Svi lokalni izbori od 2009.: tko je ponovno izabran, tko je izgubio i tko je na dužnosti od 2009.'),
     'prelasci': ('Prelasci između stranaka', 'Političari koji su na izborima za Sabor, Europski parlament, načelnika, gradonačelnika ili župana nastupili za jednu stranku, a zatim za drugu: tko je prešao, iz koje stranke u koju i kada.'),
+    'pokrivenost-podataka': ('Pokrivenost podataka', 'Što baza sadrži za svake izbore od 1990. do danas: do koje su razine objavljeni rezultati, jesu li poznati kandidati i izabrani, i što nedostaje.'),
 }
 
 _SMALL = {'i', 'u', 'na', 'za', 'od', 'do', 's', 'sa', 'iz', 'po', 'pri', 'de', 'di', 'la', 'del'}

@@ -16,7 +16,7 @@ from collections import defaultdict
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from elections.importers.name_utils import normalize_person_name, parse_person_name
-from elections.models import Person, Candidacy, ParliamentMember
+from elections.models import Candidacy, County, Municipality, ParliamentMember, Person
 
 
 # (canonical name, variant name, evidence). The canonical is the fuller name —
@@ -50,6 +50,29 @@ KNOWN_ALIASES = [
     ('DARKO BAN', 'DARKO BAN inž.građ',
      'načelnik candidate in Bedekovčina 2013-2025 (2017 with "inž.građ" in the '
      'name column), confirmed the same person'),
+    # A typo, not a fuller name: the 2009 report prints the Pakrac runoff
+    # candidate "HRUŠKA", round 1 and the 2013 results "HUŠKA" (same titles,
+    # same race; set_local_nominators already pairs the two lists).
+    ('DAVOR HUŠKA', 'DAVOR HRUŠKA',
+     'gradonačelnik candidate of Pakrac 2009 (both rounds) and 2013'),
+    # From the local nominators (set_local_nominators): the same načelnik /
+    # gradonačelnik / župan race in different years, never both in one
+    # election, under the same or a compatible nominating party; the name
+    # differs by a married surname, a middle name or a nickname.
+    ('ANITA CURIŠ KROK', 'ANITA KROK', 'načelnica candidate of Konjščina 2021 and 2025, SDP both times'),
+    ('GLORIJA PALISKA BOLTERSTEIN', 'GLORIJA PALISKA', 'načelnica candidate of Raša 2013-2021, IDS each time'),
+    ('IRENA MIKIĆ BREZINA', 'IRENA MIKIĆ', 'načelnica candidate of Trnava 2009-2025'),
+    ('JOSIP ĆALETA CAR', 'JOSIP ČALETA', 'načelnik candidate of Bilice 2013-2021 (2013/2017 print Č for Ć)'),
+    ('MARINA LOVRIĆ MERZEL', 'MARINA LOVRIĆ', 'SDP-led župan candidate of Sisačko-moslavačka 2009 and 2013'),
+    ('MARINA STAŽIĆ PRANJIĆ', 'MARINA PRANJIĆ', 'načelnica candidate of Štitar 2017-2025, HDZ each time'),
+    ('MLADENKA MIKULEC ŠIMUNEC', 'MLADENKA MIKULEC', 'načelnica candidate of Mače 2017-2025, SDP each time'),
+    ('NATAŠA DELONGA POPARIĆ', 'NATAŠA POPARIĆ', 'SDP gradonačelnica candidate of Sinj 2009 and 2025'),
+    ('VIŠESLAV JURE DOKOZA', 'VIŠESLAV DOKOZA', 'načelnik candidate of Starigrad 2013, 2021 and 2025'),
+    ('VLATKA CRNIĆ FIKET', 'VLATKA CRNIĆ', 'HSS-SDP načelnica candidate of Desinić 2013, 2021 and 2025'),
+    ('ŽELIMIR FRANULOVIĆ TRENTA', 'ŽELIMIR FRANULOVIĆ', 'SDP-led načelnik candidate of Blato 2009-2021'),
+    ('ŽELJKO DŽOIĆ ROKA', 'ŽELJKO DŽOIĆ', 'gradonačelnik candidate of Županja 2013 and 2017 ("Roka" a nickname)'),
+    # Not a fuller name: a degree in the name column, as Cickaj's.
+    ('KREŠIMIR GOLUBIĆ', 'KREŠIMIR GOLUBIĆ MBA', 'gradonačelnik candidate of Ivanić-Grad 2017 and 2025'),
 ]
 
 
@@ -74,6 +97,9 @@ KNOWN_SPELLINGS = {
     'SREĆKO BLAŽIČKO': 'confirmed by the data\'s owner; načelnik of Kumrovec, '
                        'printed "SREČKO" in lokalni 2005 and 2017',
 }
+
+
+EXEC_RACES = ('local_mayor', 'local_city_mayor', 'local_county_prefect')
 
 
 class Command(BaseCommand):
@@ -249,7 +275,9 @@ class Command(BaseCommand):
         known = {v for _, v, _ in KNOWN_ALIASES} | {c for c, _, _ in KNOWN_ALIASES}
         by_ends = defaultdict(list)
         by_head = defaultdict(list)
-        for person in Person.objects.all():
+        # Labelled rows are curated splits (split_persons); a merge only finds
+        # unlabelled ones, so suggesting a labelled row would merge another.
+        for person in Person.objects.filter(disambiguation=''):
             tokens = (person.normalized_name or '').split()
             if len(tokens) >= 2:
                 by_ends[(tokens[0], tokens[-1])].append((person, tokens))
@@ -266,20 +294,50 @@ class Command(BaseCommand):
                             continue
                         pairs[(short.pk, long.pk)] = (short, long)
 
-        for short, long in sorted(pairs.values(), key=lambda pr: pr[0].normalized_name):
-            a, b = self._elections(short), self._elections(long)
-            overlap = sorted(a & b)
+        # The local nominators' evidence: the same načelnik / gradonačelnik /
+        # župan race in different years is the strongest sign of one person.
+        def verdict(short, long):
+            overlap = sorted(self._elections(short) & self._elections(long))
+            same_race = sorted(set(self._exec_races(short)) & set(self._exec_races(long)))
+            return overlap, same_race
+        rows = [(short, long, *verdict(short, long)) for short, long in pairs.values()]
+        rows.sort(key=lambda r: (not (r[3] and not r[2]), r[0].normalized_name))
+        for short, long, overlap, same_race in rows:
+            races = self._exec_races(short) | self._exec_races(long)
             self.stdout.write(
-                f"\n  {self._name(short)} {sorted(a)}"
-                f"\n  {self._name(long)} {sorted(b)}"
+                f"\n  {self._name(short)} {sorted(self._elections(short))}"
+                f"\n  {self._name(long)} {sorted(self._elections(long))}"
                 f"\n     same election as both: {overlap or 'none'}"
                 f"{'  <- likely DIFFERENT people' if overlap else ''}"
+                + (f"\n     same local executive race: {', '.join(races[k] for k in same_race)}"
+                   f"{'  <- likely the SAME person' if not overlap else ''}" if same_race else '')
             )
         self.stdout.write(f"\n{len(pairs)} candidate pair(s) needing review")
 
     @staticmethod
     def _name(person):
         return f'{person.first_name} {person.last_name}'.strip()
+
+    @staticmethod
+    def _exec_races(person):
+        """{(office kind, place pk): label} of the person's načelnik /
+        gradonačelnik / župan races (the district number is the municipality's
+        or the county's pk), with the nominating parties in the label."""
+        out = {}
+        for c in (person.candidacies
+                  .filter(electoral_list__election_round__election__election_type__slug__in=EXEC_RACES)
+                  .select_related('electoral_list__district', 'electoral_list__election_round__election__election_type')
+                  .prefetch_related('electoral_list__parties')):
+            el = c.electoral_list
+            slug = el.election_round.election.election_type.slug
+            if not el.district:
+                continue
+            county = slug == 'local_county_prefect'
+            key = ('c' if county else 'm', el.district.number)
+            place = (County if county else Municipality).objects.filter(pk=el.district.number).values_list('name', flat=True).first()
+            parties = ', '.join(sorted(p.short_name or p.name for p in el.parties.all()))
+            out.setdefault(key, f"{place or el.district.number}{f' [{parties}]' if parties else ''}")
+        return out
 
     @staticmethod
     def _elections(person):

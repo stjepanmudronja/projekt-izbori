@@ -23,6 +23,7 @@ const moduleTitles = {
     'analytics-women': '<i class="bi bi-gender-female me-2"></i>Žene u politici',
     'analytics-incumbency': '<i class="bi bi-arrow-repeat me-2"></i>Ponovni izbor načelnika, gradonačelnika i župana',
     'analytics-switchers': '<i class="bi bi-shuffle me-2"></i>Prelasci između stranaka',
+    'analytics-coverage': '<i class="bi bi-grid-3x3-gap me-2"></i>Pokrivenost podataka',
     parties: '<i class="bi bi-flag me-2"></i>Stranke',
 };
 
@@ -48,6 +49,7 @@ const MODULE_SLUGS = {
     'analytics-women': 'zene-u-politici',
     'analytics-incumbency': 'ponovni-izbor',
     'analytics-switchers': 'prelasci',
+    'analytics-coverage': 'pokrivenost-podataka',
 };
 const SLUG_TO_MODULE = Object.fromEntries(Object.entries(MODULE_SLUGS).map(([k, v]) => [v, k]));
 
@@ -118,6 +120,7 @@ function activateModule(mod, opts) {
     if (mod === 'analytics-women') initWomen();
     if (mod === 'analytics-incumbency') initIncumbency();
     if (mod === 'analytics-switchers') initSwitchers();
+    if (mod === 'analytics-coverage') initCoverage();
     if (mod === 'parties') initPartiesModule();
     if (mod === 'sabor-analysis') initSaborAnalysis();
     if (mod === 'results-lokalni') initLokalniModule();

@@ -315,6 +315,28 @@ class Interactions(BrowserTestCase):
         self.assertIn('SDP', p.js("document.querySelector('.loyalty-note').textContent"))
         self.assertNoErrors(p)
 
+    def test_coverage_page(self):
+        p = self.open('/pokrivenost-podataka')
+        p.wait("document.getElementById('covArea').style.display === '' && document.querySelectorAll('#covMatrix td[data-cov]').length > 50", timeout=60000)
+        self.assertEqual(p.js("document.title"), 'Pokrivenost podataka · Projekt Izbori')
+        self.assertEqual(p.js("document.querySelectorAll('#covMatrix td[data-cov]').length"), p.js("_cov.data.cells.length"))
+        p.js("document.querySelector('#covMatrix td[data-cov=\"sabor:2000\"]').click()")
+        self.assertIn('table-active', p.js("document.querySelector('#covTable tr[data-cov=\"sabor:2000\"]').className"))
+        # A year opens that election's results.
+        p.js("document.querySelector('[data-cov-open=\"eu:2024\"]').click()")
+        p.wait("document.querySelector('#module-results-eu').classList.contains('active')")
+
+    def test_party_people(self):
+        p = self.open('/stranke/88-sdp')
+        p.wait("!!document.querySelector('#ppTabs')", timeout=60000)
+        self.assertIn('Vjerni stranci', p.js("document.querySelector('#ppTabs').textContent"))
+        self.assertTrue(p.js("[...document.querySelectorAll('#partyPeople .bar-label-link')].some(a => a.textContent.includes('Grbin'))"))
+        p.js("document.querySelector('[data-pp-tab=\"left\"]').click()")
+        self.assertGreater(p.js("document.querySelectorAll('#partyPeople tbody tr').length"), 5)
+        shown = p.js("document.querySelectorAll('#partyPeople tbody tr').length")
+        p.js("const c = document.getElementById('ppElected'); c.checked = false; c.dispatchEvent(new Event('change', {bubbles: true}))")
+        self.assertGreaterEqual(p.js("document.querySelectorAll('#partyPeople tbody tr').length"), shown)
+
     def test_switchers_page(self):
         p = self.open('/prelasci')
         p.wait("document.getElementById('swArea').style.display === '' && document.querySelectorAll('#swPeople tr').length > 10", timeout=60000)

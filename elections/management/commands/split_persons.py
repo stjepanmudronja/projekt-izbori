@@ -454,7 +454,8 @@ class Command(BaseCommand):
         by_person = defaultdict(list)
         for c in (Candidacy.objects
                   .select_related('person', 'electoral_list__district',
-                                  'electoral_list__election_round__election__election_type')):
+                                  'electoral_list__election_round__election__election_type')
+                  .prefetch_related('electoral_list__parties')):
             by_person[c.person].append(c)
 
         same_round_diff, same_round_same, residence, gap, places = [], [], [], [], []
@@ -522,6 +523,11 @@ class Command(BaseCommand):
 
     @staticmethod
     def _party(candidacy):
+        # An executive race's list is named for the candidate; its nominating
+        # parties (set_local_nominators) say who they stood for.
+        nominators = [p.short_name or p.name for p in candidacy.electoral_list.parties.all()]
+        if nominators:
+            return 'predlagatelji: ' + ', '.join(sorted(nominators)).upper()
         name = candidacy.electoral_list.name.split('\n', 1)[0]
         return name.split(',', 1)[0].strip().upper()
 

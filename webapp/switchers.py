@@ -385,3 +385,49 @@ def person_loyalty(person_id):
             if m[k] is not None:
                 m[k] = {'label': pp['label'][m[k]], 'name': pp['name'][m[k]], 'registry_number': pp['reg'].get(m[k])}
     return jsonify({'medal': m})
+
+
+@app.route('/api/stranke/<int:registry_number>/ljudi')
+@static_cache
+def party_people(registry_number):
+    """The party page's people: its medal holders (loyal to it for ten years),
+    who left it and for which party, who joined it and from where. A
+    predecessor registration (SKH-SDP, SDPH) is read as its successor's, as in
+    Prelasci. Each person carries `elected` (elected at least once), since
+    two namesakes can look like one who moved."""
+    from webapp.women import name_gender
+    pp = party_paths()
+    number = LINEAGE.get(registry_number, registry_number)
+    key = next((k for k, n in pp['reg'].items() if n == number), None)
+    if key is None:
+        return jsonify({'loyal': [], 'left': [], 'joined': [], 'lineage': number != registry_number})
+    loyal, left, joined = [], [], []
+    for pid, path in pp['paths'].items():
+        if not any(key in ev['parties'] for ev in path):
+            continue
+        elected = any(ev['elected'] for ev in path)
+        m = loyalty_of(path)
+        if m and m['party'] == key:
+            loyal.append({'person_id': pid, 'elected': elected, 'kind': m['kind'], 'from': m['from'],
+                          'to': m['to'], 'elections': m['elections'],
+                          'before': m['before'] and pp['label'][m['before']]})
+        for mv in party_moves(path):
+            if mv['from'] == key:
+                left.append({'person_id': pid, 'elected': elected, 'year': mv['year'], 'party': mv['to']})
+            elif mv['to'] == key:
+                joined.append({'person_id': pid, 'elected': elected, 'year': mv['year'], 'party': mv['from']})
+    ids = list({r['person_id'] for r in loyal + left + joined})
+    names = {}
+    if ids:
+        for pid, fn, ln, dis in _rows('select id, first_name, last_name, disambiguation from elections_person where id = any(:ids)', ids=ids):
+            names[pid] = (name_case(f'{fn} {ln}'), dis or '', name_gender(fn))
+    for r in loyal + left + joined:
+        r['name'], r['label'], r['gender'] = names.get(r['person_id'], ('?', '', None))
+        if 'party' in r:
+            k = r['party']
+            r['party'] = {'label': pp['label'][k], 'name': pp['name'][k], 'registry_number': pp['reg'].get(k)}
+    loyal.sort(key=lambda r: (r['from'], -r['elections'], r['name']))
+    left.sort(key=lambda r: (-r['year'], r['name']))
+    joined.sort(key=lambda r: (-r['year'], r['name']))
+    return jsonify({'loyal': loyal, 'left': left, 'joined': joined, 'lineage': number != registry_number,
+                    'label': pp['label'][key]})

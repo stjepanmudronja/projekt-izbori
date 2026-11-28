@@ -626,6 +626,14 @@ class Loyalty(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIsNone(self.medal(name))
 
+    def test_party_people(self):
+        d = get('/api/stranke/88/ljudi')
+        self.assertIn('Peđa Grbin', {r['name'] for r in d['loyal']})
+        self.assertTrue(all(r['to'] >= 2021 and r['from'] <= 2016 for r in d['loyal']))
+        # Penava left HDZ for DP in 2020; party no. 1 (SKH-SDP) reads as SDP.
+        self.assertIn(('Ivan Penava', 2020, 'DP'), {(r['name'], r['year'], r['party']['label']) for r in get('/api/stranke/8/ljudi')['left']})
+        self.assertEqual(get('/api/stranke/1/ljudi')['label'], 'SDP')
+
     def test_rule(self):
         from webapp.switchers import INDEPENDENT, loyalty_of
         ev = lambda y, *p, src='list': {'year': y, 'parties': list(p), 'source': src, 'county': None}
@@ -643,6 +651,30 @@ class Loyalty(unittest.TestCase):
         self.assertEqual((m['kind'], m['from'], m['before']), ('since', 2007, 'B'))
         # Moved in 2019: not ten years yet.
         self.assertIsNone(rule(ev(2011, 'B'), ev(2015, 'B'), ev(2019, 'A'), ev(2021, 'A'), ev(2025, 'A')))
+
+
+class Coverage(unittest.TestCase):
+    """Pokrivenost podataka: what is stored per election, read off the data."""
+
+    def test_cells(self):
+        d = get('/api/analytics/coverage')
+        at = {(c['group'], c['year']): c for c in d['cells']}
+        self.assertEqual(at[('sabor', 2024)]['level'], 'station')
+        self.assertEqual(at[('sabor', 1995)]['level'], 'national')
+        self.assertEqual(at[('sabor', 1990)]['level'], 'unit')
+        self.assertEqual(at[('zd', 1997)]['level'], 'county')
+        self.assertEqual(at[('councils', 2009)]['level'], 'municipality')
+        self.assertEqual(at[('sabor', 2011)]['elected'], {'source': 'roster', 'n': 151})
+        self.assertEqual(at[('sabor', 2003)]['candidates_known'], 'some')     # only district XII
+        self.assertEqual(at[('sabor', 2020)]['candidates_known'], 'all')
+        self.assertEqual(at[('councils', 2005)]['candidates_known'], 'holders')
+        self.assertEqual(at[('exec', 2025)]['nominators'], 1.0)
+        self.assertIsNone(at[('councils', 2025)]['elected'])
+        # A kind's offices: every načelnik and župan race shares the stations,
+        # city and municipal councils split them.
+        self.assertLess(at[('exec', 2025)]['stations'], 7000)
+        self.assertGreater(at[('councils', 2025)]['stations'], 6000)
+        self.assertEqual(len({(c['group'], c['year']) for c in d['cells']}), len(d['cells']))
 
 
 class PageMeta(unittest.TestCase):
