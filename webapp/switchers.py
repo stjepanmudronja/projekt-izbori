@@ -105,12 +105,26 @@ def moved(a, b):
 def party_moves(path):
     """[{'year', 'from', 'to'}] along a person's path (events with parties,
     in order). Two local races in different counties are not compared: there
-    one name is likelier two people than one who moved."""
+    one name is likelier two people than one who moved.
+
+    A step is not a move when a party on both lists is the person's own: the
+    first nominator of one of their local races, or a party that ran a list
+    of theirs alone. That is a partner's member whose party changed
+    coalitions, not a person who changed parties: HSS ran with HDZ in 2015
+    and with SDP in 2016, and Kožić, Petin, Lenart, Vlaović and Račić, HSS's
+    candidates in their local races, stood on both (Čačić's Reformisti, Hrg's
+    HDS, Špika's BUZ likewise). Leading a big national coalition list does
+    not make a party one's own (IDS led Hajduković's 2024 EU list, yet his
+    SDP → Socijaldemokrati is a move), and a party never seen so says nothing
+    (Penava: HKS was with HDZ in 2017 and with DP in 2020)."""
+    own = {ev['parties'][0] for ev in path
+           if not neutral(ev) and (ev['source'] == 'local' or len(ev['parties']) == 1)}
     moves, prev = [], None
     for ev in path:
         if neutral(ev):
             continue
-        if prev and not (prev['county'] and ev['county'] and prev['county'] != ev['county']) and moved(prev, ev):
+        if prev and not (prev['county'] and ev['county'] and prev['county'] != ev['county']) and moved(prev, ev) \
+                and not (own & set(prev['parties']) & set(ev['parties'])):
             moves.append({'year': ev['year'], 'from': prev['parties'][0], 'to': ev['parties'][0]})
         prev = ev
     return moves

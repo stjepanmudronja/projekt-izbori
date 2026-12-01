@@ -557,6 +557,14 @@ class PartySwitchers(unittest.TestCase):
                          [(2019, 'NHR')])   # Neovisni za Hrvatsku
         # A coalition partner standing on its own list has not moved (HSLS on HDZ's 2016 list).
         self.assertNotIn('Darinko Kosor', {p['name'] for p in self.data['people'] if p['elected']})
+        # A partner whose party changed coalitions has not moved: HSS with HDZ
+        # in 2015, with SDP in 2016, and these were HSS's local candidates.
+        moves = lambda n: [(m['year'], self.label(m['from']), self.label(m['to'])) for m in self.by_name.get(n, {'moves': []})['moves']]
+        for name in ('Stjepan Kožić', 'Ana-Marija Petin', 'Davor Vlaović', 'Željko Lenart'):
+            with self.subTest(name=name):
+                self.assertNotIn((2016, 'HDZ', 'SDP'), moves(name))
+        # ... but leading a big coalition list (IDS, EU 2024) does not make a party one's own.
+        self.assertIn((2024, 'SDP', 'Socijaldemokrati'), moves('Domagoj Hajduković'))
 
     def test_elected_by_default_is_most_of_the_moves(self):
         elected = [p for p in self.data['people'] if p['elected']]
