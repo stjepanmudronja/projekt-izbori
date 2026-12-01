@@ -45,10 +45,13 @@ def station_detail(station_id):
     turnout_rows = (
         db.session.query(
             ElectionRound.id.label('er_id'),
-            db.func.sum(TurnoutData.registered_voters).label('registered_voters'),
-            db.func.sum(TurnoutData.ballots_cast).label('ballots_cast'),
-            db.func.sum(TurnoutData.valid_ballots).label('valid_ballots'),
-            db.func.sum(TurnoutData.invalid_ballots).label('invalid_ballots'),
+            # A town's or station's turnout counts its minority-ballot voters
+            # too (Sabor 2015-2024; TurnoutData.minority_*).
+            db.func.sum(TurnoutData.registered_voters + TurnoutData.minority_registered).label('registered_voters'),
+            db.func.sum(TurnoutData.ballots_cast + TurnoutData.minority_cast).label('ballots_cast'),
+            db.func.sum(TurnoutData.valid_ballots + TurnoutData.minority_valid).label('valid_ballots'),
+            db.func.sum(TurnoutData.invalid_ballots + TurnoutData.minority_invalid).label('invalid_ballots'),
+            db.func.sum(TurnoutData.minority_cast).label('minority_cast'),
         )
         .join(ElectionRound, TurnoutData.election_round_id == ElectionRound.id)
         .join(Election, ElectionRound.election_id == Election.id)
@@ -116,6 +119,7 @@ def station_detail(station_id):
             'ballots_cast': td.ballots_cast,
             'valid_ballots': td.valid_ballots,
             'invalid_ballots': td.invalid_ballots,
+            'minority_cast': int(td.minority_cast or 0),
             'top_lists': [
                 {'name': name, 'votes': votes}
                 for name, votes in top_lists
@@ -434,9 +438,10 @@ def _place_profile(muni_id):
     rounds = (
         db.session.query(
             ElectionRound.id.label('er_id'),
-            db.func.sum(TurnoutData.registered_voters).label('registered'),
-            db.func.sum(TurnoutData.ballots_cast).label('cast'),
-            db.func.sum(TurnoutData.valid_ballots).label('valid'),
+            db.func.sum(TurnoutData.registered_voters + TurnoutData.minority_registered).label('registered'),
+            db.func.sum(TurnoutData.ballots_cast + TurnoutData.minority_cast).label('cast'),
+            db.func.sum(TurnoutData.valid_ballots + TurnoutData.minority_valid).label('valid'),
+            db.func.sum(TurnoutData.minority_cast).label('minority_cast'),
         )
         .join(ElectionRound, TurnoutData.election_round_id == ElectionRound.id)
         .join(Election, ElectionRound.election_id == Election.id)
@@ -506,6 +511,7 @@ def _place_profile(muni_id):
             'date': round_date_iso(er, election), 'round': er.round_number,
             'registered': int(td.registered or 0), 'cast': int(td.cast or 0), 'valid': valid,
             'turnout_pct': round(int(td.cast or 0) / int(td.registered) * 100, 1) if td.registered else None,
+            'minority_cast': int(td.minority_cast or 0),
             'winner': winner,
             'lists': [{'name': l.name, 'votes': int(l.votes or 0), 'share': share(l.votes),
                        'holder': holders.get((er.id, l.name))} for l in lists],
@@ -656,10 +662,13 @@ def location_results():
     turnout_rows = (
         db.session.query(
             ElectionRound.id.label('er_id'),
-            db.func.sum(TurnoutData.registered_voters).label('registered_voters'),
-            db.func.sum(TurnoutData.ballots_cast).label('ballots_cast'),
-            db.func.sum(TurnoutData.valid_ballots).label('valid_ballots'),
-            db.func.sum(TurnoutData.invalid_ballots).label('invalid_ballots'),
+            # A town's or station's turnout counts its minority-ballot voters
+            # too (Sabor 2015-2024; TurnoutData.minority_*).
+            db.func.sum(TurnoutData.registered_voters + TurnoutData.minority_registered).label('registered_voters'),
+            db.func.sum(TurnoutData.ballots_cast + TurnoutData.minority_cast).label('ballots_cast'),
+            db.func.sum(TurnoutData.valid_ballots + TurnoutData.minority_valid).label('valid_ballots'),
+            db.func.sum(TurnoutData.invalid_ballots + TurnoutData.minority_invalid).label('invalid_ballots'),
+            db.func.sum(TurnoutData.minority_cast).label('minority_cast'),
         )
         .join(ElectionRound, TurnoutData.election_round_id == ElectionRound.id)
         .join(Election, ElectionRound.election_id == Election.id)
@@ -756,6 +765,7 @@ def location_results():
             'ballots_cast': td.ballots_cast,
             'valid_ballots': td.valid_ballots,
             'invalid_ballots': td.invalid_ballots,
+            'minority_cast': int(td.minority_cast or 0),
             'lokalni_kind': LOKALNI_KIND_MAP.get(etype.name),
             'county_id': nav_county,
             'municipality_id': nav_muni,

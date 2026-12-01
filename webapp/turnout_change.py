@@ -41,7 +41,7 @@ def _stations(mv):
     their town as the map counts it (a Zagreb Sabor unit's are Grad Zagreb's)."""
     rows = db.session.execute(db.text("""
         select ps.id, ps.municipality_id, ps.number, coalesce(nullif(ps.location, ''), ps.name, ''),
-               sum(t.registered_voters), sum(t.ballots_cast)
+               sum(t.registered_voters + t.minority_registered), sum(t.ballots_cast + t.minority_cast)
         from elections_turnoutdata t
         join elections_pollingstation ps on ps.id = t.polling_station_id
         where t.election_round_id in :rounds and coalesce(ps.location, '') not ilike 'sažetak%'

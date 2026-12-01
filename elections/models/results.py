@@ -12,6 +12,16 @@ class TurnoutData(models.Model):
     ballots_cast = models.IntegerField(default=0)
     valid_ballots = models.IntegerField(default=0)
     invalid_ballots = models.IntegerField(default=0)
+    # Sabor 2015-2024: the station's voters on the minority ballot (district
+    # XII), whom DIP's general figures above leave out — a minority voter
+    # votes one ballot or the other. The figures above stay DIP's published
+    # ones; town and station views add these (see sabor.py _add_minority_turnout).
+    # `minority_registered` is set only where the minority roll is printed apart
+    # from the general one (2015, 2016).
+    minority_registered = models.IntegerField(default=0)
+    minority_cast = models.IntegerField(default=0)
+    minority_valid = models.IntegerField(default=0)
+    minority_invalid = models.IntegerField(default=0)
 
     class Meta:
         verbose_name_plural = 'turnout data'

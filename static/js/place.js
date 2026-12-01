@@ -5,6 +5,11 @@
 let _placeShown = null;            // {id, name} of the town on show
 let _placeInit = false;
 
+// Sabor 2015-2024: a town's or station's turnout counts its voters on the
+// minority ballot (district XII), which DIP's published turnout leaves out.
+function minorityMark(n) {
+    return n ? ` <span class="text-muted" title="Uključeno ${n.toLocaleString('hr-HR')} birača koji su glasovali na listiću za manjinske zastupnike (XII. izborna jedinica); službena izlaznost DIP-a njih ne broji.">*</span>` : '';
+}
 function placePath(p) {
     return p ? `/mjesto/${p.id}-${urlSlug(p.name)}` : '/mjesto';
 }
@@ -143,7 +148,7 @@ function renderPlace(d) {
             <td class="small">${escapeHtml(e.election_type)}${e.round > 1 ? ` <span class="badge bg-warning text-dark">${e.round}. krug</span>` : ''}</td>
             <td class="small">${who(e.winner)}</td>
             <td class="text-end small">${e.winner ? pct(e.winner.share) : ''}</td>
-            <td class="text-end small">${pct(e.turnout_pct)}</td>
+            <td class="text-end small">${pct(e.turnout_pct)}${minorityMark(e.minority_cast)}</td>
         </tr>`).join('');
     const all = `
         <details class="card result-card p-3 mb-3">

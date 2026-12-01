@@ -187,4 +187,9 @@ class TurnoutData(db.Model):
     ballots_cast = db.Column(db.Integer)
     valid_ballots = db.Column(db.Integer)
     invalid_ballots = db.Column(db.Integer)
+    # The minority ballot's voters (Sabor 2015-2024), apart from DIP's figures above.
+    minority_registered = db.Column(db.Integer, default=0)
+    minority_cast = db.Column(db.Integer, default=0)
+    minority_valid = db.Column(db.Integer, default=0)
+    minority_invalid = db.Column(db.Integer, default=0)
     election_round = db.relationship('ElectionRound', backref='turnout_data', lazy=True)

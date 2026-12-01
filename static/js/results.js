@@ -989,7 +989,7 @@ function renderStationResults(container, elections) {
             </div>
             <div class="d-flex gap-3 flex-wrap mb-2">
                 <small class="text-muted"><i class="bi bi-people me-1"></i>Upisani: <strong>${formatNumber(el.registered_voters)}</strong></small>
-                <small class="text-muted"><i class="bi bi-check2-circle me-1"></i>Glasali: <strong>${formatNumber(el.ballots_cast)}</strong></small>
+                <small class="text-muted"><i class="bi bi-check2-circle me-1"></i>Glasali: <strong>${formatNumber(el.ballots_cast)}</strong>${el.minority_cast ? ` <span title="Uključeno ${formatNumber(el.minority_cast)} birača koji su glasovali na listiću za manjinske zastupnike (XII. izborna jedinica); službena izlaznost DIP-a njih ne broji.">(od toga ${formatNumber(el.minority_cast)} na manjinskom listiću)</span>` : ''}</small>
                 <small class="text-muted"><i class="bi bi-check-lg me-1"></i>Važeći: <strong>${formatNumber(el.valid_ballots)}</strong></small>
             </div>
             <div class="bar-chart-area" id="barChart_${idx}" data-election-idx="${idx}"></div>

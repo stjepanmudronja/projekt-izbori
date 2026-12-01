@@ -771,6 +771,38 @@ class TurnoutChange(unittest.TestCase):
         self.assertEqual(client.get('/api/analytics/turnout-volatility?kind=x').status_code, 400)
 
 
+class MinorityBallot(unittest.TestCase):
+    """Sabor 2015-2024: DIP's figures as published, the district XII voters beside them."""
+
+    def test_dip_figures_kept(self):
+        # Valid ballots equal DIP's published totals to the vote.
+        published = {2015: 2225923, 2016: 1903230, 2020: 1666973, 2024: 2120779}
+        rows = dict(db.session.execute(db.text("""
+            select e.year, sum(t.valid_ballots) from elections_turnoutdata t
+            join elections_electionround er on er.id = t.election_round_id
+            join elections_election e on e.id = er.election_id
+            join elections_electiontype et on et.id = e.election_type_id
+            where et.slug = 'sabor' and e.year >= 2015 group by 1""")).fetchall())
+        self.assertEqual(rows, published)
+
+    def test_minority_voters_stored(self):
+        # Close to DIP's district XII totals (2015: 37,483, 2016: 37,902, 2024: 34,763; ours adds abroad).
+        rows = dict(db.session.execute(db.text("""
+            select e.year, sum(t.minority_cast) from elections_turnoutdata t
+            join elections_electionround er on er.id = t.election_round_id
+            join elections_election e on e.id = er.election_id
+            join elections_electiontype et on et.id = e.election_type_id
+            where et.slug = 'sabor' and e.year >= 2015 group by 1""")).fetchall())
+        for year, n in {2015: 37483, 2016: 37902, 2024: 34763}.items():
+            self.assertLess(abs(rows[year] - n), 200, year)
+
+    def test_town_counts_them(self):
+        mid = db.session.execute(db.text("select id from elections_municipality where name = 'MARKUŠICA'")).scalar()
+        sabor = {e['year']: e for e in get(f'/api/place/{mid}')['elections'] if e['slug'] == 'sabor'}
+        self.assertGreater(sabor[2024]['turnout_pct'], 25)          # 7.7 % on the general ballot alone
+        self.assertGreater(sabor[2024]['minority_cast'], 250)
+
+
 class Warmup(unittest.TestCase):
     def test_every_warmed_url_answers(self):
         from webapp.home import WARM_URLS

@@ -73,7 +73,71 @@ class SaborImporter(BaseImporter):
         if only_district is None or only_district == 12:
             self._import_district_12(election, election_round)
 
+        # Minority voters' ballots onto the stations' turnout read above.
+        if only_district != 12:
+            self._add_minority_turnout(election_round)
+
         self.flush_all()
+
+    def _minority_electorate_separate(self):
+        """Whether the minority files count their own electorate. In 2015 and
+        2016 a station's general file leaves out the voters registered on the
+        minority roll (Markušica 001: 117 general, 355 minority); from 2020 the
+        general file counts everyone, and the minority file's "Ukupno birača"
+        is its voters (2020) or nothing (2024). Read off the files: a separate
+        electorate is larger than its ballots."""
+        reg = cast = 0
+        for fp in self._get_files_for_district(12):
+            with open(fp, encoding='windows-1250') as f:
+                reader = csv.reader(f, delimiter=';')
+                next(reader)
+                for row in reader:
+                    if len(row) >= self.GEO_COLS:
+                        reg += self.parse_int(row[10])
+                        cast += self.parse_int(row[11])
+        return reg > cast
+
+    def _add_minority_turnout(self, election_round):
+        """Store district XII's voters on each station's turnout row, in its
+        `minority_*` fields.
+
+        A voter of a national minority votes either the general ballot of
+        their district or the minority ballot of district XII, never both.
+        DIP's figures (the general files: the row's own fields) leave the
+        second out — Markušica 2024: 19 ballots cast beside 245 minority
+        votes — and are kept as published; the views of a town or a station
+        add these. Only stations whose turnout this run has read get them: a
+        run of one general district leaves the others alone, and a
+        district-12-only run (`--district 12`) writes none, its stations'
+        rows having been written with the general files."""
+        separate = self._minority_electorate_separate()
+        added = skipped = 0
+        # The rows topped up nothing: (station, registered, cast, valid, invalid).
+        self.minority_skipped = []
+        for fp in self._get_files_for_district(12):
+            num_prefix = self._station_number_prefix(fp)
+            with open(fp, encoding='windows-1250') as f:
+                reader = csv.reader(f, delimiter=';')
+                next(reader)
+                for row in reader:
+                    if len(row) < self.GEO_COLS:
+                        continue
+                    county = self.get_or_create_county(row[2].strip(), row[3].strip())
+                    municipality = self.get_or_create_municipality(county, row[5].strip(), row[4].strip())
+                    station = self.get_or_create_polling_station(
+                        municipality, f'{num_prefix}{row[6].strip()}', row[7].strip(), row[8].strip(), row[9].strip())
+                    if self.remap is not None:
+                        continue
+                    figures = (self.parse_int(row[10]) if separate else 0, self.parse_int(row[11]),
+                               self.parse_int(row[13]), self.parse_int(row[14]))
+                    if not self.add_minority_turnout(election_round, station, *figures):
+                        skipped += 1
+                        self.minority_skipped.append((station, *figures))
+                        continue
+                    added += 1
+        self.log(f"District 12 turnout: {added} station rows stored beside the general turnout"
+                 f"{' (with their own electorate)' if separate else ''}"
+                 + (f", {skipped} not in this run's general files" if skipped else ''))
 
     def _get_files_for_district(self, district_num):
         """Find all CSV files for a given district number.
@@ -342,10 +406,8 @@ class SaborImporter(BaseImporter):
     def _import_file_d12(self, election_round, district, filepath, list_data):
         """Import district 12 minority results.
 
-        IMPORTANT: Skip turnout creation here. These CSV files contain
-        minority-specific turnout (e.g. reg=0, cast=2) which is a subset
-                of the station's total turnout. Real turnout is already set
-        by the district 1-10 import for the same polling stations.
+        Turnout is not written here: the minority ballots are added to the
+        stations' general turnout by `_add_minority_turnout`, once per run.
         """
         num_prefix = self._station_number_prefix(filepath)
 
@@ -373,7 +435,7 @@ class SaborImporter(BaseImporter):
                     municipality, f'{num_prefix}{ps_number}', ps_name, ps_location, ps_address
                 )
 
-                # Skip turnout — d12 files have minority-only voter counts, not station totals
+                # Turnout: _add_minority_turnout.
 
                 for idx, (el_list, candidacies) in enumerate(list_data):
                     col = self.GEO_COLS + idx

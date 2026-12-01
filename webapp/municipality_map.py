@@ -172,7 +172,8 @@ def _map_votes(kind, year, rnd=1):
         fulls[key][full] += int(v)
     turnout = {}
     for mid, reg, cast in sql("""
-            select ps.municipality_id, sum(t.registered_voters), sum(t.ballots_cast)
+            -- with the minority-ballot voters (Sabor 2015-2024, TurnoutData.minority_*)
+            select ps.municipality_id, sum(t.registered_voters + t.minority_registered), sum(t.ballots_cast + t.minority_cast)
             from elections_turnoutdata t
             join elections_pollingstation ps on ps.id = t.polling_station_id
             where t.election_round_id in :rounds group by 1""", rounds=tuple(round_ids)):

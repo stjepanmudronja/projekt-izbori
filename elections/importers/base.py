@@ -315,6 +315,19 @@ class BaseImporter:
             existing.valid_ballots += valid
             existing.invalid_ballots += invalid
 
+    def add_minority_turnout(self, election_round, polling_station, registered, cast, valid, invalid):
+        """Add a station's minority-ballot voters to its buffered turnout row
+        (the `minority_*` fields; see TurnoutData). False when this run has no
+        turnout row for the station."""
+        existing = self._turnout_buffer.get((election_round.id, polling_station.id))
+        if existing is None:
+            return False
+        existing.minority_registered += registered
+        existing.minority_cast += cast
+        existing.minority_valid += valid
+        existing.minority_invalid += invalid
+        return True
+
     def create_list_result(self, electoral_list, polling_station, votes):
         if self.remap is not None:
             return self._remap_record(electoral_list.election_round_id, polling_station)
@@ -345,7 +358,8 @@ class BaseImporter:
                 list(self._turnout_buffer.values()),
                 update_conflicts=True,
                 unique_fields=['election_round', 'polling_station'],
-                update_fields=['registered_voters', 'ballots_cast', 'valid_ballots', 'invalid_ballots'],
+                update_fields=['registered_voters', 'ballots_cast', 'valid_ballots', 'invalid_ballots',
+                               'minority_registered', 'minority_cast', 'minority_valid', 'minority_invalid'],
             )
 
     def _flush_list_results(self):

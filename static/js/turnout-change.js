@@ -8,7 +8,9 @@ const TC_ROWS = 40;
 const _tc = { ready: false, elections: [], data: null, level: 'muni', measure: 'change', seq: 0, vol: null, volSort: 'spread' };
 
 const tcNum = (v, d = 1) => (v == null ? '–' : v.toLocaleString('hr-HR', { minimumFractionDigits: d, maximumFractionDigits: d }));
-const tcPP = v => (v == null ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${tcNum(Math.abs(v))}`);
+// Turnout in per cent, a change in percentage points (as the map writes them).
+const tcPct = v => (v == null ? '–' : `${tcNum(v)} %`);
+const tcPP = v => (v == null ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${tcNum(Math.abs(v))} p.b.`);
 const tcLabel = e => `${TC_KIND[e.kind]} ${e.year}.${e.round > 1 ? ' (2. krug)' : ''}`;
 
 async function initTurnoutChange() {
@@ -61,7 +63,7 @@ async function initTurnoutChange() {
     });
     const kindSel = document.getElementById('tvKind');
     kindSel.innerHTML = kinds.map(k => `<option value="${k.kind}">${TC_KIND[k.kind]}</option>`).join('');
-    // Presidential first: one ballot for everyone (the Sabor's minority ballot is not in its turnout).
+    // Presidential first: one ballot for everyone, and a run since 2000.
     kindSel.value = 'predsjednicki';
     kindSel.addEventListener('change', loadVolatility);
     document.getElementById('tvSort').addEventListener('click', e => {
@@ -125,7 +127,7 @@ function renderTurnoutChange() {
         <div class="small text-muted">${title}</div><div class="fs-4 fw-bold">${big}</div><div class="small">${sub}</div></div></div>`;
     const unit = _tc.level === 'station' ? 'biračkih mjesta' : 'mjesta';
     document.getElementById('tcTiles').innerHTML =
-        tile('Hrvatska', `${tcNum(nat.base)} → ${tcNum(nat.value)} %`, `${tcPP(nat.change)} postotnih bodova, ${nat.places.toLocaleString('hr-HR')} ${unit} na oba glasanja`)
+        tile('Hrvatska', `${tcPct(nat.base)} → ${tcPct(nat.value)}`, `${tcPP(nat.change)}, ${nat.places.toLocaleString('hr-HR')} ${unit} na oba glasanja`)
         + tile(key === 'rel' ? 'Bolje od države' : 'Izlaznost porasla', up.length.toLocaleString('hr-HR'), `od ${rows.length.toLocaleString('hr-HR')} ${unit}; ${key === 'rel' ? 'lošije' : 'pala'} u ${down.length.toLocaleString('hr-HR')}`)
         + tile('Najveći rast', top ? `${tcPP(top[key])}` : '–', top ? where(top) : '')
         + tile('Najveći pad', bottom ? `${tcPP(bottom[key])}` : '–', bottom ? where(bottom) : '');
@@ -136,9 +138,9 @@ function renderTurnoutChange() {
         const place = _tc.level === 'station'
             ? `<span class="tc-place" data-tc-place="${r.muni_id}" data-tc-county="${r.county_id}" data-tc-station="${r.id}" title="Otvori biračko mjesto">${escapeHtml(r.name)}</span><span class="tc-sub">${escapeHtml(docNameCase(r.muni))}</span>`
             : `<span class="tc-place" data-tc-place="${r.id}" title="Otvori stranicu mjesta">${escapeHtml(docNameCase(r.name))}</span><span class="tc-sub">${escapeHtml(docPartyCase(d.counties[r.county_id] || ''))}</span>`;
-        return `<tr><td>${place}</td><td class="text-end">${tcNum(r.base)}</td><td class="text-end">${tcNum(r.value)}</td>
-            <td class="text-end fw-semibold ${r.change > 0 ? 'text-success' : r.change < 0 ? 'text-danger' : ''}">${tcPP(r.change)}</td>
-            <td class="text-end ${r.rel > 0 ? 'text-success' : r.rel < 0 ? 'text-danger' : ''}">${tcPP(r.rel)}</td>
+        return `<tr><td>${place}</td><td class="text-end text-nowrap">${tcPct(r.base)}</td><td class="text-end text-nowrap">${tcPct(r.value)}</td>
+            <td class="text-end text-nowrap fw-semibold ${r.change > 0 ? 'text-success' : r.change < 0 ? 'text-danger' : ''}">${tcPP(r.change)}</td>
+            <td class="text-end text-nowrap ${r.rel > 0 ? 'text-success' : r.rel < 0 ? 'text-danger' : ''}">${tcPP(r.rel)}</td>
             <td class="text-end text-nowrap">${r.base_reg.toLocaleString('hr-HR')} → ${r.reg.toLocaleString('hr-HR')}${flag}</td></tr>`;
     };
     const none = '<tr><td colspan="6" class="text-muted">Nijedno.</td></tr>';
@@ -182,14 +184,14 @@ function renderVolatility() {
             : _tc.volSort === 'above' ? `Na svim izborima iznad države: ${rows.length} mjesta.` : `Na svim izborima ispod države: ${rows.length} mjesta.`);
     document.getElementById('tvRows').innerHTML = rows.slice(0, TC_ROWS).map(r => `<tr>
         <td><span class="tc-place" data-tc-place="${r.id}" title="Otvori stranicu mjesta">${escapeHtml(docNameCase(r.name))}</span><span class="tc-sub">${escapeHtml(docPartyCase(d.counties[r.county_id] || ''))}</span></td>
-        <td class="text-end ${r.mean > 0 ? 'text-success' : 'text-danger'}">${tcPP(r.mean)}</td>
-        <td class="text-end">${tcNum(r.spread)}</td><td class="text-end">${tcNum(r.span)}</td>
+        <td class="text-end text-nowrap ${r.mean > 0 ? 'text-success' : 'text-danger'}">${tcPP(r.mean)}</td>
+        <td class="text-end text-nowrap">${tcNum(r.spread)} p.b.</td><td class="text-end text-nowrap">${tcNum(r.span)} p.b.</td>
         <td>${tcSpark(r, years)}</td></tr>`).join('') || '<tr><td colspan="5" class="text-muted">Nijedno.</td></tr>';
 }
 
 function renderTcMethod() {
     document.getElementById('tcMethod').innerHTML =
-        '<b>Kako se čita.</b> Izlaznost je udio birača koji su glasovali od upisanih, kao na karti općina: biračka mjesta grada ili općine zbrojena, glasovanje u inozemstvu nije uključeno, a zagrebačke izborne jedinice za Sabor računaju se kao Grad Zagreb. '
-        + 'Promjena je u postotnim bodovima; <b>prema državi</b> je promjena mjesta minus promjena u svim mjestima koja se uspoređuju. Biračko mjesto je isto ako je na istom mjestu (zgradi): preimenovano biračko mjesto se uspoređuje, premješteno ne. '
-        + 'Lokalni izbori: gradska i općinska vijeća. Za Sabor izlaznost obuhvaća glasove na općem listiću; birači koji su glasovali samo za manjinske zastupnike (XII. izborna jedinica) nisu u njoj, pa mjesta s mnogo pripadnika manjina, osobito srpske, pokazuju nižu izlaznost od stvarne.';
+        '<b>Kako se čita.</b> Izlaznost (%) je udio birača koji su glasovali od upisanih, kao na karti općina: biračka mjesta grada ili općine zbrojena, glasovanje u inozemstvu nije uključeno, a zagrebačke izborne jedinice za Sabor računaju se kao Grad Zagreb. '
+        + 'Promjena je u postotnim bodovima (p.b.); <b>prema državi</b> je promjena mjesta minus promjena u svim mjestima koja se uspoređuju. Biračko mjesto je isto ako je na istom mjestu (zgradi): preimenovano biračko mjesto se uspoređuje, premješteno ne. '
+        + 'Lokalni izbori: gradska i općinska vijeća. Za Sabor (2015.–2024.) izlaznost mjesta uključuje i birače koji su glasovali na listiću za manjinske zastupnike (XII. izborna jedinica), koje službena izlaznost DIP-a ne broji; zato je izlaznost Hrvatske ovdje oko jednog postotnog boda iznad službene. Za 2003.–2011. ti birači nisu poznati.';
 }
