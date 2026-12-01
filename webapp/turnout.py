@@ -164,8 +164,17 @@ def analytics_turnout():
       - groups: comma-separated filter ids from /api/analytics/elections
       - level: national | county | municipality | station
       - parent_id: county.id (when level=municipality) or municipality.id (when level=station)
+      - minority: 1 to add the Sabor minority ballot's voters (DIP's figures otherwise)
     """
     groups_param = request.args.get('groups', '').strip()
+    # minority=1: count the voters on the Sabor minority ballot too (district
+    # XII, TurnoutData.minority_*), whom DIP's published turnout leaves out.
+    minority = request.args.get('minority') == '1'
+    plus = lambda col, extra: col + extra if minority else col
+    reg_col = plus(TurnoutData.registered_voters, TurnoutData.minority_registered)
+    cast_col = plus(TurnoutData.ballots_cast, TurnoutData.minority_cast)
+    valid_col = plus(TurnoutData.valid_ballots, TurnoutData.minority_valid)
+    invalid_col = plus(TurnoutData.invalid_ballots, TurnoutData.minority_invalid)
     level = request.args.get('level', 'national').strip()
     parent_id = request.args.get('parent_id', type=int)
 
@@ -184,10 +193,10 @@ def analytics_turnout():
         for g in selected:
             row = (
                 db.session.query(
-                    db.func.sum(TurnoutData.registered_voters),
-                    db.func.sum(TurnoutData.ballots_cast),
-                    db.func.sum(TurnoutData.valid_ballots),
-                    db.func.sum(TurnoutData.invalid_ballots),
+                    db.func.sum(reg_col),
+                    db.func.sum(cast_col),
+                    db.func.sum(valid_col),
+                    db.func.sum(invalid_col),
                 )
                 .filter(TurnoutData.election_round_id.in_(g['round_ids']))
                 .first()
@@ -216,10 +225,10 @@ def analytics_turnout():
             rows = (
                 db.session.query(
                     County.id, County.name,
-                    db.func.sum(TurnoutData.registered_voters),
-                    db.func.sum(TurnoutData.ballots_cast),
-                    db.func.sum(TurnoutData.valid_ballots),
-                    db.func.sum(TurnoutData.invalid_ballots),
+                    db.func.sum(reg_col),
+                    db.func.sum(cast_col),
+                    db.func.sum(valid_col),
+                    db.func.sum(invalid_col),
                 )
                 .join(Municipality, Municipality.county_id == County.id)
                 .join(PollingStation, PollingStation.municipality_id == Municipality.id)
@@ -248,10 +257,10 @@ def analytics_turnout():
             rows = (
                 db.session.query(
                     Municipality.id, Municipality.name,
-                    db.func.sum(TurnoutData.registered_voters),
-                    db.func.sum(TurnoutData.ballots_cast),
-                    db.func.sum(TurnoutData.valid_ballots),
-                    db.func.sum(TurnoutData.invalid_ballots),
+                    db.func.sum(reg_col),
+                    db.func.sum(cast_col),
+                    db.func.sum(valid_col),
+                    db.func.sum(invalid_col),
                 )
                 .join(PollingStation, PollingStation.municipality_id == Municipality.id)
                 .join(TurnoutData, TurnoutData.polling_station_id == PollingStation.id)
@@ -299,10 +308,10 @@ def analytics_turnout():
                     PollingStation.name,
                     PollingStation.location,
                     PollingStation.address,
-                    db.func.sum(TurnoutData.registered_voters),
-                    db.func.sum(TurnoutData.ballots_cast),
-                    db.func.sum(TurnoutData.valid_ballots),
-                    db.func.sum(TurnoutData.invalid_ballots),
+                    db.func.sum(reg_col),
+                    db.func.sum(cast_col),
+                    db.func.sum(valid_col),
+                    db.func.sum(invalid_col),
                 )
                 .join(TurnoutData, TurnoutData.polling_station_id == PollingStation.id)
                 .filter(TurnoutData.election_round_id.in_(g['round_ids']))

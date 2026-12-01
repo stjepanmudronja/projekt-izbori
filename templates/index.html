@@ -830,7 +830,7 @@
         <!-- Izlaznost (turnout) analytics -->
         <div id="module-analytics-turnout" class="module-panel">
             <div class="card search-card p-4 mb-3">
-                <p class="text-muted mb-3" style="font-size:0.88rem;">Izlaznost birača na svim izborima kroz vrijeme, za cijelu Hrvatsku, županiju, grad ili biračko mjesto (ili klikni županiju na karti). Kvačicama biraš vrste izbora, a više biračkih mjesta možeš usporediti na istom grafu. Klik na točku grafa otvara rezultate tih izbora.</p>
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Izlaznost birača na svim izborima kroz vrijeme, za cijelu Hrvatsku, županiju, grad ili biračko mjesto (ili klikni županiju na karti). Kvačicama biraš vrste izbora, a više biračkih mjesta možeš usporediti na istom grafu. Klik na točku grafa otvara rezultate tih izbora. Za Sabor prikazana je službena izlaznost DIP-a; prekidačem <b>uklj. manjinski listić</b> broje se i birači koji su glasovali samo za manjinske zastupnike.</p>
                 <div class="row g-4 align-items-start">
                     <!-- Croatia SVG map -->
                     <div class="col-md-3">
@@ -881,6 +881,7 @@
                             <div class="form-check"><input class="form-check-input izl-filter-cat" type="checkbox" value="sabor_vo" id="izlCatVo" checked><label class="form-check-label" for="izlCatVo" title="Vijeće općina, jedno od tri vijeća Sabora 1990. Gradska zajednica općina Zagreb nije uključena u izlaznost jer su njezini birači glasovali i u svojim općinama.">Vijeće općina 1990</label></div>
                             <div class="form-check"><input class="form-check-input izl-filter-cat" type="checkbox" value="sabor_vur" id="izlCatVur" checked><label class="form-check-label" for="izlCatVur" title="Vijeće udruženog rada, jedno od tri vijeća Sabora 1990., koje su birali zaposleni prema mjestu rada.">VUR 1990</label></div>
                             <div class="form-check"><input class="form-check-input" type="checkbox" id="izlShowRound2" checked><label class="form-check-label" for="izlShowRound2">2. krug</label></div>
+                            <div class="form-check form-switch ms-md-auto"><input class="form-check-input" type="checkbox" id="izlMinority"><label class="form-check-label" for="izlMinority" title="Sabor 2003.–2024.: pripadnik nacionalne manjine glasuje ili na općem listiću ili na listiću za manjinske zastupnike (XII. izborna jedinica). Službena izlaznost DIP-a broji samo opći listić; uključeno broji i manjinski.">Sabor: uklj. manjinski listić</label></div>
                         </div>
                     </div>
                 </div>
@@ -1235,6 +1236,13 @@
             <div class="spinner-wrapper" id="tcSpinner"><div class="spinner-border text-primary"></div></div>
             <div id="tcArea" style="display:none;">
                 <div class="row g-3 mb-3" id="tcTiles"></div>
+                <div class="card p-3 mb-3">
+                    <h6 class="fw-bold mb-1">Kamo su otišli glasovi</h6>
+                    <div class="small text-muted mb-2" id="tcPartiesSub"></div>
+                    <div class="table-responsive"><table class="table table-sm align-middle mb-0 small">
+                        <thead><tr><th>Stranka</th><th class="text-end" title="Promjena broja glasova u svim mjestima koja se uspoređuju">Sva mjesta</th><th class="text-end" id="tcPartiesUpHead">Mjesta s najvećim rastom</th><th class="text-end" id="tcPartiesDownHead">Mjesta s najvećim padom</th></tr></thead>
+                        <tbody id="tcParties"></tbody></table></div>
+                </div>
                 <div class="row g-3 mb-3">
                     <div class="col-xl-6"><div class="card p-3 h-100">
                         <h6 class="fw-bold mb-2"><i class="bi bi-arrow-up-right text-success me-1"></i>Najveći rast</h6>

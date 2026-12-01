@@ -755,6 +755,17 @@ class TurnoutChange(unittest.TestCase):
         self.assertIn('GRAD ZAGREB', names)
         self.assertFalse([n for n in names if 'JEDINICA' in n or 'SAŽETAK' in n.upper()])
 
+    def test_party_votes(self):
+        d = get('/api/analytics/turnout-change?kind=sabor&year=2024&base_kind=sabor&base_year=2020&level=muni')
+        labels = [p['label'] for p in d['parties']]
+        self.assertEqual(labels[:2], ['HDZ', 'SDP'])
+        self.assertIn('DP', labels)                       # 2024 only: a renamed party is its own key
+        self.assertEqual(next(p for p in d['parties'] if p['label'] == 'DP')['in'], [False, True])
+        for r in d['rows'][:50]:
+            self.assertEqual(len(r['pv']), len(labels))
+            self.assertLessEqual(sum(r['pv']), r['tv'])
+            self.assertLessEqual(sum(r['pb']), r['tb'])
+
     def test_stations(self):
         d = get('/api/analytics/turnout-change?kind=predsjednicki&year=2024&base_kind=predsjednicki&base_year=2019&level=station')
         self.assertGreater(d['national']['places'], 4000)       # 4,593: stations that stayed put
@@ -792,9 +803,18 @@ class MinorityBallot(unittest.TestCase):
             join elections_electionround er on er.id = t.election_round_id
             join elections_election e on e.id = er.election_id
             join elections_electiontype et on et.id = e.election_type_id
-            where et.slug = 'sabor' and e.year >= 2015 group by 1""")).fetchall())
+            where et.slug = 'sabor' and e.year >= 2003 group by 1""")).fetchall())
         for year, n in {2015: 37483, 2016: 37902, 2024: 34763}.items():
             self.assertLess(abs(rows[year] - n), 200, year)
+        # 2003-2011 from the legacy importers too.
+        self.assertTrue(all(rows[y] > 40000 for y in (2003, 2007, 2011)), rows)
+
+    def test_izlaznost_switch(self):
+        url = '/api/analytics/turnout?groups=sabor-2024-1&level=national'
+        dip, every = get(url)['groups'][0]['rows'][0], get(url + '&minority=1')['groups'][0]['rows'][0]
+        self.assertEqual(dip['valid'], 2120779)                       # DIP's, by default
+        self.assertGreater(every['cast'] - dip['cast'], 30000)
+        self.assertEqual(every['registered'], dip['registered'])      # 2024: one roll
 
     def test_town_counts_them(self):
         mid = db.session.execute(db.text("select id from elections_municipality where name = 'MARKUŠICA'")).scalar()

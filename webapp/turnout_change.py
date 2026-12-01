@@ -25,10 +25,13 @@ from statistics import mean, pstdev
 from flask import jsonify, request
 
 from webapp.core import app, db, static_cache
-from webapp.municipality_map import MAP_KINDS, _map_votes, map_elections
+from collections import defaultdict
+
+from webapp.municipality_map import MAP_KINDS, _map_party, _map_votes, map_elections
 from webapp.models import County
 
 LEVELS = ('muni', 'station')
+TOP_PARTIES = 8          # the parties whose votes each place carries
 
 
 def _pct(cast, reg):
@@ -48,6 +51,22 @@ def _stations(mv):
         group by 1, 2, 3, 4"""), {'rounds': tuple(mv['round_ids'])}).fetchall()
     return {sid: (int(reg or 0), int(cast or 0), mv['muni_of'](mid), f'{num}. {loc}'.strip())
             for sid, mid, num, loc, reg, cast in rows if reg and mv['muni_of'](mid) in mv['real']}
+
+
+def _station_votes(mv):
+    """{station id: {party key: votes}} for one election, the map's party
+    keys (Sabor's minority districts left out, a separate ballot)."""
+    out = defaultdict(lambda: defaultdict(int))
+    for sid, name, v in db.session.execute(db.text("""
+            select lr.polling_station_id, el.name, sum(lr.votes)
+            from elections_listresult lr
+            join elections_electorallist el on el.id = lr.electoral_list_id
+            left join elections_electoraldistrict ed on ed.id = el.district_id
+            where el.election_round_id in :rounds and (ed.number is null or ed.number < 121)
+            group by 1, 2"""), {'rounds': tuple(mv['round_ids'])}).fetchall():
+        if v:
+            out[sid][_map_party(name)[0]] += int(v)
+    return out
 
 
 def _election(prefix):
@@ -86,6 +105,18 @@ def turnout_change():
     reg_b, cast_b = sum(before[k][0] for k in both), sum(before[k][1] for k in both)
     nat_now, nat_before = _pct(cast_n, reg_n), _pct(cast_b, reg_b)
     nat_change = round(nat_now - nat_before, 2) if nat_now is not None and nat_before is not None else None
+    # The largest parties of either election (by their larger national
+    # share), with their votes in both — 0 where one did not stand: the map's
+    # party keys keep a renamed party apart (2020's Domovinski pokret
+    # Miroslava Škore is not 2024's DP), as the data owner wants. Each place
+    # also carries all its list votes, so the page can say who gained them.
+    share = lambda mv, key: mv['national'].get(key, 0) / (sum(mv['national'].values()) or 1)
+    keys = sorted(set(nv['national']) | set(ov['national']), key=lambda k: -max(share(nv, k), share(ov, k)))
+    keys = [k for k in keys if max(share(nv, k), share(ov, k)) >= 0.01][:TOP_PARTIES]
+    if level == 'muni':
+        vn, vo = nv['votes'], ov['votes']
+    else:
+        vn, vo = _station_votes(nv), _station_votes(ov)
     counties = {c.id: c.name for c in County.query}
     rows = []
     for k in both:
@@ -93,7 +124,10 @@ def turnout_change():
         m = real[muni[k]]
         rows.append({'id': k, 'name': label[k], 'muni_id': m.id, 'muni': m.name, 'county_id': m.county_id,
                      'reg': now[k][0], 'base_reg': before[k][0], 'value': v, 'base': b,
-                     'change': round(v - b, 1), 'rel': round(v - b - (nat_change or 0), 1)})
+                     'change': round(v - b, 1), 'rel': round(v - b - (nat_change or 0), 1),
+                     # votes per party in `parties` order, and all list votes: after, before
+                     'pv': [vn.get(k, {}).get(p, 0) for p in keys], 'pb': [vo.get(k, {}).get(p, 0) for p in keys],
+                     'tv': sum(vn.get(k, {}).values()), 'tb': sum(vo.get(k, {}).values())})
     rows.sort(key=lambda r: -r['change'])
     return jsonify({
         'level': level,
@@ -101,6 +135,8 @@ def turnout_change():
         'base': {'kind': old[0], 'year': old[1], 'round': old[2]},
         'national': {'value': nat_now, 'base': nat_before, 'change': nat_change, 'places': len(rows)},
         'counties': {str(cid): counties[cid] for cid in {r['county_id'] for r in rows} if cid in counties},
+        'parties': [{'key': k, 'label': nv['labels'].get(k) or ov['labels'].get(k) or k,
+                     'in': [k in ov['national'], k in nv['national']]} for k in keys],
         'rows': rows,
     })
 

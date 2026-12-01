@@ -130,8 +130,10 @@ class SaborLegacyImporter(BaseImporter):
                 continue
             self._import_district(election, election_round, district_num)
 
+        self._minority_rows = []
         if only_district is None or only_district == 12:
             self._import_district_12(election, election_round)
+        self._store_minority_turnout(election_round)
 
         self.flush_all()
         if self._unresolved:
@@ -484,10 +486,34 @@ class SaborLegacyImporter(BaseImporter):
         self.log(f'District 12: {total} candidates across '
                  f'{len(self.MINORITY_SUBDISTRICTS)} sub-districts')
 
+    def _store_minority_turnout(self, election_round):
+        """Store district XII's voters beside each station's general turnout
+        (TurnoutData.minority_*), as sabor.py does for 2015 on: a minority
+        voter votes one ballot or the other, and DIP's general figures, the
+        row's own fields, leave the minority ballot out. Their own electorate
+        is stored only where the minority roll is printed apart from the
+        general one (it then outnumbers its ballots). Only stations whose
+        general turnout this run read get them, so a district-12-only run
+        writes none."""
+        rows = self._minority_rows
+        separate = sum(r[1] for r in rows) > sum(r[2] for r in rows)
+        added = skipped = 0
+        self.minority_skipped = []
+        for station, reg, cast, valid, invalid in rows:
+            if self.add_minority_turnout(election_round, station, reg if separate else 0, cast, valid, invalid):
+                added += 1
+            else:
+                skipped += 1
+                self.minority_skipped.append((station, reg, cast, valid, invalid))
+        if rows:
+            self.log(f"District 12 turnout: {added} station rows stored beside the general turnout"
+                     f"{' (with their own electorate)' if separate else ''}"
+                     + (f", {skipped} not in this run's general files" if skipped else ''))
+
     def _import_file_d12(self, election_round, filepath, entries):
-        """District XII rows report minority-only voter counts, a subset of each
-        station's total, so turnout is deliberately not written here — it comes
-        from districts I-XI, exactly as in sabor.py."""
+        """District XII's votes. Its turnout (the minority ballot's voters,
+        whom the general files leave out) is collected per station for
+        `_store_minority_turnout`."""
         header = self._read_header(filepath)
         info = self._parse_header(header)
         if not info:
@@ -515,6 +541,10 @@ class SaborLegacyImporter(BaseImporter):
                 skipped += 1
                 continue
             station = self._station_for(row, info, muni, prefix)
+            if self.remap is None:
+                self._minority_rows.append((station, self.parse_int(row[info['registered']]),
+                                            self.parse_int(row[info['cast']]), self.parse_int(row[info['valid']]),
+                                            self.parse_int(row[info['invalid']])))
 
             for idx, raw in cols:
                 name = self._clean_minority_candidate(raw)

@@ -138,14 +138,61 @@ function renderTurnoutChange() {
         const place = _tc.level === 'station'
             ? `<span class="tc-place" data-tc-place="${r.muni_id}" data-tc-county="${r.county_id}" data-tc-station="${r.id}" title="Otvori biračko mjesto">${escapeHtml(r.name)}</span><span class="tc-sub">${escapeHtml(docNameCase(r.muni))}</span>`
             : `<span class="tc-place" data-tc-place="${r.id}" title="Otvori stranicu mjesta">${escapeHtml(docNameCase(r.name))}</span><span class="tc-sub">${escapeHtml(docPartyCase(d.counties[r.county_id] || ''))}</span>`;
-        return `<tr><td>${place}</td><td class="text-end text-nowrap">${tcPct(r.base)}</td><td class="text-end text-nowrap">${tcPct(r.value)}</td>
+        // Over 100 %: minority-ballot voters who are not on this place's roll (Sabor 2020, 2024).
+        const over = (r.value > 100 || r.base > 100)
+            ? ` <i class="bi bi-exclamation-triangle-fill text-warning" title="Izlaznost iznad 100 %: dio birača koji su glasovali na manjinskom listiću nije upisan u popis birača ovog mjesta (Sabor 2020. i 2024.; DIP za njih ne objavljuje broj upisanih)."></i>` : '';
+        return `<tr><td>${place}<span class="tc-parties">${tcPartyCell(r)}</span></td><td class="text-end text-nowrap">${tcPct(r.base)}</td><td class="text-end text-nowrap">${tcPct(r.value)}${over}</td>
             <td class="text-end text-nowrap fw-semibold ${r.change > 0 ? 'text-success' : r.change < 0 ? 'text-danger' : ''}">${tcPP(r.change)}</td>
             <td class="text-end text-nowrap ${r.rel > 0 ? 'text-success' : r.rel < 0 ? 'text-danger' : ''}">${tcPP(r.rel)}</td>
             <td class="text-end text-nowrap">${r.base_reg.toLocaleString('hr-HR')} → ${r.reg.toLocaleString('hr-HR')}${flag}</td></tr>`;
     };
     const none = '<tr><td colspan="6" class="text-muted">Nijedno.</td></tr>';
-    document.getElementById('tcUp').innerHTML = up.slice(0, TC_ROWS).map(row).join('') || none;
-    document.getElementById('tcDown').innerHTML = down.slice().reverse().slice(0, TC_ROWS).map(row).join('') || none;
+    const ups = up.slice(0, TC_ROWS), downs = down.slice().reverse().slice(0, TC_ROWS);
+    document.getElementById('tcUp').innerHTML = ups.map(row).join('') || none;
+    document.getElementById('tcDown').innerHTML = downs.map(row).join('') || none;
+    renderTcParties(rows, ups, downs);
+}
+
+const tcVotes = v => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toLocaleString('hr-HR')}`;
+const tcPartyColor = label => MAP_PARTY_COLORS[(label || '').toUpperCase()] || '#adb5bd';
+
+// A place's biggest vote gain and loss among the parties carried.
+function tcPartyCell(r) {
+    const ps = _tc.data.parties || [];
+    if (!ps.length || !r.pv) return '';
+    const dv = r.pv.map((v, i) => v - r.pb[i]);
+    const hi = dv.indexOf(Math.max(...dv)), lo = dv.indexOf(Math.min(...dv));
+    const line = (i, up) => `<span class="text-nowrap me-2" title="${up ? 'Najviše dobila' : 'Najviše izgubila'} glasova: ${escapeHtml(ps[i].label)}">`
+        + `<i class="bi bi-caret-${up ? 'up' : 'down'}-fill ${up ? 'text-success' : 'text-danger'}"></i>${escapeHtml(ps[i].label.length > 14 ? ps[i].label.slice(0, 13) + '…' : ps[i].label)} ${tcVotes(dv[i])}</span>`;
+    return `${dv[hi] > 0 ? line(hi, true) : ''}${dv[lo] < 0 ? line(lo, false) : ''}`;
+}
+
+// The parties' vote change over a set of places, in votes and in points of
+// those places' list votes.
+function tcPartySums(rows) {
+    const ps = _tc.data.parties || [];
+    const tv = rows.reduce((a, r) => a + r.tv, 0), tb = rows.reduce((a, r) => a + r.tb, 0);
+    return ps.map((p, i) => {
+        const v = rows.reduce((a, r) => a + r.pv[i], 0), b = rows.reduce((a, r) => a + r.pb[i], 0);
+        return { dv: v - b, ds: tv && tb ? (v / tv - b / tb) * 100 : null };
+    });
+}
+
+function renderTcParties(rows, ups, downs) {
+    const ps = _tc.data.parties || [];
+    const n = _tc.data.election, b = _tc.data.base;
+    const unit = _tc.level === 'station' ? 'biračkih mjesta' : 'mjesta';
+    document.getElementById('tcPartiesUpHead').textContent = `${ups.length} ${unit} s najvećim rastom`;
+    document.getElementById('tcPartiesDownHead').textContent = `${downs.length} ${unit} s najvećim padom`;
+    document.getElementById('tcPartiesSub').textContent = `Promjena broja glasova stranaka od ${tcLabel(b)} do ${tcLabel(n)}, u postotnim bodovima njihova udjela u glasovima tih mjesta. `
+        + 'Stranka je ista ako je ista na karti općina: preimenovana stranka vodi se odvojeno.';
+    const all = tcPartySums(rows), su = tcPartySums(ups), sd = tcPartySums(downs);
+    const cell = x => `<td class="text-end text-nowrap"><span class="${x.dv > 0 ? 'text-success' : x.dv < 0 ? 'text-danger' : ''}">${tcVotes(x.dv)}</span>`
+        + (x.ds == null ? '' : `<span class="tc-sub">${tcPP(Math.round(x.ds * 10) / 10)}</span>`) + '</td>';
+    document.getElementById('tcParties').innerHTML = ps.map((p, i) => {
+        const only = p.in[0] && !p.in[1] ? ` <span class="text-muted">(samo ${b.year}.)</span>` : !p.in[0] && p.in[1] ? ` <span class="text-muted">(samo ${n.year}.)</span>` : '';
+        return `<tr><td class="text-nowrap"><span class="sw-dot" style="background:${tcPartyColor(p.label)}"></span>${escapeHtml(p.label)}${only}</td>${cell(all[i])}${cell(su[i])}${cell(sd[i])}</tr>`;
+    }).join('') || '<tr><td colspan="4" class="text-muted">Nema stranaka na tim izborima.</td></tr>';
 }
 
 async function loadVolatility() {
@@ -193,5 +240,6 @@ function renderTcMethod() {
     document.getElementById('tcMethod').innerHTML =
         '<b>Kako se čita.</b> Izlaznost (%) je udio birača koji su glasovali od upisanih, kao na karti općina: biračka mjesta grada ili općine zbrojena, glasovanje u inozemstvu nije uključeno, a zagrebačke izborne jedinice za Sabor računaju se kao Grad Zagreb. '
         + 'Promjena je u postotnim bodovima (p.b.); <b>prema državi</b> je promjena mjesta minus promjena u svim mjestima koja se uspoređuju. Biračko mjesto je isto ako je na istom mjestu (zgradi): preimenovano biračko mjesto se uspoređuje, premješteno ne. '
-        + 'Lokalni izbori: gradska i općinska vijeća. Za Sabor (2015.–2024.) izlaznost mjesta uključuje i birače koji su glasovali na listiću za manjinske zastupnike (XII. izborna jedinica), koje službena izlaznost DIP-a ne broji; zato je izlaznost Hrvatske ovdje oko jednog postotnog boda iznad službene. Za 2003.–2011. ti birači nisu poznati.';
+        + 'Lokalni izbori: gradska i općinska vijeća. Za Sabor (2003.–2024.) izlaznost mjesta uključuje i birače koji su glasovali na listiću za manjinske zastupnike (XII. izborna jedinica), koje službena izlaznost DIP-a ne broji, pa se izlaznost Hrvatske ovdje razlikuje od službene. '
+        + 'Glasovi stranaka: glasovi lista koje stranka vodi (koalicija pod prvom navedenom strankom, kao na karti); kandidat na predsjedničkim izborima vodi se kao svoja „stranka”.';
 }

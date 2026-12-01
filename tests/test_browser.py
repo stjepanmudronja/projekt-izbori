@@ -380,6 +380,8 @@ class Interactions(BrowserTestCase):
         p.wait("typeof _tc !== 'undefined' && _tc.data && document.querySelectorAll('#tcUp tr').length > 10", timeout=60000)
         self.assertEqual(p.js("document.title"), 'Promjena izlaznosti · Projekt Izbori')
         p.wait("document.querySelectorAll('#tvRows svg.tc-spark').length > 10", timeout=60000)
+        self.assertGreaterEqual(p.js("document.querySelectorAll('#tcParties tr').length"), 5)
+        self.assertTrue(p.js("[...document.querySelectorAll('#tcUp .tc-parties')].some(s => s.textContent.trim())"))
         p.js("document.querySelector('[data-tc-level=\"station\"]').click()")
         p.wait("_tc.data && _tc.data.level === 'station' && !!document.querySelector('#tcUp [data-tc-station]')", timeout=60000)
         self.assertEqual(p.js("document.getElementById('tcMin').value"), '100')
@@ -387,6 +389,13 @@ class Interactions(BrowserTestCase):
         sid = p.js("document.querySelector('#tcUp [data-tc-station]').dataset.tcStation")
         p.js("document.querySelector('#tcUp [data-tc-station]').click()")
         p.wait(f"document.getElementById('module-station').classList.contains('active') && document.getElementById('selStation').value === '{sid}'", timeout=30000)
+        self.assertNoErrors(p)
+
+    def test_izlaznost_minority_switch(self):
+        p = self.open('/izlaznost')
+        p.wait("typeof izl !== 'undefined' && izl.chart", timeout=60000)
+        with p.page.expect_request(lambda r: '/api/analytics/turnout' in r.url and 'minority=1' in r.url):
+            p.js("const c = document.getElementById('izlMinority'); c.checked = true; c.dispatchEvent(new Event('change'))")
         self.assertNoErrors(p)
 
     def test_top_search(self):

@@ -35,6 +35,7 @@ async function initIzlaznost() {
         cb.addEventListener('change', loadIzlaznostData);
     });
     document.getElementById('izlShowRound2').addEventListener('change', loadIzlaznostData);
+    document.getElementById('izlMinority').addEventListener('change', loadIzlaznostData);
     document.getElementById('izlSelCounty').addEventListener('change', onIzlCountyChange);
     document.getElementById('izlSelMuni').addEventListener('change', onIzlMuniChange);
     document.getElementById('izlSelStation').addEventListener('change', onIzlStationChange);
@@ -295,6 +296,8 @@ async function loadIzlaznostData() {
 
     const params = new URLSearchParams();
     params.set('groups', selectedIds.join(','));
+    // Sabor: DIP's turnout (general ballot) or every voter, the minority ballot too.
+    if (document.getElementById('izlMinority').checked) params.set('minority', '1');
 
     let data;
     if (izl.compareStations.length > 0) {

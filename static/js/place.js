@@ -8,7 +8,7 @@ let _placeInit = false;
 // Sabor 2015-2024: a town's or station's turnout counts its voters on the
 // minority ballot (district XII), which DIP's published turnout leaves out.
 function minorityMark(n) {
-    return n ? ` <span class="text-muted" title="Uključeno ${n.toLocaleString('hr-HR')} birača koji su glasovali na listiću za manjinske zastupnike (XII. izborna jedinica); službena izlaznost DIP-a njih ne broji.">*</span>` : '';
+    return n ? ` <span class="text-muted" title="Uključeno ${n.toLocaleString('hr-HR')} birača koji su glasovali na listiću za manjinske zastupnike (XII. izborna jedinica); službena izlaznost DIP-a njih ne broji. Ako je izlaznost iznad 100 %, dio njih nije upisan u popis birača ovog mjesta (2020., 2024.).">*</span>` : '';
 }
 function placePath(p) {
     return p ? `/mjesto/${p.id}-${urlSlug(p.name)}` : '/mjesto';

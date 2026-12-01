@@ -1,13 +1,14 @@
 """Store district XII's minority-ballot voters on the Sabor turnout rows
-(2015-2024), in TurnoutData's `minority_*` fields.
+(2003-2024), in TurnoutData's `minority_*` fields.
 
 A voter of a national minority votes either their district's general ballot
 or the minority ballot of district XII. DIP's published turnout — the general
 files, the rows' own fields — counts only the first, so a town with many
 minority voters looks almost empty (Markušica 2024: 19 ballots cast beside
-245 minority votes). The importer now stores the second beside it
-(`_add_minority_turnout` in sabor.py); this fills it in for the elections
-imported before, without a re-import.
+245 minority votes). The importers now store the second beside it
+(`_add_minority_turnout` in sabor.py, `_store_minority_turnout` in
+sabor_legacy.py for 2003-2011); this fills it in for the elections imported
+before, without a re-import.
 
 It re-reads a year's files through the importer, turnout only: lists,
 persons, candidacies and results are not touched, so person merges and splits
@@ -28,9 +29,11 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from elections.importers.sabor import SaborImporter
+from elections.importers.sabor_2003 import Sabor2003Importer
+from elections.importers.sabor_legacy import SaborLegacyImporter
 from elections.models import County, Election, Municipality, PollingStation, TurnoutData
 
-YEARS = (2015, 2016, 2020, 2024)
+YEARS = (2003, 2007, 2011, 2015, 2016, 2020, 2024)
 GENERAL = ('registered_voters', 'ballots_cast', 'valid_ballots', 'invalid_ballots')
 MINORITY = ('minority_registered', 'minority_cast', 'minority_valid', 'minority_invalid')
 
@@ -39,8 +42,8 @@ class _Rollback(Exception):
     pass
 
 
-class TurnoutOnly(SaborImporter):
-    """The Sabor importer reading turnout only; everything else is a stand-in."""
+class TurnoutOnlyMixin:
+    """A Sabor importer reading turnout only; everything else is a stand-in."""
 
     def __init__(self, year, round_, stdout):
         super().__init__(year=year, stdout=stdout)
@@ -77,8 +80,15 @@ class TurnoutOnly(SaborImporter):
         pass                                     # the command writes, or not
 
 
+def turnout_only(year):
+    """The turnout-only reader for a year's importer."""
+    base = Sabor2003Importer if year in Sabor2003Importer.YEARS else \
+        SaborLegacyImporter if year in SaborLegacyImporter.YEARS else SaborImporter
+    return type(f'TurnoutOnly{base.__name__}', (TurnoutOnlyMixin, base), {})
+
+
 class Command(BaseCommand):
-    help = "Store district XII's minority-ballot voters on the Sabor turnout rows (2015-2024)"
+    help = "Store district XII's minority-ballot voters on the Sabor turnout rows (2003-2024)"
 
     def add_arguments(self, parser):
         parser.add_argument('--year', type=int, choices=YEARS)
@@ -97,7 +107,7 @@ class Command(BaseCommand):
         counties, munis = County.objects.count(), Municipality.objects.count()
         try:
             with transaction.atomic():
-                imp = TurnoutOnly(year, round_, self.stdout)
+                imp = turnout_only(year)(year, round_, self.stdout)
                 imp.log = lambda msg: self.stdout.write(f'    {msg}') if msg.startswith('District 12 turnout') else None
                 imp.run()
                 general = {sid: tuple(getattr(t, f) for f in GENERAL) for (_r, sid), t in imp._turnout_buffer.items()}
