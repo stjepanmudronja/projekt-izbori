@@ -1157,12 +1157,13 @@
         <!-- Koalicije: who ran together (coalitions.js) -->
         <div id="module-analytics-coalitions" class="module-panel">
             <div class="card search-card p-3 mb-3">
-                <p class="text-muted mb-3" style="font-size:0.88rem;">Koje su stranke nastupale na istoj listi. Odaberi stranku za njezine partnere kroz vrijeme: na izborima za Sabor, Europski parlament i Županijski dom, ili na lokalnim izborima za vijeća i skupštine, gdje se koalicije sklapaju mjesto po mjesto. Klikni polje za pojedinosti, a stranku za njezine partnere.</p>
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Koje su stranke nastupale na istoj listi. Odaberi stranku za njezine partnere kroz vrijeme: na izborima za Sabor, Europski parlament i Županijski dom, na lokalnim izborima za vijeća i skupštine, gdje se koalicije sklapaju mjesto po mjesto, ili kao zajednički predlagatelji kandidata za načelnika, gradonačelnika i župana. Klikni polje za pojedinosti, a stranku za njezine partnere.</p>
                 <div class="d-flex gap-2 flex-wrap align-items-center">
                     <select class="form-select form-select-sm" style="width:auto; max-width:100%;" id="coParty" aria-label="Stranka"></select>
                     <div class="btn-group btn-group-sm" role="group" id="coScope">
                         <button type="button" class="btn btn-outline-primary active" data-co-scope="national">Državni izbori</button>
                         <button type="button" class="btn btn-outline-primary" data-co-scope="local">Lokalna vijeća i skupštine</button>
+                        <button type="button" class="btn btn-outline-primary" data-co-scope="executive">Načelnici i župani</button>
                     </div>
                 </div>
             </div>
@@ -1192,7 +1193,7 @@
                         <div class="card p-3 h-100">
                             <h6 class="fw-bold mb-2">Najčešći parovi</h6>
                             <div class="table-responsive co-pairs"><table class="table table-sm align-middle mb-0 small">
-                                <thead><tr><th>Par</th><th class="text-end" title="Državni izbori na kojima su bili zajedno">Državni</th><th class="text-end" title="Lokalne liste za vijeća i skupštine">Lokalne liste</th></tr></thead>
+                                <thead><tr><th>Par</th><th class="text-end" title="Državni izbori na kojima su bili zajedno">Državni</th><th class="text-end" title="Zajedničke liste za gradska i općinska vijeća i županijske skupštine">Vijeća</th><th class="text-end" title="Zajedno predloženi kandidati za načelnika, gradonačelnika i župana (2009.–2025.)">Načelnici</th></tr></thead>
                                 <tbody id="coPairs"></tbody>
                             </table></div>
                         </div>

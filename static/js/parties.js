@@ -140,13 +140,55 @@ function renderPartyDetail(d) {
             </table></div>
         </div>` : `<div class="alert alert-light">Stranka nije pronađena ni na jednoj izbornoj listi u bazi.
             Male i lokalne stranke često nastupaju pod drugim nazivom ili samo u koaliciji.</div>`}
+        <div id="partyPartners"></div>
         <div id="partyPeople"></div>
         <div class="party-source">${PARTY_SOURCE_HTML}</div>`;
     box.style.display = '';
     document.getElementById('partyBack').addEventListener('click', () => closeParty({ push: true }));
     renderPartyChart(d);
     loadPartyPeople(d.registry_number);
+    loadPartyPartners(d.registry_number);
 }
+
+// ---- Partneri: who the party ran with most (/api/analytics/coalitions/<n>) ----
+// The top partners per scope; the whole grid is on Koalicije (openCoalitionsAt).
+async function loadPartyPartners(n) {
+    const box = document.getElementById('partyPartners');
+    box.innerHTML = '';
+    let d;
+    try {
+        d = await fetch(`/api/analytics/coalitions/${n}`).then(r => r.json());
+    } catch (e) {
+        return;
+    }
+    if (!document.getElementById('partyPartners') || !_partyShown || LINEAGE_OF(_partyShown.registry_number) !== d.registry_number) return;
+    const label = k => (d.labels[k] || {}).label || `br. ${k}`;
+    const name = k => (d.labels[k] || {}).name || '';
+    const scopes = [
+        ['national', 'Sabor, Europski parlament, Županijski dom', c => Object.keys(c).length, v => `${v} ${v === 1 ? 'izbori' : 'izbora'}`,
+         c => Object.keys(c).map(k => `${CO_KIND_SHORT[k.split(':')[0]]} ${k.split(':')[1]}.`).join(', ')],
+        ['local', 'Gradska i općinska vijeća, županijske skupštine', c => Object.values(c).reduce((a, x) => a + x[0], 0), v => `${v} ${v % 10 >= 2 && v % 10 <= 4 && (v % 100 < 12 || v % 100 > 14) ? 'liste' : 'lista'}`, null],
+        ['executive', 'Kandidati za načelnika, gradonačelnika i župana', c => Object.values(c).reduce((a, x) => a + x[0], 0), v => `${v} kand.`, null],
+    ];
+    const cols = scopes.filter(([s]) => d[s].partners.length).map(([s, title, size, unit, tip]) => {
+        const top = d[s].partners.map(p => ({ p, n: size(p.cells) })).sort((a, b) => b.n - a.n).slice(0, 6);
+        return `<div class="col-md-4"><div class="small fw-semibold mb-1">${title}</div>
+            ${top.map(({ p, n }) => `<div class="d-flex justify-content-between gap-2 small border-bottom py-1">
+                <a href="#" class="party-people-party text-truncate" data-reg="${p.registry_number}" title="${escapeHtml(name(p.registry_number))}">${escapeHtml(label(p.registry_number))}</a>
+                <span class="text-muted text-nowrap"${tip ? ` title="${escapeHtml(tip(p.cells))}"` : ''}>${unit(n)}</span></div>`).join('')}
+            <div class="small text-muted mt-1">${d[s].partners.length} partnera ukupno</div></div>`;
+    });
+    if (!cols.length) return;
+    box.innerHTML = `<div class="card p-3 mb-3">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <h6 class="fw-bold mb-0 me-auto">Partneri u koalicijama</h6>
+            <a href="/koalicije" class="small party-coalitions-link" data-reg="${d.registry_number}">Svi partneri kroz vrijeme <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-3">${cols.join('')}</div>
+    </div>`;
+}
+// SKH-SDP and SDPH show as SDP's (webapp/switchers.py LINEAGE).
+const LINEAGE_OF = n => ({ 1: 88, 48: 88, 70: 88 }[n] || n);
 
 // ---- Vjernost i prelasci: the party's medal holders, who left and who joined ----
 // /api/stranke/<n>/ljudi (webapp/switchers.py party_people), fetched after the
@@ -286,6 +328,8 @@ document.addEventListener('click', e => {
     if (e.target.closest('#ppYear')) { _pp.year = null; renderPartyPeople(); return; }
     const a = e.target.closest('.party-people-party');
     if (a) { e.preventDefault(); openParty(+a.dataset.reg, { push: true }); return; }
+    const co = e.target.closest('.party-coalitions-link');
+    if (co) { e.preventDefault(); openCoalitionsAt(+co.dataset.reg); return; }
     const s = e.target.closest('.pp-switchers');
     if (s) { e.preventDefault(); activateModule('analytics-switchers', { pushState: true, focusInput: false }); }
 });

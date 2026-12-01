@@ -722,10 +722,21 @@ class Coalitions(unittest.TestCase):
         e2016 = next(e for e in d['elections'] if e['key'] == 'sabor:2016')
         top = e2016['coalitions'][0]
         self.assertEqual(label(top['parties'][0]), 'SDP')
-        self.assertEqual({label(n) for n in top['parties']}, {'SDP', 'HNS', 'HSS', 'HSU'})
+        # In the order the list's name prints them.
+        self.assertEqual([label(n) for n in top['parties']], ['SDP', 'HNS', 'HSS', 'HSU'])
         self.assertAlmostEqual(top['share'], 0.335, places=2)
         # SKH-SDP (no. 1) is SDP.
         self.assertEqual(get('/api/analytics/coalitions/1')['registry_number'], 88)
+
+    def test_executive_nominators(self):
+        d = get('/api/analytics/coalitions/88')
+        label = lambda n: d['labels'][str(n)]['label']
+        ex = d['executive']
+        self.assertEqual([e['year'] for e in ex['elections'] if e['kind'] == 'zupani'], [2009, 2013, 2017, 2021, 2025])
+        hns = next(p for p in ex['partners'] if label(p['registry_number']) == 'HNS')
+        self.assertGreater(hns['cells']['gradonacelnici:2013'][0], 100)
+        # Every cell's "led" count is within its lists.
+        self.assertTrue(all(0 <= c[1] <= c[0] for p in ex['partners'] for c in p['cells'].values()))
 
 
 class Warmup(unittest.TestCase):

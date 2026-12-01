@@ -101,9 +101,11 @@ def _party_matcher():
 
 
 def _party_link_tables():
-    """(links, printed, ran_as): which register party each election list
-    names, as leader (first-named) or partner; the wordings each party was
-    printed under; and the old name a list ran under. Kept as one entry, so a
+    """(links, printed, ran_as, position): which register party each election
+    list names, as leader (first-named) or partner; the wordings each party
+    was printed under; the old name a list ran under; and where on the list's
+    name each party stands ({(party, list): index of its part}, for showing a
+    coalition in its printed order). Kept as one entry, so a
     cache clear between two reads can never pair new links with no names; cached
     until the data changes.
 
@@ -131,6 +133,7 @@ def _party_link_tables():
     printed = defaultdict(lambda: defaultdict(int))
     # (party, list) -> the old name it ran under, where it is one (PARTY_OLD_NAMES).
     ran_as = {}
+    position = {}
     for list_id, name, year in rows:
         parts = [x.strip() for x in re.split(r'\n|,\s+', name or '') if x.strip()]
         seen = set()
@@ -139,12 +142,13 @@ def _party_link_tables():
             if pid and pid not in seen:
                 seen.add(pid)
                 links[pid].append((list_id, 'leader' if i == 0 else 'partner'))
+                position[(pid, list_id)] = i
                 printed[pid][(part, year)] += 1
                 old_name = PARTY_OLD_NAMES.get(party_wording_key(part))
                 if old_name:
                     ran_as[(pid, list_id)] = old_name[1]
-    _PARTY_CACHE['links'] = (links, printed, ran_as)
-    return links, printed, ran_as
+    _PARTY_CACHE['links'] = (links, printed, ran_as, position)
+    return links, printed, ran_as, position
 
 
 def _party_list_votes():
@@ -215,7 +219,7 @@ def party_page(registry_number):
     p = RegisteredParty.query.filter_by(registry_number=registry_number).first()
     if not p:
         return jsonify({'error': 'Ta stranka nije u registru.'}), 404
-    links, _printed, ran_as = _party_link_tables()
+    links, _printed, ran_as, _position = _party_link_tables()
     lists, totals = _party_list_votes()
     rows = defaultdict(lambda: {'led_votes': 0, 'led_lists': 0, 'partner_votes': 0, 'ran_as': set(),
                                 'partner_lists': 0, 'round_ids': set(), 'map_keys': set(), 'top_list': None})

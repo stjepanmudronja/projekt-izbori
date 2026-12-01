@@ -2,17 +2,27 @@
 // (/api/analytics/coalitions and /api/analytics/coalitions/<n>, webapp/coalitions.py).
 // Part of the site script; the files share one global scope.
 
-const CO_KIND_SHORT = { sabor: 'Sabor', sabor_zupanijski: 'ŽD', eu_parliament: 'EP', vijeca: 'Vijeća', local_county_assembly: 'Skupš.' };
+const CO_KIND_SHORT = { sabor: 'Sabor', sabor_zupanijski: 'ŽD', eu_parliament: 'EP', vijeca: 'Vijeća', local_county_assembly: 'Skupš.',
+                        gradonacelnici: 'Nač.', zupani: 'Žup.' };
 const CO_KIND_LONG = { sabor: 'Sabor', sabor_zupanijski: 'Županijski dom', eu_parliament: 'Europski parlament',
-                       vijeca: 'gradska i općinska vijeća', local_county_assembly: 'županijske skupštine' };
+                       vijeca: 'gradska i općinska vijeća', local_county_assembly: 'županijske skupštine',
+                       gradonacelnici: 'načelnici i gradonačelnici', zupani: 'župani' };
 const CO_LED = '#1f3d6b', CO_PARTNER = '#8ea9cf';          // national: this party led / a partner led
 const CO_PAGE = 25;
-const _co = { ready: false, data: null, party: null, scope: 'national', detail: null, sel: null, all: false };
+// pending: a party asked for before the page had loaded (openCoalitionsAt).
+const _co = { ready: false, data: null, party: null, scope: 'national', detail: null, sel: null, all: false, pending: null };
 
 const coLabel = n => ((_co.data && _co.data.labels[n]) || (_co.detail && _co.detail.labels[n]) || {}).label || `br. ${n}`;
 const coName = n => ((_co.data && _co.data.labels[n]) || {}).name || '';
 const coColor = n => MAP_PARTY_COLORS[coLabel(n).toUpperCase()] || '#adb5bd';
 const coElectionLabel = (kind, year) => `${CO_KIND_LONG[kind]} ${year}.`;
+
+// Koalicije on one party (the party page's "Svi partneri kroz vrijeme").
+function openCoalitionsAt(n) {
+    _co.pending = n;
+    if (!activateModule('analytics-coalitions', { pushState: true, focusInput: false })) return;
+    if (_co.data) { _co.pending = null; setCoParty(n); window.scrollTo(0, 0); }
+}
 
 async function initCoalitions() {
     if (_co.ready) return;
@@ -59,7 +69,9 @@ async function initCoalitions() {
     renderCoPairs();
     renderCoMethod();
     const first = _co.data.parties.find(p => coLabel(p.registry_number) === 'HSS') || _co.data.parties[0];
-    await setCoParty(first.registry_number);
+    const n = _co.pending || first.registry_number;
+    _co.pending = null;
+    await setCoParty(n);
 }
 
 async function setCoParty(n) {
@@ -81,11 +93,15 @@ function renderCoGrid() {
     if (!d) return;
     const s = d[_co.scope];
     const me = d.registry_number;
-    const local = _co.scope === 'local';
+    const local = _co.scope !== 'national';          // counts in the cells
+    const exec = _co.scope === 'executive';
     document.getElementById('coTitle').textContent = `Partneri: ${coLabel(me)}${coName(me) && coName(me) !== coLabel(me) ? ` (${coName(me)})` : ''}`;
     const nLists = s.elections.reduce((a, e) => a + e.lists, 0);
     document.getElementById('coSub').textContent = !s.elections.length
-        ? (local ? 'Na lokalnim izborima nije bila ni na jednoj zajedničkoj listi za vijeće ili skupštinu.' : 'Na državnim izborima nije bila ni na jednoj zajedničkoj listi.')
+        ? (exec ? 'Nije predložila nijednog kandidata za načelnika, gradonačelnika ili župana zajedno s drugom strankom.'
+           : local ? 'Na lokalnim izborima nije bila ni na jednoj zajedničkoj listi za vijeće ili skupštinu.' : 'Na državnim izborima nije bila ni na jednoj zajedničkoj listi.')
+        : exec
+            ? `${nLists.toLocaleString('hr-HR')} kandidata za načelnika, gradonačelnika i župana predložila je s drugim strankama, s ${s.partners.length} partnera. Broj u polju: koliko su kandidata predložili zajedno.`
         : local
             ? `${nLists.toLocaleString('hr-HR')} zajedničkih lista za vijeća i skupštine, ${s.partners.length} partnera. Broj u polju: na koliko su lista bili zajedno.`
             : `Na ${s.elections.length} državnih izbora u koaliciji, s ${s.partners.length} partnera.${d.lineage ? ` Ranija registracija iste stranke: prikazano kao ${coLabel(me)}.` : ''}`;
@@ -132,7 +148,9 @@ function renderCoDetail() {
     const [n, led] = partner.cells[ek];
     const me = coLabel(_co.detail.registry_number), them = coLabel(+p);
     const where = coElectionLabel(e.kind, e.year);
-    box.innerHTML = _co.scope === 'local'
+    box.innerHTML = _co.scope === 'executive'
+        ? `<b>${where}:</b> ${escapeHtml(me)} i ${escapeHtml(them)} zajedno predložili ${n} kandidata${led ? ` (${led} kao prvi predlagatelj ${escapeHtml(me)})` : ''}, od ${e.lists} koje je ${escapeHtml(me)} predložila s drugim strankama.`
+        : _co.scope === 'local'
         ? `<b>${where}:</b> ${escapeHtml(me)} i ${escapeHtml(them)} zajedno na ${n} ${n === 1 ? 'listi' : 'lista'} (${led} ${led === 1 ? 'vodio' : 'vodili'} ${escapeHtml(me)}), od ${e.lists} koalicijskih lista ${escapeHtml(me)} na tim izborima.`
         : `<b>${where}:</b> ${escapeHtml(me)} i ${escapeHtml(them)} na istoj listi${led ? `, koju je vodio ${escapeHtml(me)}` : ''}. <a href="#" data-co-election="${ek}">Sve koalicije tih izbora</a>`;
     const a = box.querySelector('[data-co-election]');
@@ -164,12 +182,14 @@ function renderCoPairs() {
     document.getElementById('coPairs').innerHTML = _co.data.pairs.map(p => `<tr>
         <td>${coChips(p.parties)}</td>
         <td class="text-end" title="${p.national.map(short).join(', ')}">${p.national.length}</td>
-        <td class="text-end">${p.local.toLocaleString('hr-HR')}</td></tr>`).join('');
+        <td class="text-end">${p.local.toLocaleString('hr-HR')}</td>
+        <td class="text-end">${p.executive.toLocaleString('hr-HR')}</td></tr>`).join('');
 }
 
 function renderCoMethod() {
     document.getElementById('coMethod').innerHTML =
         '<b>Kako se čita.</b> Stranke liste čitaju se iz njezina naziva, kao na stranicama stranaka: svaki dio naziva odvojen zarezom povezuje se sa strankom iz registra; prva navedena je vodila listu. Dio naziva koji nije stranka iz registra (nezavisni, grupe birača) ne računa se kao partner. '
         + 'Na izborima za Sabor ista koalicija u više izbornih jedinica broji se jednom, a udio je od svih glasova za liste; na lokalnim izborima koalicije se sklapaju mjesto po mjesto, pa se broje zajedničke liste za gradska i općinska vijeća i županijske skupštine. '
-        + 'Ranija registracija iste stranke (SKH-SDP, SDPH) prikazuje se kao SDP. Samo prvi krug; kandidati za načelnike, gradonačelnike i župane nisu uključeni (njihove predlagatelje vidi u Prelascima).';
+        + 'Za načelnike, gradonačelnike i župane (2009.–2025.) koalicija su stranke koje su zajedno predložile kandidata, iz arhive rezultata Državnog izbornog povjerenstva, redom kojim su navedene; broji se kandidat u prvom krugu. '
+        + 'Ranija registracija iste stranke (SKH-SDP, SDPH) prikazuje se kao SDP. Samo prvi krug.';
 }

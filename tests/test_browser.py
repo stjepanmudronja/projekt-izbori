@@ -352,6 +352,18 @@ class Interactions(BrowserTestCase):
         self.assertIn('zajedno na', p.js("document.getElementById('coDetail').textContent"))
         self.assertNoErrors(p)
 
+    def test_party_partners(self):
+        p = self.open('/stranke/88-sdp')
+        p.wait("!!document.querySelector('#partyPartners .party-coalitions-link')", timeout=60000)
+        self.assertIn('HNS', p.js("document.getElementById('partyPartners').textContent"))
+        p.js("document.querySelector('.party-coalitions-link').click()")
+        p.wait("document.getElementById('module-analytics-coalitions').classList.contains('active') && _co.detail && _co.detail.registry_number === 88", timeout=60000)
+        p.js("document.querySelector('[data-co-scope=\"executive\"]').click()")
+        self.assertGreater(p.js("document.querySelectorAll('#coGrid td[data-co-cell]').length"), 30)
+        p.js("document.querySelector('#coGrid td[data-co-cell]').click()")
+        self.assertIn('predložili', p.js("document.getElementById('coDetail').textContent"))
+        self.assertNoErrors(p)
+
     def test_medal_links_to_most_loyal(self):
         p = self.open('/politicar/1827-zlatko-komadina')
         p.wait("!!document.querySelector('.loyalty-rank')", timeout=60000)
