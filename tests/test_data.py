@@ -739,6 +739,38 @@ class Coalitions(unittest.TestCase):
         self.assertTrue(all(0 <= c[1] <= c[0] for p in ex['partners'] for c in p['cells'].values()))
 
 
+class TurnoutChange(unittest.TestCase):
+    """Promjena izlaznosti: two elections' turnout per town or station."""
+
+    def test_towns(self):
+        d = get('/api/analytics/turnout-change?kind=sabor&year=2024&base_kind=sabor&base_year=2020&level=muni')
+        nat = d['national']
+        self.assertGreater(nat['places'], 550)
+        self.assertAlmostEqual(nat['change'], nat['value'] - nat['base'], places=1)
+        rows = d['rows']
+        self.assertEqual([r['change'] for r in rows], sorted((r['change'] for r in rows), reverse=True))
+        self.assertTrue(all(abs(r['rel'] - (r['change'] - nat['change'])) <= 0.11 for r in rows))
+        # Zagreb's Sabor units count as Grad Zagreb, and no summary or abroad row.
+        names = {r['name'] for r in rows}
+        self.assertIn('GRAD ZAGREB', names)
+        self.assertFalse([n for n in names if 'JEDINICA' in n or 'SAŽETAK' in n.upper()])
+
+    def test_stations(self):
+        d = get('/api/analytics/turnout-change?kind=predsjednicki&year=2024&base_kind=predsjednicki&base_year=2019&level=station')
+        self.assertGreater(d['national']['places'], 4000)       # 4,593: stations that stayed put
+        self.assertTrue(all(0 <= r['value'] <= 100 and r['reg'] > 0 and r['base_reg'] > 0 for r in d['rows']))
+
+    def test_volatility(self):
+        d = get('/api/analytics/turnout-volatility?kind=predsjednicki')
+        self.assertEqual(d['years'], sorted(d['years']))
+        for r in d['rows'][:50]:
+            rel = list(r['rel'].values())
+            self.assertGreaterEqual(len(rel), 3)
+            self.assertAlmostEqual(r['mean'], sum(rel) / len(rel), delta=0.06)
+            self.assertAlmostEqual(r['span'], max(rel) - min(rel), delta=0.11)
+        self.assertEqual(client.get('/api/analytics/turnout-volatility?kind=x').status_code, 400)
+
+
 class Warmup(unittest.TestCase):
     def test_every_warmed_url_answers(self):
         from webapp.home import WARM_URLS

@@ -25,6 +25,7 @@ const moduleTitles = {
     'analytics-switchers': '<i class="bi bi-shuffle me-2"></i>Prelasci između stranaka',
     'analytics-loyal': '<i class="bi bi-award me-2"></i>Najvjerniji stranci',
     'analytics-coalitions': '<i class="bi bi-diagram-3 me-2"></i>Koalicije',
+    'analytics-turnout-change': '<i class="bi bi-arrow-down-up me-2"></i>Promjena izlaznosti',
     'analytics-coverage': '<i class="bi bi-grid-3x3-gap me-2"></i>Pokrivenost podataka',
     parties: '<i class="bi bi-flag me-2"></i>Stranke',
 };
@@ -53,6 +54,7 @@ const MODULE_SLUGS = {
     'analytics-switchers': 'prelasci',
     'analytics-loyal': 'najvjerniji',
     'analytics-coalitions': 'koalicije',
+    'analytics-turnout-change': 'promjena-izlaznosti',
     'analytics-coverage': 'pokrivenost-podataka',
 };
 const SLUG_TO_MODULE = Object.fromEntries(Object.entries(MODULE_SLUGS).map(([k, v]) => [v, k]));
@@ -127,6 +129,7 @@ function activateModule(mod, opts) {
     if (mod === 'analytics-switchers') initSwitchers();
     if (mod === 'analytics-loyal') initLoyal();
     if (mod === 'analytics-coalitions') initCoalitions();
+    if (mod === 'analytics-turnout-change') initTurnoutChange();
     if (mod === 'analytics-coverage') initCoverage();
     if (mod === 'parties') initPartiesModule();
     if (mod === 'sabor-analysis') initSaborAnalysis();

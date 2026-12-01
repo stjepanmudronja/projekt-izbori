@@ -369,6 +369,10 @@ WARM_URLS = (
     '/api/analytics/switchers', '/api/analytics/najvjerniji', '/api/analytics/women',
     '/api/analytics/coverage', '/api/analytics/incumbency', '/api/stranke',
     '/api/stranke/8/ljudi', '/api/stranke/88/ljudi', '/api/analytics/coalitions',
+    # Promjena izlaznosti: each kind's run reads every one of its elections
+    # (the map's per-town figures), which also makes any two-election compare quick.
+    '/api/analytics/turnout-volatility?kind=sabor', '/api/analytics/turnout-volatility?kind=predsjednicki',
+    '/api/analytics/turnout-volatility?kind=eu', '/api/analytics/turnout-volatility?kind=vijece',
 )
 
 

@@ -33,6 +33,7 @@ PAGE_META = {
     'prelasci': ('Prelasci između stranaka', 'Političari koji su na izborima za Sabor, Europski parlament, načelnika, gradonačelnika ili župana nastupili za jednu stranku, a zatim za drugu: tko je prešao, iz koje stranke u koju i kada.'),
     'najvjerniji': ('Najvjerniji stranci', 'Političari s najduljim nastupima za istu stranku na izborima za Sabor, Europski parlament, načelnika, gradonačelnika i župana: tko je stranci vjeran desetljećima, a tko je otišao.'),
     'koalicije': ('Koalicije', 'Koje su stranke nastupale zajedno na izborima za Sabor, Europski parlament, Županijski dom i lokalna vijeća od 1990.: partneri svake stranke kroz vrijeme i najčešći parovi.'),
+    'promjena-izlaznosti': ('Promjena izlaznosti', 'Gdje se izlaznost najviše promijenila između dvoje izbora, po gradovima i općinama ili biračkim mjestima, i čija izlaznost od izbora do izbora najviše skače.'),
     'pokrivenost-podataka': ('Pokrivenost podataka', 'Što baza sadrži za svake izbore od 1990. do danas: do koje su razine objavljeni rezultati, jesu li poznati kandidati i izabrani, i što nedostaje.'),
 }
 

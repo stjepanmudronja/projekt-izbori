@@ -1,0 +1,195 @@
+// Promjena izlaznosti (Analitika): where turnout changed most between two
+// elections, per town or polling station, and which towns' turnout moves most
+// (/api/analytics/turnout-change, /api/analytics/turnout-volatility; webapp/turnout_change.py).
+// Part of the site script; the files share one global scope.
+
+const TC_KIND = { sabor: 'Sabor', predsjednicki: 'Predsjednički', eu: 'Europski parlament', vijece: 'Lokalna vijeća' };
+const TC_ROWS = 40;
+const _tc = { ready: false, elections: [], data: null, level: 'muni', measure: 'change', seq: 0, vol: null, volSort: 'spread' };
+
+const tcNum = (v, d = 1) => (v == null ? '–' : v.toLocaleString('hr-HR', { minimumFractionDigits: d, maximumFractionDigits: d }));
+const tcPP = v => (v == null ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${tcNum(Math.abs(v))}`);
+const tcLabel = e => `${TC_KIND[e.kind]} ${e.year}.${e.round > 1 ? ' (2. krug)' : ''}`;
+
+async function initTurnoutChange() {
+    if (_tc.ready) return;
+    _tc.ready = true;
+    const kinds = await fetch('/api/map/elections').then(r => r.json());
+    _tc.elections = kinds.flatMap(k => k.years.flatMap(y => y.rounds.map(r => ({ kind: k.kind, year: y.year, round: r }))))
+        .sort((a, b) => b.year - a.year || Object.keys(TC_KIND).indexOf(a.kind) - Object.keys(TC_KIND).indexOf(b.kind) || a.round - b.round);
+    const opts = _tc.elections.map((e, i) => `<option value="${i}">${tcLabel(e)}</option>`).join('');
+    const selNew = document.getElementById('tcNew'), selBase = document.getElementById('tcBase');
+    selNew.innerHTML = opts;
+    selBase.innerHTML = opts;
+    // The latest Sabor against the one before it.
+    const sabor = _tc.elections.map((e, i) => [e, i]).filter(([e]) => e.kind === 'sabor' && e.round === 1);
+    selNew.value = sabor[0][1];
+    selBase.value = sabor[1][1];
+    const reload = () => loadTurnoutChange();
+    selNew.addEventListener('change', reload);
+    selBase.addEventListener('change', reload);
+    document.getElementById('tcSwap').addEventListener('click', () => {
+        [selNew.value, selBase.value] = [selBase.value, selNew.value];
+        reload();
+    });
+    document.getElementById('tcLevel').addEventListener('click', e => {
+        const b = e.target.closest('[data-tc-level]');
+        if (!b) return;
+        _tc.level = b.dataset.tcLevel;
+        document.querySelectorAll('#tcLevel button').forEach(x => x.classList.toggle('active', x === b));
+        // A station of a few dozen voters swings by chance: start at 100.
+        const min = document.getElementById('tcMin');
+        if (_tc.level === 'station' && +min.value < 100) min.value = 100;
+        if (_tc.level === 'muni' && +min.value === 100) min.value = 0;
+        reload();
+    });
+    document.getElementById('tcMeasure').addEventListener('click', e => {
+        const b = e.target.closest('[data-tc-measure]');
+        if (!b) return;
+        _tc.measure = b.dataset.tcMeasure;
+        document.querySelectorAll('#tcMeasure button').forEach(x => x.classList.toggle('active', x === b));
+        renderTurnoutChange();
+    });
+    document.getElementById('tcCounty').addEventListener('change', () => { renderTurnoutChange(); renderVolatility(); });
+    document.getElementById('tcMin').addEventListener('input', renderTurnoutChange);
+    document.getElementById('module-analytics-turnout-change').addEventListener('click', e => {
+        const a = e.target.closest('[data-tc-place]');
+        if (!a) return;
+        e.preventDefault();
+        if (a.dataset.tcStation) openStationAt(+a.dataset.tcCounty, +a.dataset.tcPlace, +a.dataset.tcStation);
+        else if (activateModule('place', { pushState: false, focusInput: false })) openPlace(+a.dataset.tcPlace, { push: true });
+    });
+    const kindSel = document.getElementById('tvKind');
+    kindSel.innerHTML = kinds.map(k => `<option value="${k.kind}">${TC_KIND[k.kind]}</option>`).join('');
+    // Presidential first: one ballot for everyone (the Sabor's minority ballot is not in its turnout).
+    kindSel.value = 'predsjednicki';
+    kindSel.addEventListener('change', loadVolatility);
+    document.getElementById('tvSort').addEventListener('click', e => {
+        const b = e.target.closest('[data-tv-sort]');
+        if (!b) return;
+        _tc.volSort = b.dataset.tvSort;
+        document.querySelectorAll('#tvSort button').forEach(x => x.classList.toggle('active', x === b));
+        renderVolatility();
+    });
+    renderTcMethod();
+    await loadTurnoutChange();
+    loadVolatility();
+}
+
+async function loadTurnoutChange() {
+    const n = _tc.elections[+document.getElementById('tcNew').value];
+    const b = _tc.elections[+document.getElementById('tcBase').value];
+    const seq = ++_tc.seq;
+    const spinner = document.getElementById('tcSpinner');
+    spinner.classList.add('show');
+    const q = new URLSearchParams({ kind: n.kind, year: n.year, round: n.round, base_kind: b.kind, base_year: b.year, base_round: b.round, level: _tc.level });
+    let d;
+    try {
+        d = await fetch(`/api/analytics/turnout-change?${q}`).then(r => r.json());
+    } finally {
+        if (seq === _tc.seq) spinner.classList.remove('show');
+    }
+    if (seq !== _tc.seq) return;
+    _tc.data = d;
+    document.getElementById('tcArea').style.display = '';
+    // Counties: keep the one picked if the new data has it.
+    const sel = document.getElementById('tcCounty');
+    const keep = sel.value;
+    const names = { ...(d.counties || {}), ...((_tc.vol && _tc.vol.counties) || {}) };
+    sel.innerHTML = '<option value="">Cijela Hrvatska</option>' + Object.entries(names)
+        .sort((x, y) => x[1].localeCompare(y[1], 'hr'))
+        .map(([id, name]) => `<option value="${id}">${escapeHtml(docPartyCase(name))}</option>`).join('');
+    if (names[keep]) sel.value = keep;
+    renderTurnoutChange();
+}
+
+function tcRows() {
+    const county = document.getElementById('tcCounty').value;
+    const min = +document.getElementById('tcMin').value || 0;
+    return (_tc.data.rows || []).filter(r => (!county || String(r.county_id) === county) && Math.min(r.reg, r.base_reg) >= min);   // in both elections
+}
+
+function renderTurnoutChange() {
+    const d = _tc.data;
+    if (!d || d.error) {
+        document.getElementById('tcTiles').innerHTML = `<div class="col-12 text-muted">${escapeHtml((d && d.error) || '')}</div>`;
+        return;
+    }
+    const key = _tc.measure;
+    const rows = tcRows().slice().sort((a, b) => b[key] - a[key]);
+    const nat = d.national;
+    const up = rows.filter(r => r[key] > 0), down = rows.filter(r => r[key] < 0);
+    const top = rows[0], bottom = rows[rows.length - 1];
+    const where = r => (_tc.level === 'station' ? `${escapeHtml(docNameCase(r.muni))}, ${escapeHtml(r.name)}` : escapeHtml(docNameCase(r.name)));
+    const tile = (title, big, sub) => `<div class="col-sm-6 col-xl-3"><div class="card p-3 h-100">
+        <div class="small text-muted">${title}</div><div class="fs-4 fw-bold">${big}</div><div class="small">${sub}</div></div></div>`;
+    const unit = _tc.level === 'station' ? 'biračkih mjesta' : 'mjesta';
+    document.getElementById('tcTiles').innerHTML =
+        tile('Hrvatska', `${tcNum(nat.base)} → ${tcNum(nat.value)} %`, `${tcPP(nat.change)} postotnih bodova, ${nat.places.toLocaleString('hr-HR')} ${unit} na oba glasanja`)
+        + tile(key === 'rel' ? 'Bolje od države' : 'Izlaznost porasla', up.length.toLocaleString('hr-HR'), `od ${rows.length.toLocaleString('hr-HR')} ${unit}; ${key === 'rel' ? 'lošije' : 'pala'} u ${down.length.toLocaleString('hr-HR')}`)
+        + tile('Najveći rast', top ? `${tcPP(top[key])}` : '–', top ? where(top) : '')
+        + tile('Najveći pad', bottom ? `${tcPP(bottom[key])}` : '–', bottom ? where(bottom) : '');
+    const row = r => {
+        const regChange = r.base_reg ? (r.reg - r.base_reg) / r.base_reg : 0;
+        const flag = Math.abs(regChange) >= 0.25
+            ? ` <i class="bi bi-exclamation-triangle-fill text-warning" title="Broj birača promijenio se za ${tcNum(regChange * 100, 0)} %: vjerojatno sređen popis birača ili promijenjeno područje biračkog mjesta"></i>` : '';
+        const place = _tc.level === 'station'
+            ? `<span class="tc-place" data-tc-place="${r.muni_id}" data-tc-county="${r.county_id}" data-tc-station="${r.id}" title="Otvori biračko mjesto">${escapeHtml(r.name)}</span><span class="tc-sub">${escapeHtml(docNameCase(r.muni))}</span>`
+            : `<span class="tc-place" data-tc-place="${r.id}" title="Otvori stranicu mjesta">${escapeHtml(docNameCase(r.name))}</span><span class="tc-sub">${escapeHtml(docPartyCase(d.counties[r.county_id] || ''))}</span>`;
+        return `<tr><td>${place}</td><td class="text-end">${tcNum(r.base)}</td><td class="text-end">${tcNum(r.value)}</td>
+            <td class="text-end fw-semibold ${r.change > 0 ? 'text-success' : r.change < 0 ? 'text-danger' : ''}">${tcPP(r.change)}</td>
+            <td class="text-end ${r.rel > 0 ? 'text-success' : r.rel < 0 ? 'text-danger' : ''}">${tcPP(r.rel)}</td>
+            <td class="text-end text-nowrap">${r.base_reg.toLocaleString('hr-HR')} → ${r.reg.toLocaleString('hr-HR')}${flag}</td></tr>`;
+    };
+    const none = '<tr><td colspan="6" class="text-muted">Nijedno.</td></tr>';
+    document.getElementById('tcUp').innerHTML = up.slice(0, TC_ROWS).map(row).join('') || none;
+    document.getElementById('tcDown').innerHTML = down.slice().reverse().slice(0, TC_ROWS).map(row).join('') || none;
+}
+
+async function loadVolatility() {
+    const kind = document.getElementById('tvKind').value;
+    document.getElementById('tvRows').innerHTML = '<tr><td colspan="5" class="text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Učitavam…</td></tr>';
+    const d = await fetch(`/api/analytics/turnout-volatility?kind=${kind}`).then(r => r.json());
+    if (document.getElementById('tvKind').value !== kind) return;
+    _tc.vol = d;
+    renderVolatility();
+}
+
+// Turnout against the country's, election by election, as a small line with the country at zero.
+function tcSpark(r, years) {
+    const w = 120, h = 28, pad = 3, lim = 30;
+    const pts = years.map((y, i) => (r.rel[y] == null ? null : [pad + i * (w - 2 * pad) / Math.max(1, years.length - 1),
+        h / 2 - Math.max(-lim, Math.min(lim, r.rel[y])) / lim * (h / 2 - pad)]));
+    const line = pts.filter(Boolean).map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+    const tip = years.filter(y => r.rel[y] != null).map(y => `${y}.: ${tcPP(r.rel[y])}`).join(', ');
+    return `<svg class="tc-spark" width="${w}" height="${h}" role="img" aria-label="${escapeHtml(tip)}"><title>${escapeHtml(tip)}</title>`
+        + `<line x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}"></line><polyline points="${line}"></polyline>`
+        + pts.filter(Boolean).map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.6"></circle>`).join('') + '</svg>';
+}
+
+function renderVolatility() {
+    const d = _tc.vol;
+    if (!d) return;
+    const county = document.getElementById('tcCounty').value;
+    let rows = d.rows.filter(r => !county || String(r.county_id) === county);
+    // Above / below: those never on the other side of the country, by their mean.
+    if (_tc.volSort === 'spread') rows = rows.slice().sort((a, b) => b.spread - a.spread);
+    else if (_tc.volSort === 'above') rows = rows.filter(r => Object.values(r.rel).every(v => v > 0)).sort((a, b) => b.mean - a.mean);
+    else rows = rows.filter(r => Object.values(r.rel).every(v => v < 0)).sort((a, b) => a.mean - b.mean);
+    const years = d.years;
+    document.getElementById('tvSub').textContent = `${d.label}, ${years[0]}.–${years[years.length - 1]}. (${years.length} izbora, prvi krug): izlaznost mjesta minus izlaznost u cijeloj zemlji na istim izborima. `
+        + (_tc.volSort === 'spread' ? 'Najviše skače: najveće odstupanje te razlike od izbora do izbora.'
+            : _tc.volSort === 'above' ? `Na svim izborima iznad države: ${rows.length} mjesta.` : `Na svim izborima ispod države: ${rows.length} mjesta.`);
+    document.getElementById('tvRows').innerHTML = rows.slice(0, TC_ROWS).map(r => `<tr>
+        <td><span class="tc-place" data-tc-place="${r.id}" title="Otvori stranicu mjesta">${escapeHtml(docNameCase(r.name))}</span><span class="tc-sub">${escapeHtml(docPartyCase(d.counties[r.county_id] || ''))}</span></td>
+        <td class="text-end ${r.mean > 0 ? 'text-success' : 'text-danger'}">${tcPP(r.mean)}</td>
+        <td class="text-end">${tcNum(r.spread)}</td><td class="text-end">${tcNum(r.span)}</td>
+        <td>${tcSpark(r, years)}</td></tr>`).join('') || '<tr><td colspan="5" class="text-muted">Nijedno.</td></tr>';
+}
+
+function renderTcMethod() {
+    document.getElementById('tcMethod').innerHTML =
+        '<b>Kako se čita.</b> Izlaznost je udio birača koji su glasovali od upisanih, kao na karti općina: biračka mjesta grada ili općine zbrojena, glasovanje u inozemstvu nije uključeno, a zagrebačke izborne jedinice za Sabor računaju se kao Grad Zagreb. '
+        + 'Promjena je u postotnim bodovima; <b>prema državi</b> je promjena mjesta minus promjena u svim mjestima koja se uspoređuju. Biračko mjesto je isto ako je na istom mjestu (zgradi): preimenovano biračko mjesto se uspoređuje, premješteno ne. '
+        + 'Lokalni izbori: gradska i općinska vijeća. Za Sabor izlaznost obuhvaća glasove na općem listiću; birači koji su glasovali samo za manjinske zastupnike (XII. izborna jedinica) nisu u njoj, pa mjesta s mnogo pripadnika manjina, osobito srpske, pokazuju nižu izlaznost od stvarne.';
+}

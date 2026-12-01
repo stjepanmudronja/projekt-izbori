@@ -919,6 +919,17 @@ a.sidebar-brand:hover h5 { color: #fff; opacity: .85; }
 .co-pairs { max-height: 460px; overflow-y: auto; }
 .co-detail:empty { display: none; }
 
+/* Promjena izlaznosti (turnout-change.js) */
+.tc-scroll { max-height: 560px; overflow-y: auto; }
+.tc-table td:first-child { max-width: 16rem; }
+.tc-place { cursor: pointer; color: #0f3460; }
+.tc-place:hover { text-decoration: underline; }
+.tc-sub { display: block; color: #6c757d; font-size: .72rem; }
+.tc-spark { display: block; }
+.tc-spark line { stroke: #ced4da; stroke-width: 1; }
+.tc-spark polyline { fill: none; stroke: #1f3d6b; stroke-width: 1.5; stroke-linejoin: round; }
+.tc-spark circle { fill: #1f3d6b; }
+
 /* Pokrivenost podataka */
 .cov-matrix-wrap { position: relative; overflow-x: auto; }
 .cov-matrix { border-collapse: separate; border-spacing: 2px; font-size: .78rem; }

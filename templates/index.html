@@ -98,6 +98,9 @@
             <li><a href="#" data-module="analytics-parties">
                 <i class="bi bi-bar-chart-line"></i> Snaga stranaka
             </a></li>
+            <li><a href="#" data-module="analytics-turnout-change">
+                <i class="bi bi-arrow-down-up"></i> Promjena izlaznosti
+            </a></li>
             <li><a href="#" data-module="analytics-map">
                 <i class="bi bi-map"></i> Karta općina
             </a></li>
@@ -1203,6 +1206,66 @@
             </div>
         </div>
 
+        <!-- Promjena izlaznosti: where turnout changed most (turnout-change.js) -->
+        <div id="module-analytics-turnout-change" class="module-panel">
+            <div class="card search-card p-3 mb-3">
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Gdje se izlaznost najviše promijenila između dvoje izbora: odaberi izbore prije i poslije te usporedi gradove i općine ili biračka mjesta. <b>Prema državi</b> oduzima promjenu u cijeloj zemlji, pa ističe mjesta koja su se kretala drukčije od ostalih. Velika promjena broja birača obično znači sređen popis birača ili premješteno biračko mjesto, a ne drukčije navike. Klikni mjesto za njegovu stranicu.</p>
+                <div class="row g-2 align-items-end">
+                    <div class="col-sm-6 col-lg-3"><label class="form-label small mb-1" for="tcBase">Prije</label>
+                        <select class="form-select form-select-sm" id="tcBase"></select></div>
+                    <div class="col-sm-6 col-lg-3"><label class="form-label small mb-1" for="tcNew">Poslije</label>
+                        <div class="d-flex gap-1"><select class="form-select form-select-sm" id="tcNew"></select>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="tcSwap" title="Zamijeni" aria-label="Zamijeni izbore"><i class="bi bi-arrow-left-right"></i></button></div></div>
+                    <div class="col-sm-6 col-lg-3"><label class="form-label small mb-1" for="tcCounty">Županija</label>
+                        <select class="form-select form-select-sm" id="tcCounty"><option value="">Cijela Hrvatska</option></select></div>
+                    <div class="col-sm-6 col-lg-3"><label class="form-label small mb-1" for="tcMin">Najmanje birača</label>
+                        <input type="number" class="form-control form-control-sm" id="tcMin" min="0" step="50" value="0"></div>
+                </div>
+                <div class="d-flex gap-2 flex-wrap mt-2">
+                    <div class="btn-group btn-group-sm" role="group" id="tcLevel">
+                        <button type="button" class="btn btn-outline-primary active" data-tc-level="muni">Gradovi i općine</button>
+                        <button type="button" class="btn btn-outline-primary" data-tc-level="station">Biračka mjesta</button>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group" id="tcMeasure">
+                        <button type="button" class="btn btn-outline-primary active" data-tc-measure="change">Promjena</button>
+                        <button type="button" class="btn btn-outline-primary" data-tc-measure="rel">Prema državi</button>
+                    </div>
+                </div>
+            </div>
+            <div class="spinner-wrapper" id="tcSpinner"><div class="spinner-border text-primary"></div></div>
+            <div id="tcArea" style="display:none;">
+                <div class="row g-3 mb-3" id="tcTiles"></div>
+                <div class="row g-3 mb-3">
+                    <div class="col-xl-6"><div class="card p-3 h-100">
+                        <h6 class="fw-bold mb-2"><i class="bi bi-arrow-up-right text-success me-1"></i>Najveći rast</h6>
+                        <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small tc-table">
+                            <thead><tr><th>Mjesto</th><th class="text-end">Prije</th><th class="text-end">Poslije</th><th class="text-end">Promjena</th><th class="text-end" title="Promjena umanjena za promjenu u cijeloj zemlji">Prema državi</th><th class="text-end">Birača</th></tr></thead>
+                            <tbody id="tcUp"></tbody></table></div></div></div>
+                    <div class="col-xl-6"><div class="card p-3 h-100">
+                        <h6 class="fw-bold mb-2"><i class="bi bi-arrow-down-right text-danger me-1"></i>Najveći pad</h6>
+                        <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small tc-table">
+                            <thead><tr><th>Mjesto</th><th class="text-end">Prije</th><th class="text-end">Poslije</th><th class="text-end">Promjena</th><th class="text-end" title="Promjena umanjena za promjenu u cijeloj zemlji">Prema državi</th><th class="text-end">Birača</th></tr></thead>
+                            <tbody id="tcDown"></tbody></table></div></div></div>
+                </div>
+                <div class="card p-3 mb-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <h6 class="fw-bold mb-0 me-auto">Najpromjenjivija mjesta</h6>
+                        <select class="form-select form-select-sm" style="width:auto;" id="tvKind" aria-label="Vrsta izbora"></select>
+                        <div class="btn-group btn-group-sm" role="group" id="tvSort">
+                            <button type="button" class="btn btn-outline-primary active" data-tv-sort="spread">Najviše skače</button>
+                            <button type="button" class="btn btn-outline-primary" data-tv-sort="above">Uvijek iznad države</button>
+                            <button type="button" class="btn btn-outline-primary" data-tv-sort="below">Uvijek ispod države</button>
+                        </div>
+                    </div>
+                    <div class="small text-muted mb-2" id="tvSub"></div>
+                    <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small">
+                        <thead><tr><th>Mjesto</th><th class="text-end" title="Prosječna razlika prema izlaznosti u cijeloj zemlji">Prosjek prema državi</th><th class="text-end" title="Standardna devijacija razlike prema državi">Odstupanje</th><th class="text-end" title="Najveća minus najmanja razlika prema državi">Raspon</th><th>Kroz izbore</th></tr></thead>
+                        <tbody id="tvRows"></tbody></table></div>
+                </div>
+                <div class="small text-muted" style="font-size:0.78rem;" id="tcMethod"></div>
+            </div>
+        </div>
+
         <!-- Data coverage: what the database holds for every election -->
         <div id="module-analytics-coverage" class="module-panel">
             <div class="card search-card p-3 mb-3">
@@ -1430,6 +1493,7 @@
 <script src="{{ asset('js/loyal.js') }}"></script>
 <script src="{{ asset('js/search.js') }}"></script>
 <script src="{{ asset('js/coalitions.js') }}"></script>
+<script src="{{ asset('js/turnout-change.js') }}"></script>
 <script src="{{ asset('js/coverage.js') }}"></script>
 <script src="{{ asset('js/place.js') }}"></script>
 <script src="{{ asset('js/router.js') }}"></script>

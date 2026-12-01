@@ -110,6 +110,7 @@ class EveryPage(BrowserTestCase):
         '/ponovni-izbor': 'module-analytics-incumbency',
         '/najvjerniji': 'module-analytics-loyal',
         '/koalicije': 'module-analytics-coalitions',
+        '/promjena-izlaznosti': 'module-analytics-turnout-change',
     }
 
     def test_every_page_opens_without_errors(self):
@@ -372,6 +373,20 @@ class Interactions(BrowserTestCase):
         p.wait("document.getElementById('module-analytics-loyal').classList.contains('active') && !!document.querySelector('#lyRows tr.table-warning')", timeout=60000)
         self.assertEqual(p.js("document.querySelector('#lyRows tr.table-warning').dataset.person"), '1827')
         self.assertEqual(p.js("document.getElementById('lyParty').selectedOptions[0].text"), 'SDP')
+        self.assertNoErrors(p)
+
+    def test_turnout_change_page(self):
+        p = self.open('/promjena-izlaznosti')
+        p.wait("typeof _tc !== 'undefined' && _tc.data && document.querySelectorAll('#tcUp tr').length > 10", timeout=60000)
+        self.assertEqual(p.js("document.title"), 'Promjena izlaznosti · Projekt Izbori')
+        p.wait("document.querySelectorAll('#tvRows svg.tc-spark').length > 10", timeout=60000)
+        p.js("document.querySelector('[data-tc-level=\"station\"]').click()")
+        p.wait("_tc.data && _tc.data.level === 'station' && !!document.querySelector('#tcUp [data-tc-station]')", timeout=60000)
+        self.assertEqual(p.js("document.getElementById('tcMin').value"), '100')
+        self.assertTrue(p.js("tcRows().every(r => Math.min(r.reg, r.base_reg) >= 100)"))
+        sid = p.js("document.querySelector('#tcUp [data-tc-station]').dataset.tcStation")
+        p.js("document.querySelector('#tcUp [data-tc-station]').click()")
+        p.wait(f"document.getElementById('module-station').classList.contains('active') && document.getElementById('selStation').value === '{sid}'", timeout=30000)
         self.assertNoErrors(p)
 
     def test_top_search(self):

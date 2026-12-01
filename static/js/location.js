@@ -188,3 +188,28 @@ function updateShowButton() {
 
 // Looked up on click: loadLocationResults is declared in results.js, which loads later.
 btnShowResults.addEventListener('click', () => loadLocationResults());
+
+// Prema lokaciji on one station, from elsewhere (Promjena izlaznosti): pick the
+// county, its town, then the station, each once the one before has loaded its
+// options, and show the results.
+function openStationAt(countyId, muniId, stationId) {
+    if (!activateModule('station', { pushState: true, focusInput: false })) return;
+    const has = (sel, v) => [...sel.options].some(o => o.value === String(v));
+    const waitFor = (test, cb, tries = 0) => {
+        if (test()) cb();
+        else if (tries < 100) setTimeout(() => waitFor(test, cb, tries + 1), 100);
+    };
+    waitFor(() => has(selCounty, countyId), () => {
+        selCounty.value = countyId;
+        selCounty.dispatchEvent(new Event('change'));
+        waitFor(() => has(selMunicipality, muniId), () => {
+            selMunicipality.value = muniId;
+            selMunicipality.dispatchEvent(new Event('change'));
+            waitFor(() => has(selStation, stationId), () => {
+                selStation.value = stationId;
+                updateShowButton();
+                loadLocationResults();
+            });
+        });
+    });
+}
