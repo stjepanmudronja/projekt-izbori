@@ -301,6 +301,8 @@ async function initWomenCounties() {
             });
             path.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
         });
+        touchPreview(svg, t => (t.closest && t.closest('path[id^="HR-"]') ? t.closest('path[id^="HR-"]').id : null), null,
+            () => { tip.style.display = 'none'; });
     } catch (e) {
         holder.innerHTML = '';     // the table still has every figure
     }

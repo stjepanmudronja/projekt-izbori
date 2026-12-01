@@ -52,6 +52,8 @@ async function initCoverage() {
         tip.style.top = `${e.clientY - box.top + 14}px`;
     });
     grid.addEventListener('mouseleave', () => { document.getElementById('covTip').style.display = 'none'; });
+    touchPreview(grid, t => (t.closest && t.closest('td[data-cov]') ? t.closest('td[data-cov]').dataset.cov : null), null,
+        () => { document.getElementById('covTip').style.display = 'none'; });
     grid.addEventListener('click', e => {
         const td = e.target.closest('td[data-cov]');
         if (!td) return;

@@ -70,6 +70,8 @@ async function initMapModule() {
         const svg = wrap.querySelector('svg');
         svg.addEventListener('mousemove', mapHover);
         svg.addEventListener('mouseleave', () => { document.getElementById('mapTooltip').style.display = 'none'; });
+        touchPreview(svg, t => (t.dataset && t.dataset.id) || null, mapHover,
+            () => { document.getElementById('mapTooltip').style.display = 'none'; });
         svg.addEventListener('click', e => {
             const id = parseInt(e.target.dataset && e.target.dataset.id, 10);
             if (!id) return;
@@ -438,7 +440,7 @@ function mapHover(e) {
         html += !s ? '<br>Nema rezultata na oba glasanja.'
             : `<br>${escapeHtml(what)}: ${homePct(s.base)} → ${homePct(s.value)}<br><b>${mapPP(s.change)}</b>`
               + `<div class="text-muted" style="font-size:.72rem;">${escapeHtml(mapElectionLabel(sw.base))} → ${escapeHtml(mapElectionLabel(sw.current))}</div>`;
-        html += `<div class="text-muted mt-1" style="font-size:.72rem;">Klikni za stranicu mjesta</div>`;
+        html += `<div class="text-muted mt-1" style="font-size:.72rem;">${tapWord()} stranicu mjesta</div>`;
         tip.innerHTML = html;
         const box = document.getElementById('mapSvgWrap').getBoundingClientRect();
         let x = e.clientX - box.left + 14, y = e.clientY - box.top + 14;
@@ -456,7 +458,7 @@ function mapHover(e) {
     }
     const opensElection = m && m.county_id && (['predsjednicki', 'eu', 'vijece'].includes(_map.kind)
         || (_map.kind === 'sabor' && m.district_id));
-    html += `<div class="text-muted mt-1" style="font-size:.72rem;">Klikni za ${opensElection ? 'rezultate ovih izbora u mjestu' : 'stranicu mjesta'}</div>`;
+    html += `<div class="text-muted mt-1" style="font-size:.72rem;">${tapWord()} ${opensElection ? 'rezultate ovih izbora u mjestu' : 'stranicu mjesta'}</div>`;
     tip.innerHTML = html;
     const box = document.getElementById('mapSvgWrap').getBoundingClientRect();
     let x = e.clientX - box.left + 14, y = e.clientY - box.top + 14;

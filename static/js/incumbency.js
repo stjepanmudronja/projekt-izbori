@@ -106,6 +106,8 @@ async function loadIncMap() {
         path.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
         path.addEventListener('click', () => setIncCounty(code));
     });
+    touchPreview(svg, t => (t.closest && t.closest('path[id^="HR-"]') ? t.closest('path[id^="HR-"]').id : null), null,
+        () => { tip.style.display = 'none'; });
 }
 
 // {code: {kind: counts}} for the year picked, or summed over every election.
@@ -332,7 +334,7 @@ async function loadIncMuniMap() {
         tip.innerHTML = `<b>${escapeHtml(docNameCase(path.dataset.name))}</b>` + (!d ? '<br>Nema podataka za te izbore.'
             : `<div class="small">${d.office}</div>Na dužnosti: ${nm(d.incumbent)}<br><b>${o.label}</b>`
               + (d.o === 'won1' || d.o === 'won2' ? ` (${incShare(d.winner.share)})` : `<br>Pobijedio/la: ${nm(d.winner)} (${incShare(d.winner.share)}${d.round > 1 ? ', 2. krug' : ''})`)
-              + `<div class="text-muted mt-1" style="font-size:.72rem;">Klikni za stranicu mjesta</div>`);
+              + `<div class="text-muted mt-1" style="font-size:.72rem;">${tapWord()} stranicu mjesta</div>`);
         const box = wrap.getBoundingClientRect();
         tip.style.display = 'block';
         let x = e.clientX - box.left + 14;
@@ -341,6 +343,8 @@ async function loadIncMuniMap() {
         tip.style.top = `${e.clientY - box.top + 14}px`;
     });
     svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    touchPreview(svg, t => (t.closest && t.closest('path') ? t.closest('path').dataset.id : null), null,
+        () => { tip.style.display = 'none'; });
     svg.addEventListener('click', e => {
         const id = parseInt(e.target.dataset && e.target.dataset.id, 10);
         if (!id || !activateModule('place', { pushState: false, focusInput: false })) return;

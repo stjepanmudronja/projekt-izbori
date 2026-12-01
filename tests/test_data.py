@@ -684,6 +684,22 @@ class MostLoyal(unittest.TestCase):
         self.assertEqual((events[i]['year'], events[j]['year']), (2003, 2011))
 
 
+class TopSearch(unittest.TestCase):
+    """The top bar's search: politicians, places and parties at once."""
+
+    def test_search(self):
+        d = get('/api/search/all?q=milanovic%20zoran')
+        self.assertEqual(d['people'][0]['name'], 'ZORAN MILANOVIĆ')
+        d = get('/api/search/all?q=split')
+        self.assertEqual(d['places'][0]['name'], 'SPLIT')
+        self.assertEqual(get('/api/search/all?q=hdz')['parties'][0]['registry_number'], 8)
+        # No summaries or Sabor-only Zagreb units among the places.
+        names = [p['name'] for p in get('/api/search/all?q=zagreb')['places']]
+        self.assertIn('GRAD ZAGREB', names)
+        self.assertFalse([n for n in names if 'JEDINICA' in n or 'SAŽETAK' in n.upper()])
+        self.assertEqual(get('/api/search/all?q=a'), {'people': [], 'places': [], 'parties': []})
+
+
 class PersonReview(unittest.TestCase):
     """The review page's decisions file, read by both person commands."""
 

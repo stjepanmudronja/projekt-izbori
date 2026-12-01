@@ -151,7 +151,9 @@ function renderPartyDetail(d) {
 // ---- Vjernost i prelasci: the party's medal holders, who left and who joined ----
 // /api/stranke/<n>/ljudi (webapp/switchers.py party_people), fetched after the
 // page is drawn: the first read after a data change builds every party path.
-const _pp = { data: null, tab: 'loyal', elected: true, n: null };
+// year: the election year a bar of the timeline picked (filters Otišli / Došli).
+const _pp = { data: null, tab: 'loyal', elected: true, n: null, year: null, chart: null };
+const PP_COLORS = { joined: '#0c8599', left: '#e8590c' };      // as Ponovni izbor's won / lost
 
 async function loadPartyPeople(n) {
     _pp.n = n;
@@ -166,6 +168,7 @@ async function loadPartyPeople(n) {
     }
     if (_pp.n !== n || !document.getElementById('partyPeople')) return;
     _pp.data = d;
+    _pp.year = null;
     if (!d.loyal.length && !d.left.length && !d.joined.length) { box.innerHTML = ''; return; }
     renderPartyPeople();
 }
@@ -191,17 +194,23 @@ function renderPartyPeople() {
             </tbody></table>${loyal.length > 200 ? `<div class="small text-muted p-2">Prikazano prvih 200 od ${loyal.length}.</div>` : ''}`
             : '<div class="text-muted small p-3">Nitko.</div>';
     } else {
-        const rows = _pp.tab === 'left' ? left : joined;
+        const rows = (_pp.tab === 'left' ? left : joined).filter(r => !_pp.year || r.year === _pp.year);
         const by = {};
         rows.forEach(r => { const k = r.party.label; (by[k] = by[k] || { p: r.party, n: 0 }).n++; });
         const chips = Object.values(by).sort((a, b) => b.n - a.n || a.p.label.localeCompare(b.p.label, 'hr')).slice(0, 12)
             .map(x => `<span class="badge text-bg-light border me-1 mb-1">${escapeHtml(x.p.label)} <b>${x.n}</b></span>`).join('');
-        body = rows.length ? `<div class="px-3 pt-2">${chips}</div><table class="table table-sm mb-0"><thead><tr><th>Političar</th><th>Godina</th>
+        const yearBadge = _pp.year ? `<span class="badge text-bg-primary me-2 mb-1" role="button" id="ppYear" title="Prikaži sve godine">${_pp.year}. <i class="bi bi-x"></i></span>` : '';
+        body = rows.length ? `<div class="px-3 pt-2">${yearBadge}${chips}</div><table class="table table-sm mb-0"><thead><tr><th>Političar</th><th>Godina</th>
             <th>${_pp.tab === 'left' ? 'Prešao/la u' : 'Došao/la iz'}</th></tr></thead><tbody>
             ${rows.slice(0, 200).map(r => `<tr><td>${who(r)}</td><td>${r.year}.</td><td>${party(r.party)}</td></tr>`).join('')}
             </tbody></table>${rows.length > 200 ? `<div class="small text-muted p-2">Prikazano prvih 200 od ${rows.length}.</div>` : ''}`
-            : '<div class="text-muted small p-3">Nitko.</div>';
+            : `<div class="text-muted small p-3">${yearBadge}Nitko.</div>`;
     }
+    const timeline = left.length + joined.length ? `<div class="mt-3">
+            <div class="small fw-semibold">Došli i otišli po izborima <span class="fw-normal text-muted">· ${matchMedia('(hover: none)').matches ? 'dodirni' : 'klikni'} stupac za te ljude</span></div>
+            <div class="pp-chart"><canvas id="ppChart" role="img" aria-label="Broj političara koji su došli u stranku i otišli iz nje, po izbornim godinama"></canvas></div>
+        </div>` : '';
+    if (_pp.chart) { _pp.chart.destroy(); _pp.chart = null; }
     box.innerHTML = `<div class="card p-0 mb-3">
         <div class="p-3 pb-2">
             <div class="d-flex flex-wrap align-items-center gap-2">
@@ -214,16 +223,67 @@ function renderPartyPeople() {
             <small class="text-muted">Vjerni: medalja vjernosti — ista stranka posljednjih deset godina, i dalje na izborima (zlatna: cijelu karijeru).
             Otišli i došli: prelasci kao na stranici <a href="/prelasci" class="pp-switchers">Prelasci</a>, iz lista na izborima za Sabor i Europski parlament, popisa zastupnika i predlagatelja načelnika, gradonačelnika i župana (2009.–2025.).
             ${d.lineage ? `Ranija registracija iste stranke: prikazano kao ${escapeHtml(d.label)}.` : ''}</small>
+            ${timeline}
             <div class="btn-group btn-group-sm mt-2" id="ppTabs">${tabs.map(([k, t, n, icon]) =>
                 `<button type="button" class="btn btn-outline-secondary${_pp.tab === k ? ' active' : ''}" data-pp-tab="${k}"><i class="bi ${icon} me-1"></i>${t} (${n.toLocaleString('hr-HR')})</button>`).join('')}</div>
         </div>
         <div class="table-responsive party-people-table">${body}</div>
     </div>`;
+    if (timeline) renderPartyTimeline(left, joined);
+}
+
+// Joined above the line, left below, one pair of bars per election year (the
+// year of the list they stood on after the move). A bar opens its people.
+function renderPartyTimeline(left, joined) {
+    const years = [...new Set([...left, ...joined].map(r => r.year))].sort((a, b) => a - b);
+    const at = (rows, y) => rows.filter(r => r.year === y);
+    const names = rows => {
+        const n = rows.map(r => `${r.name} (${r.party.label})`);
+        return n.length > 6 ? [...n.slice(0, 6), `… i još ${n.length - 6}`] : n;
+    };
+    const ds = (key, label, rows, sign) => ({
+        label, key, backgroundColor: PP_COLORS[key], borderRadius: 4, borderSkipped: false,
+        data: years.map(y => sign * at(rows, y).length), rows: years.map(y => at(rows, y)),
+        barPercentage: 0.7, categoryPercentage: 0.8,
+    });
+    _pp.chart = new Chart(document.getElementById('ppChart'), {
+        type: 'bar',
+        data: { labels: years.map(y => `${y}.`), datasets: [ds('joined', 'Došli', joined, 1), ds('left', 'Otišli', left, -1)] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+                x: { stacked: true, grid: { display: false } },
+                y: { stacked: true, ticks: { precision: 0, callback: v => Math.abs(v) }, grid: { color: c => (c.tick.value === 0 ? '#adb5bd' : '#eef0f3') } },
+            },
+            plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } },
+                tooltip: {
+                    callbacks: {
+                        label: item => `${item.dataset.label}: ${Math.abs(item.raw)}`,
+                        afterLabel: item => names(item.dataset.rows[item.dataIndex]),
+                    },
+                },
+            },
+            onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : ''; },
+            onClick: (e, els) => {
+                if (!els.length) return;
+                const { datasetIndex, index } = els[0];
+                _pp.tab = _pp.chart.data.datasets[datasetIndex].key;
+                _pp.year = years[index];
+                // After Chart.js is done with this click: the redraw destroys the chart.
+                setTimeout(() => {
+                    renderPartyPeople();
+                    document.querySelector('#partyPeople .party-people-table').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                });
+            },
+        },
+    });
 }
 
 document.addEventListener('click', e => {
     const t = e.target.closest('[data-pp-tab]');
     if (t) { _pp.tab = t.dataset.ppTab; renderPartyPeople(); return; }
+    if (e.target.closest('#ppYear')) { _pp.year = null; renderPartyPeople(); return; }
     const a = e.target.closest('.party-people-party');
     if (a) { e.preventDefault(); openParty(+a.dataset.reg, { push: true }); return; }
     const s = e.target.closest('.pp-switchers');

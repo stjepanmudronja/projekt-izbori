@@ -184,6 +184,33 @@ a.sidebar-brand:hover h5 { color: #fff; opacity: .85; }
     gap: 1rem;
 }
 #pdfExportBtn { margin-left: auto; white-space: nowrap; }
+
+/* Top bar search (search.js): a box on wide screens; under 768px an icon
+   that opens the box over the top bar. */
+.top-search { margin-left: auto; position: relative; }
+.top-search + #pdfExportBtn { margin-left: 0; }
+.top-search-open { display: none; font-size: 1.15rem; color: #1a1a2e; padding: .2rem .45rem; }
+.top-search-box { position: relative; width: 20rem; }
+.top-search-box > .bi-search { position: absolute; left: .6rem; top: 50%; transform: translateY(-50%); color: #868e96; font-size: .85rem; pointer-events: none; }
+.top-search-box input { padding-left: 1.9rem; }
+.top-search-results { display: none; position: absolute; top: calc(100% + 4px); right: 0; width: 26rem; max-width: calc(100vw - 1.5rem);
+                      max-height: 70vh; overflow-y: auto; background: #fff; border: 1px solid #dee2e6; border-radius: 10px;
+                      box-shadow: 0 8px 24px rgba(0,0,0,.12); z-index: 1050; padding: .3rem 0; }
+.top-search-results.show { display: block; }
+.top-search-results .ts-head { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: #868e96; padding: .45rem .85rem .2rem; }
+.top-search-results .ts-item { display: flex; align-items: baseline; gap: .5rem; padding: .35rem .85rem; cursor: pointer; font-size: .88rem; color: #212529; text-decoration: none; }
+.top-search-results .ts-item i { color: #868e96; flex-shrink: 0; }
+.top-search-results .ts-item small { color: #868e96; margin-left: auto; text-align: right; }
+.top-search-results .ts-item.active, .top-search-results .ts-item:hover { background: #eef4fb; }
+.top-search-results .ts-empty { padding: .5rem .85rem; color: #868e96; font-size: .85rem; }
+@media (max-width: 1199.98px) { .top-search-box { width: 15rem; } }
+@media (max-width: 767.98px) {
+    .top-search-open { display: inline-flex; }
+    .top-search-box { display: none; }
+    .top-search.open .top-search-box { display: block; position: fixed; left: .75rem; right: .75rem; top: .55rem; width: auto; z-index: 1050; }
+    .top-search.open .top-search-box input { height: 2.4rem; font-size: 1rem; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+    .top-search-results { left: 0; right: 0; width: auto; max-width: none; }
+}
 /* Temporary title block and source line laid into a page while it is
    captured for the PDF (exportPagePDF). */
 .pdf-export-head { padding: 0 0 .75rem; margin-bottom: 1rem; border-bottom: 2px solid #1a365d; }
@@ -784,6 +811,8 @@ a.sidebar-brand:hover h5 { color: #fff; opacity: .85; }
 }
 @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
 @media (max-width: 575.98px) {
+    /* Three lines on a phone: in the flow at the end, not pinned over the page. */
+    .site-footer { position: static; }
     .top-bar #pdfExportBtn { font-size: 0; padding: .25rem .5rem; }
     .top-bar #pdfExportBtn i { font-size: .9rem; margin: 0 !important; }
     .content-area { padding: .75rem; }
@@ -868,6 +897,7 @@ a.sidebar-brand:hover h5 { color: #fff; opacity: .85; }
 /* Party page: Vjernost i prelasci */
 .party-people-table { max-height: 520px; overflow-y: auto; }
 .loyalty-gold { color: #c9a227; }
+.pp-chart { position: relative; height: 200px; }
 
 /* Pokrivenost podataka */
 .cov-matrix-wrap { position: relative; overflow-x: auto; }

@@ -153,6 +153,34 @@ sidebarLinks.forEach(link => {
         setSidebarOpen(false);
     });
 });
+// Touch screens have no hover. On a map or grid whose shapes show a box on
+// hover and open something on click, the first tap on a shape shows the box
+// (`hover`, given the tap) and keeps the click from opening it; a second tap
+// on the same shape opens it. `keyOf(target)` names the shape, or null off
+// the shapes; `hover` defaults to replaying the tap as a mousemove on the
+// shape, for maps whose boxes follow the mouse; `hide` closes the box when
+// the tap lands elsewhere.
+function touchPreview(el, keyOf, hover, hide) {
+    let touch = false, last = null;
+    el.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; }, true);
+    el.addEventListener('click', e => {
+        if (!touch) return;
+        const k = keyOf(e.target);
+        if (k == null) { last = null; if (hide) hide(); return; }
+        if (k === last) return;                 // second tap: let it open
+        last = k;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (hover) hover(e);
+        else e.target.dispatchEvent(new MouseEvent('mousemove', { clientX: e.clientX, clientY: e.clientY, bubbles: true }));
+    }, true);
+    document.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse' && !el.contains(e.target)) { last = null; if (hide) hide(); }
+    });
+}
+// The hint at the foot of such a box: "Klikni za …", or on touch "Dodirni još jednom za …".
+const tapWord = () => (matchMedia('(hover: none)').matches ? 'Dodirni još jednom za' : 'Klikni za');
+
 // Narrow screens: the sidebar is a drawer behind the top bar's menu button.
 function setSidebarOpen(open) {
     document.body.classList.toggle('sidebar-open', open);

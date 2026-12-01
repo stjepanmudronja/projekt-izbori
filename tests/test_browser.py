@@ -54,9 +54,10 @@ def tearDownModule():
 class Page:
     """A fresh page that records every console error and uncaught exception."""
 
-    def __init__(self, path, wait_ms=0, viewport=None):
+    def __init__(self, path, wait_ms=0, viewport=None, touch=False):
         self.errors = []
-        self.page = browser.new_page(viewport=viewport or {'width': 1400, 'height': 900})
+        self.page = browser.new_page(viewport=viewport or {'width': 1400, 'height': 900},
+                                     **({'has_touch': True, 'is_mobile': True} if touch else {}))
         # A failed request is reported by its URL; Chrome's console line for it names none.
         self.page.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text
                      and self.errors.append(f'console: {m.text}'))
@@ -78,8 +79,8 @@ class Page:
 
 
 class BrowserTestCase(unittest.TestCase):
-    def open(self, path, wait_ms=0, viewport=None):
-        p = Page(path, wait_ms, viewport)
+    def open(self, path, wait_ms=0, viewport=None, touch=False):
+        p = Page(path, wait_ms, viewport, touch)
         self.addCleanup(p.close)
         return p
 
@@ -335,6 +336,62 @@ class Interactions(BrowserTestCase):
         self.assertTrue(p.js("[...document.querySelectorAll('#lyRows tr')].every(tr => !tr.textContent.includes('bez nastupa od'))"))
         p.js("const s = document.getElementById('lyParty'); s.value = [...s.options].find(o => o.text === 'SDP').value; s.dispatchEvent(new Event('change'))")
         self.assertTrue(p.js("[...document.querySelectorAll('#lyRows .bar-label-link')].some(a => a.textContent.includes('Grbin'))"))
+        self.assertNoErrors(p)
+
+    def test_top_search(self):
+        p = self.open('/izlaznost')
+        p.page.fill('#topSearchInput', 'milanovic zoran')
+        p.wait("document.querySelectorAll('#topSearchResults .ts-item').length > 0")
+        self.assertEqual(p.js("document.querySelector('#topSearchResults .ts-item span').textContent"), 'Zoran Milanović')
+        p.page.press('#topSearchInput', 'Enter')
+        p.wait("document.getElementById('module-person').classList.contains('active') && location.pathname.startsWith('/politicar/')", timeout=30000)
+        # A place and a party, by click.
+        p.page.fill('#topSearchInput', 'klis')
+        p.wait("[...document.querySelectorAll('#topSearchResults .ts-item')].some(a => a.textContent.includes('Klis'))")
+        p.js("[...document.querySelectorAll('#topSearchResults .ts-item')].find(a => a.textContent.startsWith('Klis')).click()")
+        p.wait("location.pathname.startsWith('/mjesto/439')", timeout=30000)
+        p.page.fill('#topSearchInput', 'možemo')
+        p.wait("[...document.querySelectorAll('#topSearchResults .ts-head')].some(h => h.textContent === 'Stranke')")
+        p.js("[...document.querySelectorAll('#topSearchResults .ts-item')].find(a => a.querySelector('.bi-flag')).click()")
+        p.wait("location.pathname.startsWith('/stranke/')", timeout=30000)
+        self.assertNoErrors(p)
+
+    def test_party_timeline(self):
+        p = self.open('/stranke/8-hdz')
+        p.wait("typeof _pp !== 'undefined' && !!_pp.chart", timeout=60000)
+        p.js("document.getElementById('ppChart').scrollIntoView({block: 'center', behavior: 'instant'})")
+        p.page.wait_for_timeout(300)
+        # Click the tallest "left" bar: the Otišli tab, filtered to that year.
+        x, y, year = p.js("""(() => { const meta = _pp.chart.getDatasetMeta(1); const d = _pp.chart.data.datasets[1].data;
+            const i = d.indexOf(Math.min(...d)); const r = _pp.chart.canvas.getBoundingClientRect();
+            return [r.left + meta.data[i].x, r.top + (meta.data[i].y + meta.data[i].base) / 2, parseInt(_pp.chart.data.labels[i])]; })()""")
+        p.page.mouse.click(x, y)
+        p.wait("_pp.tab === 'left' && _pp.year !== null")
+        self.assertEqual(p.js("_pp.year"), year)
+        self.assertTrue(p.js(f"[...document.querySelectorAll('#partyPeople tbody tr td:nth-child(2)')].every(td => td.textContent === '{year}.')"))
+        p.js("document.getElementById('ppYear').click()")
+        self.assertIsNone(p.js("_pp.year"))
+        self.assertNoErrors(p)
+
+    def test_touch_preview(self):
+        """On a touch screen the first tap on a town shows its box, the second opens it."""
+        p = self.open('/karta', viewport={'width': 390, 'height': 844}, touch=True)
+        p.wait("typeof _map !== 'undefined' && _map.ready && !!_map.data", timeout=60000)
+        # A point on a town with results (a shape's middle may be off the shape).
+        x, y = p.js("""(() => { const path = [...document.querySelectorAll('#mapSvgWrap path[data-id]')]
+            .find(q => _map.data.munis[q.dataset.id] && q.getBoundingClientRect().width > 20);
+            path.scrollIntoView({block: 'center', behavior: 'instant'}); const r = path.getBoundingClientRect();
+            for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) {
+                const x = r.left + r.width * i / 10, y = r.top + r.height * j / 10;
+                if (document.elementFromPoint(x, y) === path) return [x, y];
+            } })()""")
+        p.page.touchscreen.tap(x, y)
+        p.page.wait_for_timeout(300)
+        self.assertEqual(p.js("document.getElementById('mapTooltip').style.display"), 'block')
+        self.assertIn('Dodirni još jednom', p.js("document.getElementById('mapTooltip').textContent"))
+        self.assertTrue(p.js("document.getElementById('module-analytics-map').classList.contains('active')"))
+        p.page.touchscreen.tap(x, y)
+        p.wait("!document.getElementById('module-analytics-map').classList.contains('active')", timeout=30000)
         self.assertNoErrors(p)
 
     def test_phone_width(self):
