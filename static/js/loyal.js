@@ -5,7 +5,39 @@
 const LY_PAGE = 100;
 const LY_KIND_SHORT = { sabor: 'Sabor', zd: 'Žup. dom', eu: 'EU', lokalni: 'Lokalni' };
 // status: all / now (still standing) / gone (moved or stopped standing)
-const _ly = { ready: false, data: null, status: 'all', party: '', elected: true, shown: LY_PAGE };
+// focus: {party, person} to show and highlight once the page is ready (openLoyalAt).
+const _ly = { ready: false, data: null, status: 'all', party: '', elected: true, shown: LY_PAGE, focus: null };
+
+// Najvjerniji filtered to a party, scrolled to one politician's row (the
+// medal's "N. najdulji niz" link on a politician's page).
+function openLoyalAt(party, person) {
+    _ly.focus = { party: String(party), person };
+    if (!activateModule('analytics-loyal', { pushState: true, focusInput: false })) return;
+    if (_ly.data) applyLoyalFocus();          // already loaded; else initLoyal does it
+}
+
+function applyLoyalFocus() {
+    const f = _ly.focus;
+    _ly.focus = null;
+    const row = _ly.data.people.find(p => p.person_id === f.person);
+    _ly.party = f.party;
+    _ly.status = 'all';
+    _ly.elected = !row || row.ever;
+    const sel = document.getElementById('lyParty');
+    if (![...sel.options].some(o => o.value === f.party)) sel.add(new Option(lyLabel(f.party), f.party));
+    sel.value = f.party;
+    document.getElementById('lyElected').checked = _ly.elected;
+    document.getElementById('lySearch').value = '';
+    document.querySelectorAll('#lyStatus button').forEach(x => x.classList.toggle('active', x.dataset.lyStatus === 'all'));
+    const i = lyPeople().indexOf(row);
+    _ly.shown = Math.max(LY_PAGE, i + 20);
+    renderLoyal();
+    const tr = document.querySelector(`#lyRows tr[data-person="${f.person}"]`);
+    if (tr) {
+        tr.classList.add('table-warning');
+        tr.scrollIntoView({ block: 'center' });
+    }
+}
 
 const lyLabel = k => (_ly.data.parties[k] || {}).label || k;
 const lyColor = k => MAP_PARTY_COLORS[lyLabel(k).toUpperCase()] || '#adb5bd';
@@ -50,7 +82,8 @@ async function initLoyal() {
         if (activateModule('parties', { pushState: false, focusInput: false })) openParty(+a.dataset.lyReg, { push: true });
     });
     renderLyMethod();
-    renderLoyal();
+    if (_ly.focus) applyLoyalFocus();
+    else renderLoyal();
 }
 
 const lyStanding = p => p.status === 'medal' || p.status === 'active';
@@ -110,7 +143,7 @@ function renderLoyalRows() {
         if (key !== prev) { rank = i + 1; prev = key; }
         return [p, rank];
     }));
-    document.getElementById('lyRows').innerHTML = rows.slice(0, _ly.shown).map(p => `<tr>
+    document.getElementById('lyRows').innerHTML = rows.slice(0, _ly.shown).map(p => `<tr data-person="${p.person_id}">
         <td class="text-end text-muted">${ranks.get(p)}.</td>
         <td class="text-nowrap">${personLinkHtml(p.name, p.person_id)}${p.label ? ` <span class="text-muted small">${escapeHtml(p.label)}</span>` : ''}</td>
         <td class="text-nowrap">${lyPartyHtml(p.party)}</td>

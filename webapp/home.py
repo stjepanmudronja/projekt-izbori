@@ -361,11 +361,22 @@ def _home_career(person_id):
             for r in results if (r.get('candidate_votes') or 0) > 0]
 
 
+# Pages whose first answer takes a second or more, filled after the above by
+# asking the app itself (their `static_cache` keeps the answer): the party
+# paths behind Prelasci, Najvjerniji, the medal and the party cards (~2 s),
+# Žene u politici (~3 s), Pokrivenost (~2 s), the register (~1 s).
+WARM_URLS = (
+    '/api/analytics/switchers', '/api/analytics/najvjerniji', '/api/analytics/women',
+    '/api/analytics/coverage', '/api/analytics/incumbency', '/api/stranke',
+    '/api/stranke/8/ljudi', '/api/stranke/88/ljudi', '/api/analytics/coalitions',
+)
+
+
 def _warm_home_cache():
     """At server start, in the background: the home page's highlights (~7 s),
     then the caches the first visitors would otherwise fill — every Sabor
-    round's seat winners (politician pages) and the party register links
-    (Stranke, Snaga stranaka)."""
+    round's seat winners (politician pages), the party register links
+    (Stranke, Snaga stranaka) and the WARM_URLS answers."""
     try:
         _rebuild_home()
     except Exception as exc:                  # the endpoint retries on demand
@@ -382,6 +393,14 @@ def _warm_home_cache():
             _party_list_votes()
         except Exception as exc:
             app.logger.warning('caches not precomputed: %s', exc)
+    client = app.test_client()
+    for url in WARM_URLS:
+        try:
+            res = client.get(url)
+            if res.status_code != 200:
+                app.logger.warning('warm-up %s: HTTP %s', url, res.status_code)
+        except Exception as exc:              # the page computes it on demand
+            app.logger.warning('warm-up %s failed: %s', url, exc)
 
 
 @after_data_change

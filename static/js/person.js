@@ -171,9 +171,20 @@ async function fillLoyalty(item) {
     note.innerHTML = career
         ? `Na svih ${m.elections} izbora od ${m.from}. do ${m.to}. nastupi${f ? 'la' : 'o'} je uz ${party(m.party)} i nikad nije promijeni${f ? 'la' : 'o'} stranku.`
         : `Od ${m.from}. do ${m.to}. na svih ${m.elections} izbora uz ${party(m.party)}${m.before ? `; prije toga ${party(m.before)}` : ''}.`;
+    if (m.rank) {
+        // "3. najdulji niz u HDZ-u (od 184)" — opens Najvjerniji on that party, on this row.
+        note.innerHTML += ` <a href="/najvjerniji" class="loyalty-rank" data-ly-person="${item.id}" data-ly-party="${escapeHtml(m.rank.party)}"
+            title="${m.rank.rank_all}. od ${m.rank.of_all} na cijelom popisu">${m.rank.rank}. najdulji niz u stranci ${escapeHtml(m.party.label)} (od ${m.rank.of})</a>`;
+    }
     note.title = 'Prema listama na izborima za Sabor i Europski parlament, popisima zastupnika i predlagateljima na lokalnim izborima (2009.–2025.); koalicija vrijedi za sve svoje stranke, a samostalna lokalna lista se ne računa. Vidi Analitika → Prelasci.';
 }
 document.addEventListener('click', e => {
+    const r = e.target.closest('.loyalty-rank');
+    if (r) {
+        e.preventDefault();
+        openLoyalAt(r.dataset.lyParty, +r.dataset.lyPerson);
+        return;
+    }
     const a = e.target.closest('.loyalty-party');
     if (!a) return;
     e.preventDefault();

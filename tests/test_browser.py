@@ -109,6 +109,7 @@ class EveryPage(BrowserTestCase):
         '/zene-u-politici': 'module-analytics-women',
         '/ponovni-izbor': 'module-analytics-incumbency',
         '/najvjerniji': 'module-analytics-loyal',
+        '/koalicije': 'module-analytics-coalitions',
     }
 
     def test_every_page_opens_without_errors(self):
@@ -336,6 +337,29 @@ class Interactions(BrowserTestCase):
         self.assertTrue(p.js("[...document.querySelectorAll('#lyRows tr')].every(tr => !tr.textContent.includes('bez nastupa od'))"))
         p.js("const s = document.getElementById('lyParty'); s.value = [...s.options].find(o => o.text === 'SDP').value; s.dispatchEvent(new Event('change'))")
         self.assertTrue(p.js("[...document.querySelectorAll('#lyRows .bar-label-link')].some(a => a.textContent.includes('Grbin'))"))
+        self.assertNoErrors(p)
+
+    def test_coalitions_page(self):
+        p = self.open('/koalicije')
+        p.wait("typeof _co !== 'undefined' && !!_co.detail && document.querySelectorAll('#coGrid td[data-co-cell]').length > 10", timeout=60000)
+        self.assertEqual(p.js("document.title"), 'Koalicije · Projekt Izbori')
+        # A partner's name makes it the party shown.
+        p.js("[...document.querySelectorAll('#coGrid [data-co-party]')].find(a => a.textContent.trim() === 'SDP').click()")
+        p.wait("_co.detail && _co.detail.registry_number === 88")
+        p.js("document.querySelector('[data-co-scope=\"local\"]').click()")
+        self.assertGreater(p.js("document.querySelectorAll('#coGrid td[data-co-cell]').length"), 50)
+        p.js("document.querySelector('#coGrid td[data-co-cell]').click()")
+        self.assertIn('zajedno na', p.js("document.getElementById('coDetail').textContent"))
+        self.assertNoErrors(p)
+
+    def test_medal_links_to_most_loyal(self):
+        p = self.open('/politicar/1827-zlatko-komadina')
+        p.wait("!!document.querySelector('.loyalty-rank')", timeout=60000)
+        self.assertIn('najdulji niz u stranci SDP', p.js("document.querySelector('.loyalty-rank').textContent"))
+        p.js("document.querySelector('.loyalty-rank').click()")
+        p.wait("document.getElementById('module-analytics-loyal').classList.contains('active') && !!document.querySelector('#lyRows tr.table-warning')", timeout=60000)
+        self.assertEqual(p.js("document.querySelector('#lyRows tr.table-warning').dataset.person"), '1827')
+        self.assertEqual(p.js("document.getElementById('lyParty').selectedOptions[0].text"), 'SDP')
         self.assertNoErrors(p)
 
     def test_top_search(self):

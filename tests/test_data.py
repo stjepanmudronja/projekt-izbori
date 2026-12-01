@@ -681,6 +681,16 @@ class MostLoyal(unittest.TestCase):
         r = by_name['Milanka Opačić']
         self.assertEqual((r['status'], r['from']), ('moved', 1992))
 
+    def test_medal_rank(self):
+        """The medal links to the holder's place on Najvjerniji, in their party."""
+        with app.app_context():
+            pid = db.session.execute(db.text(
+                "select id from elections_person where normalized_name = 'IVAN HANZEK' and disambiguation = ''")).scalar()
+        r = get(f'/api/person/{pid}/loyalty')['medal']['rank']
+        self.assertEqual((r['rank'], r['rank_all']), (1, 1))
+        nv = get('/api/analytics/najvjerniji')
+        self.assertEqual(r['of'], sum(1 for p in nv['people'] if p['ever'] and str(p['party']) == r['party']))
+
     def test_longest_run(self):
         from webapp.switchers import longest_run
         ev = lambda y, *p: {'year': y, 'parties': list(p), 'source': 'list', 'county': None}
@@ -690,6 +700,40 @@ class MostLoyal(unittest.TestCase):
         # outlasts A's (2000-2007).
         events, i, j = longest_run([ev(2000, 'A'), ev(2003, 'A', 'B'), ev(2007, 'B', 'A'), ev(2011, 'B')])
         self.assertEqual((events[i]['year'], events[j]['year']), (2003, 2011))
+
+
+class Coalitions(unittest.TestCase):
+    """Koalicije: which parties shared a list."""
+
+    def test_hss_changed_partners(self):
+        labels = get('/api/analytics/coalitions')['labels']
+        hss = next(int(n) for n, v in labels.items() if v['label'] == 'HSS')
+        d = get(f'/api/analytics/coalitions/{hss}')
+        label = lambda n: d['labels'][str(n)]['label']
+        cells = {label(p['registry_number']): set(p['cells']) for p in d['national']['partners']}
+        self.assertIn('sabor:2015', cells['HDZ'])
+        self.assertIn('sabor:2016', cells['SDP'])
+        self.assertNotIn('sabor:2016', cells['HDZ'])
+
+    def test_summary(self):
+        d = get('/api/analytics/coalitions')
+        label = lambda n: d['labels'][str(n)]['label']
+        self.assertEqual({label(n) for n in d['pairs'][0]['parties']}, {'HNS', 'SDP'})
+        e2016 = next(e for e in d['elections'] if e['key'] == 'sabor:2016')
+        top = e2016['coalitions'][0]
+        self.assertEqual(label(top['parties'][0]), 'SDP')
+        self.assertEqual({label(n) for n in top['parties']}, {'SDP', 'HNS', 'HSS', 'HSU'})
+        self.assertAlmostEqual(top['share'], 0.335, places=2)
+        # SKH-SDP (no. 1) is SDP.
+        self.assertEqual(get('/api/analytics/coalitions/1')['registry_number'], 88)
+
+
+class Warmup(unittest.TestCase):
+    def test_every_warmed_url_answers(self):
+        from webapp.home import WARM_URLS
+        for url in WARM_URLS:
+            with self.subTest(url=url):
+                self.assertEqual(client.get(url).status_code, 200)
 
 
 class TopSearch(unittest.TestCase):

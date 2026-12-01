@@ -413,6 +413,30 @@ def most_loyal():
     standing, under ten years), `moved` (stood for another party next, `to`),
     `retired` (no election since `to` + LOYAL_ACTIVE years). `elected` counts
     the run's elections they won; `ever` whether they were ever elected."""
+    rows, used = _loyal_rows()
+    pp = party_paths()
+    return jsonify({
+        'parties': {str(k): {'label': pp['label'][k], 'name': pp['name'][k], 'registry_number': pp['reg'].get(k)}
+                    for k in used},
+        'kinds': KIND_LABEL,
+        'people': rows,
+        'rule': {'min_elections': LOYAL_MIN_ELECTIONS, 'years': LOYAL_YEARS, 'active': LOYAL_ACTIVE,
+                 'year': date.today().year},
+    })
+
+
+_LOYAL = data_cache({})
+
+
+def loyal_key(r):
+    """Najvjerniji's order: longest in years, then in elections."""
+    return (-(r['to'] - r['from']), -r['elections'])
+
+
+def _loyal_rows():
+    """(rows longest first, the party keys they name), built once (data_cache)."""
+    if 'v' in _LOYAL:
+        return _LOYAL['v']
     from webapp.women import name_gender
     pp = party_paths()
     year = date.today().year
@@ -446,14 +470,24 @@ def most_loyal():
             names[pid] = (name_case(f'{fn} {ln}'), dis or '', name_gender(fn))
     for r in rows:
         r['name'], r['label'], r['gender'] = names.get(r['person_id'], ('?', '', None))
-    rows.sort(key=lambda r: (-(r['to'] - r['from']), -r['elections'], -r['won'], r['name']))
-    return jsonify({
-        'parties': {str(k): {'label': pp['label'][k], 'name': pp['name'][k], 'registry_number': pp['reg'].get(k)}
-                    for k in used},
-        'kinds': KIND_LABEL,
-        'people': rows,
-        'rule': {'min_elections': LOYAL_MIN_ELECTIONS, 'years': LOYAL_YEARS, 'active': LOYAL_ACTIVE, 'year': year},
-    })
+    rows.sort(key=lambda r: (*loyal_key(r), -r['won'], r['name']))
+    _LOYAL['v'] = (rows, used)
+    return _LOYAL['v']
+
+
+def loyal_rank(person_id):
+    """Where a medal holder stands on Najvjerniji, as the page shows it by
+    default (elected at least once) filtered to their party: {'party': key,
+    'rank', 'of', 'rank_all', 'of_all'}; ties share a rank. None unless their
+    longest run is the medal's."""
+    rows, _used = _loyal_rows()
+    me = next((r for r in rows if r['person_id'] == person_id), None)
+    if not me or me['status'] != 'medal':
+        return None
+    shown = [r for r in rows if r['ever'] or r['person_id'] == person_id]
+    mine = [r for r in shown if r['party'] == me['party']]
+    rank = lambda pool: 1 + sum(1 for r in pool if loyal_key(r) < loyal_key(me))
+    return {'party': me['party'], 'rank': rank(mine), 'of': len(mine), 'rank_all': rank(shown), 'of_all': len(shown)}
 
 
 @app.route('/api/person/<int:person_id>/loyalty')
@@ -469,6 +503,9 @@ def person_loyalty(person_id):
         for k in ('party', 'before'):
             if m[k] is not None:
                 m[k] = {'label': pp['label'][m[k]], 'name': pp['name'][m[k]], 'registry_number': pp['reg'].get(m[k])}
+        r = loyal_rank(person_id)
+        if r:
+            m['rank'] = {**r, 'party': str(r['party'])}
     return jsonify({'medal': m})
 
 

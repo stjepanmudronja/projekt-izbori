@@ -113,6 +113,9 @@
             <li><a href="#" data-module="analytics-loyal">
                 <i class="bi bi-award"></i> Najvjerniji
             </a></li>
+            <li><a href="#" data-module="analytics-coalitions">
+                <i class="bi bi-diagram-3"></i> Koalicije
+            </a></li>
             <li><a href="#" data-module="analytics-coverage">
                 <i class="bi bi-grid-3x3-gap"></i> Pokrivenost podataka
             </a></li>
@@ -1151,6 +1154,54 @@
             </div>
         </div>
 
+        <!-- Koalicije: who ran together (coalitions.js) -->
+        <div id="module-analytics-coalitions" class="module-panel">
+            <div class="card search-card p-3 mb-3">
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Koje su stranke nastupale na istoj listi. Odaberi stranku za njezine partnere kroz vrijeme: na izborima za Sabor, Europski parlament i Županijski dom, ili na lokalnim izborima za vijeća i skupštine, gdje se koalicije sklapaju mjesto po mjesto. Klikni polje za pojedinosti, a stranku za njezine partnere.</p>
+                <div class="d-flex gap-2 flex-wrap align-items-center">
+                    <select class="form-select form-select-sm" style="width:auto; max-width:100%;" id="coParty" aria-label="Stranka"></select>
+                    <div class="btn-group btn-group-sm" role="group" id="coScope">
+                        <button type="button" class="btn btn-outline-primary active" data-co-scope="national">Državni izbori</button>
+                        <button type="button" class="btn btn-outline-primary" data-co-scope="local">Lokalna vijeća i skupštine</button>
+                    </div>
+                </div>
+            </div>
+            <div class="spinner-wrapper" id="coSpinner"><div class="spinner-border text-primary"></div></div>
+            <div id="coArea" style="display:none;">
+                <div class="card p-3 mb-3">
+                    <h6 class="fw-bold mb-1" id="coTitle"></h6>
+                    <div class="small text-muted mb-2" id="coSub"></div>
+                    <div class="co-grid-wrap" id="coGrid"></div>
+                    <div class="small mt-2" id="coLegend"></div>
+                    <div class="small mt-2 co-detail" id="coDetail"></div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-xl-7">
+                        <div class="card p-3 h-100">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <h6 class="fw-bold mb-0 me-auto">Koalicije na izborima</h6>
+                                <select class="form-select form-select-sm" style="width:auto;" id="coElection" aria-label="Izbori"></select>
+                            </div>
+                            <div class="table-responsive"><table class="table table-sm align-middle mb-0 small">
+                                <thead><tr><th>Stranke na listi</th><th class="text-end">Udio</th><th class="text-end" title="U koliko izbornih jedinica">Jedinica</th></tr></thead>
+                                <tbody id="coElectionRows"></tbody>
+                            </table></div>
+                        </div>
+                    </div>
+                    <div class="col-xl-5">
+                        <div class="card p-3 h-100">
+                            <h6 class="fw-bold mb-2">Najčešći parovi</h6>
+                            <div class="table-responsive co-pairs"><table class="table table-sm align-middle mb-0 small">
+                                <thead><tr><th>Par</th><th class="text-end" title="Državni izbori na kojima su bili zajedno">Državni</th><th class="text-end" title="Lokalne liste za vijeća i skupštine">Lokalne liste</th></tr></thead>
+                                <tbody id="coPairs"></tbody>
+                            </table></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="small text-muted" style="font-size:0.78rem;" id="coMethod"></div>
+            </div>
+        </div>
+
         <!-- Data coverage: what the database holds for every election -->
         <div id="module-analytics-coverage" class="module-panel">
             <div class="card search-card p-3 mb-3">
@@ -1377,6 +1428,7 @@
 <script src="{{ asset('js/switchers.js') }}"></script>
 <script src="{{ asset('js/loyal.js') }}"></script>
 <script src="{{ asset('js/search.js') }}"></script>
+<script src="{{ asset('js/coalitions.js') }}"></script>
 <script src="{{ asset('js/coverage.js') }}"></script>
 <script src="{{ asset('js/place.js') }}"></script>
 <script src="{{ asset('js/router.js') }}"></script>
