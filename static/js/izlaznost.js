@@ -561,7 +561,7 @@ function renderIzlaznostChart(data) {
             </div>`;
         }
         table.innerHTML = banner + `
-            <table class="table table-sm align-middle mb-0">
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
                 <thead><tr>
                     <th>Izbori</th><th class="text-end">Upisani</th>
                     <th class="text-end">Glasovali</th><th class="text-end">Valjani</th>
@@ -576,7 +576,7 @@ function renderIzlaznostChart(data) {
                         <td class="text-end fw-bold" style="color:#0f3460;">${p.turnoutStr}</td>
                     </tr>`).join('')}
                 </tbody>
-            </table>
+            </table></div>
         `;
         table.querySelectorAll('.izl-tbl-row').forEach(tr => {
             tr.addEventListener('click', e => {

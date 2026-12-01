@@ -653,6 +653,67 @@ class Loyalty(unittest.TestCase):
         self.assertIsNone(rule(ev(2011, 'B'), ev(2015, 'B'), ev(2019, 'A'), ev(2021, 'A'), ev(2025, 'A')))
 
 
+class MostLoyal(unittest.TestCase):
+    """Najvjerniji: every politician's longest run with one party."""
+
+    def test_ranking(self):
+        d = get('/api/analytics/najvjerniji')
+        people = d['people']
+        spans = [r['to'] - r['from'] for r in people]
+        self.assertEqual(spans, sorted(spans, reverse=True))
+        self.assertTrue(all(r['elections'] >= d['rule']['min_elections'] for r in people))
+        self.assertTrue({r['status'] for r in people} <= {'medal', 'active', 'moved', 'retired'})
+        by_name = {r['name']: r for r in people}
+        # Still standing for SDP: the medal; the medal list and this one agree.
+        self.assertEqual((by_name['Peđa Grbin']['status'], d['parties'][str(by_name['Peđa Grbin']['party'])]['label']), ('medal', 'SDP'))
+        # Every SDP run that still stands, ten years or more, is on SDP's medal list.
+        sdp = {r['person_id'] for r in people if r['status'] == 'medal' and d['parties'][str(r['party'])]['label'] == 'SDP'}
+        self.assertTrue(sdp and sdp <= {r['person_id'] for r in get('/api/stranke/88/ljudi')['loyal']})
+        # Opačić's SDP years ended in a move to Bandić's party.
+        r = by_name['Milanka Opačić']
+        self.assertEqual((r['status'], r['from']), ('moved', 1992))
+
+    def test_longest_run(self):
+        from webapp.switchers import longest_run
+        ev = lambda y, *p: {'year': y, 'parties': list(p), 'source': 'list', 'county': None}
+        events, i, j = longest_run([ev(1992, 'A'), ev(1995, 'A'), ev(2000, 'B'), ev(2003, 'B'), ev(2011, 'B'), ev(2015, 'C')])
+        self.assertEqual((events[i]['year'], events[j]['year']), (2000, 2011))
+        # A coalition list counts for every party on it: B's run (2003-2011)
+        # outlasts A's (2000-2007).
+        events, i, j = longest_run([ev(2000, 'A'), ev(2003, 'A', 'B'), ev(2007, 'B', 'A'), ev(2011, 'B')])
+        self.assertEqual((events[i]['year'], events[j]['year']), (2003, 2011))
+
+
+class PersonReview(unittest.TestCase):
+    """The review page's decisions file, read by both person commands."""
+
+    def setUp(self):
+        import tempfile
+        from elections import person_review
+        self.mod = person_review
+        self.old = person_review.PATH
+        person_review.PATH = Path(tempfile.mkdtemp()) / 'person_review.json'
+        self.addCleanup(lambda: setattr(person_review, 'PATH', self.old))
+
+    def test_decisions_become_aliases_and_splits(self):
+        import django
+        import os
+        os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'projekt_izbori.settings')
+        django.setup()
+        from elections.management.commands.merge_person_aliases import reviewed_aliases
+        from elections.management.commands.split_persons import reviewed_distinct
+        self.assertEqual((reviewed_aliases(), reviewed_distinct()), ([], []))
+        self.mod.save({
+            'merges': {'ANA KOVAČ|ANA KOVAČ HORVAT': {'decision': 'same', 'note': 'ista općina', 'date': '2026-12-01'},
+                       'IVO BAN|IVO BAN BANIĆ': {'decision': 'different', 'note': '', 'date': '2026-12-01'}},
+            'splits': {'MARKO MARIĆ|': {'decision': 'split', 'note': '', 'date': '2026-12-01',
+                                        'groups': [{'label': 'Klis, 2017.', 'selectors': [['local_mayor', 2017, 439, 'MARKO MARIĆ']]}]}},
+        })
+        self.assertEqual(reviewed_aliases(), [('ANA KOVAČ HORVAT', 'ANA KOVAČ', 'review page 2026-12-01: ista općina')])
+        self.assertEqual(reviewed_distinct(), [('MARKO MARIĆ', 'Klis, 2017.', [('local_mayor', 2017, 439, 'MARKO MARIĆ')],
+                                                'review page 2026-12-01: split')])
+
+
 class Coverage(unittest.TestCase):
     """Pokrivenost podataka: what is stored per election, read off the data."""
 

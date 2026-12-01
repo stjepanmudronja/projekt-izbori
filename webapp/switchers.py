@@ -371,6 +371,77 @@ def loyalty_of(path, year=None):
             'elections': len(run), 'before': events[i - 1]['parties'][0] if i else None}
 
 
+def longest_run(path):
+    """The longest unbroken run of elections sharing one party anywhere in
+    the path (local own-list races aside), as (events, i, j) with `i`, `j`
+    its first and last index into `events`; None if no run has a party.
+    The longest in years first, then in elections, then the latest."""
+    events = [ev for ev in path if not neutral(ev)]
+    best = None
+    for i in range(len(events)):
+        j = i
+        while j + 1 < len(events) and _common(events[i:j + 2]):
+            j += 1
+        if not _common(events[i:j + 1]):
+            continue
+        key = (events[j]['year'] - events[i]['year'], j - i, events[j]['year'])
+        if best is None or key > best[0]:
+            best = (key, i, j)
+    return best and (events, best[1], best[2])
+
+
+@app.route('/api/analytics/najvjerniji')
+@static_cache
+def most_loyal():
+    """Najvjerniji (on Prelasci): every politician's longest run with one
+    party, LOYAL_MIN_ELECTIONS elections or more, longest first. `status`
+    says how it ended: `medal` (still standing: the medal), `active` (still
+    standing, under ten years), `moved` (stood for another party next, `to`),
+    `retired` (no election since `to` + LOYAL_ACTIVE years). `elected` counts
+    the run's elections they won; `ever` whether they were ever elected."""
+    from webapp.women import name_gender
+    pp = party_paths()
+    year = date.today().year
+    rows, used = [], set()
+    for pid, path in pp['paths'].items():
+        found = longest_run(path)
+        if not found:
+            continue
+        events, i, j = found
+        run = events[i:j + 1]
+        if len(run) < LOYAL_MIN_ELECTIONS:
+            continue
+        party = _common(run)
+        medal = loyalty_of(path, year)
+        if j + 1 < len(events):
+            status, nxt = 'moved', events[j + 1]['parties'][0]
+        else:
+            nxt = None
+            status = ('medal' if medal and medal['party'] == party and medal['from'] == run[0]['year'] else
+                      'active' if run[-1]['year'] >= year - LOYAL_ACTIVE else 'retired')
+        used.update(k for k in (party, nxt) if k is not None)
+        rows.append({'person_id': pid, 'party': party, 'from': run[0]['year'], 'to': run[-1]['year'],
+                     'elections': len(run), 'won': sum(1 for ev in run if ev['elected']),
+                     'kinds': sorted({ev['kind'] for ev in run}),
+                     'ever': any(ev['elected'] for ev in path), 'whole': i == 0 and j == len(events) - 1,
+                     'status': status, 'next': nxt})
+    names = {}
+    if rows:
+        for pid, fn, ln, dis in _rows('select id, first_name, last_name, disambiguation from elections_person where id = any(:ids)',
+                                      ids=[r['person_id'] for r in rows]):
+            names[pid] = (name_case(f'{fn} {ln}'), dis or '', name_gender(fn))
+    for r in rows:
+        r['name'], r['label'], r['gender'] = names.get(r['person_id'], ('?', '', None))
+    rows.sort(key=lambda r: (-(r['to'] - r['from']), -r['elections'], -r['won'], r['name']))
+    return jsonify({
+        'parties': {str(k): {'label': pp['label'][k], 'name': pp['name'][k], 'registry_number': pp['reg'].get(k)}
+                    for k in used},
+        'kinds': KIND_LABEL,
+        'people': rows,
+        'rule': {'min_elections': LOYAL_MIN_ELECTIONS, 'years': LOYAL_YEARS, 'active': LOYAL_ACTIVE, 'year': year},
+    })
+
+
 @app.route('/api/person/<int:person_id>/loyalty')
 def person_loyalty(person_id):
     """The medal for one politician, or {'medal': None}. Reads the cached

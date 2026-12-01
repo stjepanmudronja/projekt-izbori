@@ -14,6 +14,7 @@ and Croatian compound names differ by a hyphen alone — never two people.
 """
 from collections import defaultdict
 from django.core.management.base import BaseCommand
+from elections.person_review import reviewed
 from django.db import transaction
 from elections.importers.name_utils import normalize_person_name, parse_person_name
 from elections.models import Candidacy, County, Municipality, ParliamentMember, Person
@@ -102,6 +103,22 @@ KNOWN_SPELLINGS = {
 EXEC_RACES = ('local_mayor', 'local_city_mayor', 'local_county_prefect')
 
 
+def pair_key(short, long):
+    """A merge candidate's key in the review file: both names, as printed."""
+    return f'{short}|{long}'
+
+
+def reviewed_aliases():
+    """KNOWN_ALIASES rows for the pairs marked "same person" on the review
+    page (review_persons, elections/person_review.json)."""
+    out = []
+    for key, d in sorted(reviewed()['merges'].items()):
+        if d.get('decision') == 'same':
+            short, long = key.split('|')
+            out.append((long, short, f"review page {d.get('date', '')}: {d.get('note') or 'same person'}"))
+    return out
+
+
 class Command(BaseCommand):
     help = 'Merge curated same-person name variants (middle names, added surnames)'
 
@@ -120,7 +137,7 @@ class Command(BaseCommand):
         merged = self._merge_hyphen_variants(dry_run)
         merged += self._apply_spelling_preferences(dry_run)
         self._apply_known_spellings(dry_run)
-        for canonical_name, variant_name, evidence in KNOWN_ALIASES:
+        for canonical_name, variant_name, evidence in KNOWN_ALIASES + reviewed_aliases():
             canonical = self._find(canonical_name)
             variant = self._find(variant_name)
             if canonical is None or variant is None:
@@ -257,6 +274,21 @@ class Command(BaseCommand):
             first_name=first, last_name=last, disambiguation='').first()
 
     def _suggest(self):
+        rows = self.candidate_pairs()
+        for short, long, overlap, same_race, races in rows:
+            self.stdout.write(
+                f"\n  {self._name(short)} {sorted(self._elections(short))}"
+                f"\n  {self._name(long)} {sorted(self._elections(long))}"
+                f"\n     same election as both: {overlap or 'none'}"
+                f"{'  <- likely DIFFERENT people' if overlap else ''}"
+                + (f"\n     same local executive race: {', '.join(races[k] for k in same_race)}"
+                   f"{'  <- likely the SAME person' if not overlap else ''}" if same_race else '')
+            )
+        self.stdout.write(f"\n{len(rows)} candidate pair(s) needing review "
+                          f"(decide them on the review page: manage.py review_persons)")
+
+    @classmethod
+    def candidate_pairs(cls):
         """Find persons differing only by an extra name token.
 
         Two shapes, both real in DIP data and neither reducible to a rule:
@@ -272,6 +304,7 @@ class Command(BaseCommand):
         two different people — nobody stands twice in one election — so that is
         flagged as the strongest disqualifier.
         """
+        decided = reviewed()['merges']
         known = {v for _, v, _ in KNOWN_ALIASES} | {c for c, _, _ in KNOWN_ALIASES}
         by_ends = defaultdict(list)
         by_head = defaultdict(list)
@@ -290,29 +323,23 @@ class Command(BaseCommand):
                 longs = [p for p, t in group if len(t) > 2]
                 for short in shorts:
                     for long in longs:
-                        if self._name(short) in known and self._name(long) in known:
+                        if cls._name(short) in known and cls._name(long) in known:
+                            continue
+                        # Decided on the review page (either way): not asked again.
+                        if pair_key(cls._name(short), cls._name(long)) in decided:
                             continue
                         pairs[(short.pk, long.pk)] = (short, long)
 
         # The local nominators' evidence: the same načelnik / gradonačelnik /
         # župan race in different years is the strongest sign of one person.
-        def verdict(short, long):
-            overlap = sorted(self._elections(short) & self._elections(long))
-            same_race = sorted(set(self._exec_races(short)) & set(self._exec_races(long)))
-            return overlap, same_race
-        rows = [(short, long, *verdict(short, long)) for short, long in pairs.values()]
-        rows.sort(key=lambda r: (not (r[3] and not r[2]), r[0].normalized_name))
-        for short, long, overlap, same_race in rows:
-            races = self._exec_races(short) | self._exec_races(long)
-            self.stdout.write(
-                f"\n  {self._name(short)} {sorted(self._elections(short))}"
-                f"\n  {self._name(long)} {sorted(self._elections(long))}"
-                f"\n     same election as both: {overlap or 'none'}"
-                f"{'  <- likely DIFFERENT people' if overlap else ''}"
-                + (f"\n     same local executive race: {', '.join(races[k] for k in same_race)}"
-                   f"{'  <- likely the SAME person' if not overlap else ''}" if same_race else '')
-            )
-        self.stdout.write(f"\n{len(pairs)} candidate pair(s) needing review")
+        rows = []
+        for short, long in pairs.values():
+            overlap = sorted(cls._elections(short) & cls._elections(long))
+            races = cls._exec_races(short) | cls._exec_races(long)
+            same_race = sorted(set(cls._exec_races(short)) & set(cls._exec_races(long)))
+            rows.append((short, long, overlap, same_race, races))
+        rows.sort(key=lambda r: (not (r[3] and not r[2]), bool(r[2]), r[0].normalized_name))
+        return rows
 
     @staticmethod
     def _name(person):

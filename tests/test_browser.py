@@ -54,9 +54,9 @@ def tearDownModule():
 class Page:
     """A fresh page that records every console error and uncaught exception."""
 
-    def __init__(self, path, wait_ms=0):
+    def __init__(self, path, wait_ms=0, viewport=None):
         self.errors = []
-        self.page = browser.new_page(viewport={'width': 1400, 'height': 900})
+        self.page = browser.new_page(viewport=viewport or {'width': 1400, 'height': 900})
         # A failed request is reported by its URL; Chrome's console line for it names none.
         self.page.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text
                      and self.errors.append(f'console: {m.text}'))
@@ -78,8 +78,8 @@ class Page:
 
 
 class BrowserTestCase(unittest.TestCase):
-    def open(self, path, wait_ms=0):
-        p = Page(path, wait_ms)
+    def open(self, path, wait_ms=0, viewport=None):
+        p = Page(path, wait_ms, viewport)
         self.addCleanup(p.close)
         return p
 
@@ -107,6 +107,7 @@ class EveryPage(BrowserTestCase):
         '/snaga-stranaka': 'module-analytics-parties',
         '/zene-u-politici': 'module-analytics-women',
         '/ponovni-izbor': 'module-analytics-incumbency',
+        '/najvjerniji': 'module-analytics-loyal',
     }
 
     def test_every_page_opens_without_errors(self):
@@ -325,6 +326,32 @@ class Interactions(BrowserTestCase):
         # A year opens that election's results.
         p.js("document.querySelector('[data-cov-open=\"eu:2024\"]').click()")
         p.wait("document.querySelector('#module-results-eu').classList.contains('active')")
+
+    def test_most_loyal_page(self):
+        p = self.open('/najvjerniji')
+        p.wait("document.getElementById('lyArea').style.display === '' && document.querySelectorAll('#lyRows tr').length > 50", timeout=60000)
+        self.assertEqual(p.js("document.title"), 'Najvjerniji stranci · Projekt Izbori')
+        p.js("document.querySelector('[data-ly-status=\"now\"]').click()")
+        self.assertTrue(p.js("[...document.querySelectorAll('#lyRows tr')].every(tr => !tr.textContent.includes('bez nastupa od'))"))
+        p.js("const s = document.getElementById('lyParty'); s.value = [...s.options].find(o => o.text === 'SDP').value; s.dispatchEvent(new Event('change'))")
+        self.assertTrue(p.js("[...document.querySelectorAll('#lyRows .bar-label-link')].some(a => a.textContent.includes('Grbin'))"))
+        self.assertNoErrors(p)
+
+    def test_phone_width(self):
+        """At phone width the sidebar is a drawer and no page is wider than the screen."""
+        phone = {'width': 390, 'height': 844}
+        for path in ('/', '/prelasci', '/ponovni-izbor', '/pokrivenost-podataka', '/izlaznost', '/prema-lokaciji', '/stranke/88-sdp'):
+            with self.subTest(path=path):
+                p = self.open(path, wait_ms=1500, viewport=phone)
+                self.assertLessEqual(p.js("document.documentElement.scrollWidth"), 390)
+        self.assertFalse(p.js("document.body.classList.contains('sidebar-open')"))
+        self.assertLess(p.js("document.querySelector('.sidebar').getBoundingClientRect().right"), 1)
+        p.js("document.getElementById('sidebarToggle').click()")
+        p.page.wait_for_timeout(400)
+        self.assertGreater(p.js("document.querySelector('.sidebar').getBoundingClientRect().right"), 200)
+        p.js("document.querySelector('.sidebar-nav a[data-module=\"analytics-loyal\"]').click()")
+        self.assertFalse(p.js("document.body.classList.contains('sidebar-open')"))
+        p.wait("document.getElementById('module-analytics-loyal').classList.contains('active')")
 
     def test_party_people(self):
         p = self.open('/stranke/88-sdp')

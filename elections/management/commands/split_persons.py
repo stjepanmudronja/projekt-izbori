@@ -36,6 +36,7 @@ from elections.importers.name_utils import (
     normalize_person_name, parse_person_name, split_birth_year,
 )
 from elections.models import Candidacy, County, Municipality, ParliamentMember, Person
+from elections.person_review import reviewed
 
 
 # (name, label, selectors, evidence). A selector is (election type slug, year,
@@ -314,6 +315,26 @@ KNOWN_SAME = {
 
 GAP_YEARS = 15
 
+
+def case_key(person):
+    """A split candidate's key in the review file."""
+    return f'{person.normalized_name}|{person.disambiguation}'
+
+
+def reviewed_distinct():
+    """KNOWN_DISTINCT rows for the cases split on the review page
+    (review_persons, elections/person_review.json)."""
+    out = []
+    for key, d in sorted(reviewed()['splits'].items()):
+        if d.get('decision') != 'split':
+            continue
+        # The name as printed (the key's is normalized, without diacritics).
+        name = d.get('name') or key.split('|')[0]
+        for g in d.get('groups', []):
+            out.append((name, g['label'], [tuple(s) for s in g['selectors']],
+                        f"review page {d.get('date', '')}: {d.get('note') or 'split'}"))
+    return out
+
 # Lokalni types whose candidates are people (council lists are party tickets),
 # split by the level of the race; their lists' district number is the primary
 # key of that municipality or county (see LocalImporter._race_district).
@@ -339,7 +360,7 @@ class Command(BaseCommand):
         dry_run = options['dry_run']
         self._label_birth_years(dry_run)
         moved = 0
-        for name, label, selectors, evidence, *as_name in KNOWN_DISTINCT:
+        for name, label, selectors, evidence, *as_name in KNOWN_DISTINCT + reviewed_distinct():
             as_name = as_name[0] if as_name else name
             normalized = normalize_person_name(name)
             picked = [c for c in self._candidacies(normalized)
@@ -451,6 +472,23 @@ class Command(BaseCommand):
     # ---- --suggest -----------------------------------------------------
 
     def _suggest(self):
+        sections, by_person = self.cases()
+        for title, persons in sections:
+            self.stdout.write(self.style.MIGRATE_HEADING(f'\n{title} ({len(persons)})'))
+            for person in persons:
+                label = f' ({person.disambiguation})' if person.disambiguation else ''
+                self.stdout.write(f'\n  {self._name(person)}{label}  id={person.pk}')
+                for c in by_person[person]:
+                    self.stdout.write(f'     {self._describe(c)}')
+        self.stdout.write('\nDecide them on the review page: manage.py review_persons')
+
+    @classmethod
+    def cases(cls):
+        """([(section title, [Person])], {Person: [Candidacy] in order}):
+        the persons that look like more than one, by the strength of the
+        evidence, leaving out those decided on the review page."""
+        decided = reviewed()['splits']
+        same = set(KNOWN_SAME) | {k.split('|')[0] for k, d in decided.items() if d.get('decision') == 'same'}
         by_person = defaultdict(list)
         for c in (Candidacy.objects
                   .select_related('person', 'electoral_list__district',
@@ -460,16 +498,18 @@ class Command(BaseCommand):
 
         same_round_diff, same_round_same, residence, gap, places = [], [], [], [], []
         for person, cands in by_person.items():
+            if case_key(person) in decided:
+                continue
             rounds = defaultdict(list)
             for c in cands:
-                rounds[self._polling_key(c)].append(c)
+                rounds[cls._polling_key(c)].append(c)
             clashes = [cs for cs in rounds.values() if len(cs) > 1]
             if clashes:
-                parties = [{self._party(c) for c in cs} for cs in clashes]
+                parties = [{cls._party(c) for c in cs} for cs in clashes]
                 (same_round_diff if any(len(p) > 1 for p in parties)
                  else same_round_same).append(person)
                 continue
-            if self._name(person) in KNOWN_SAME:
+            if cls._name(person) in same or person.normalized_name in same:
                 continue
             homes = {c.residence.upper() for c in cands if c.residence}
             if len(homes) > 1:
@@ -494,13 +534,11 @@ class Command(BaseCommand):
             ('Lokalni: executive races in different municipalities', places),
             (f'A gap of {GAP_YEARS}+ years between elections', gap),
         ]
-        for title, persons in sections:
-            self.stdout.write(self.style.MIGRATE_HEADING(f'\n{title} ({len(persons)})'))
-            for person in sorted(persons, key=lambda p: (p.normalized_name, p.disambiguation)):
-                label = f' ({person.disambiguation})' if person.disambiguation else ''
-                self.stdout.write(f'\n  {self._name(person)}{label}  id={person.pk}')
-                for c in sorted(by_person[person], key=self._sort_key):
-                    self.stdout.write(f'     {self._describe(c)}')
+        order = lambda p: (p.normalized_name, p.disambiguation)
+        sections = [(title, sorted(persons, key=order)) for title, persons in sections]
+        for person in by_person:
+            by_person[person].sort(key=cls._sort_key)
+        return sections, by_person
 
     @staticmethod
     def _polling_key(c):
@@ -547,11 +585,22 @@ class Command(BaseCommand):
         return f'd{number}'
 
     @classmethod
+    def _where(cls, el):
+        """The race's place: the town or county for an executive race, the
+        district's own name for the rest (a 1993/1997 ward names its town)."""
+        if not el.district:
+            return '-'
+        slug = el.election_round.election.election_type.slug
+        if slug in LOCAL_MUNI_RACES or slug in LOCAL_COUNTY_RACES:
+            return cls._place(slug, el.district.number)
+        return el.district.name or f'd{el.district.number}'
+
+    @classmethod
     def _describe(cls, c):
         el = c.electoral_list
         er = el.election_round
         slug = er.election.election_type.slug
-        where = cls._place(slug, el.district.number) if el.district else '-'
+        where = cls._where(el)
         residence = f'  [{c.residence}]' if c.residence else ''
         return (f'{er.election.election_type.slug} {er.election.year} r{er.round_number} '
                 f'{where} #{c.position_on_list}  {cls._party(c)[:60]}{residence}')

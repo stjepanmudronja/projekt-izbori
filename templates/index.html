@@ -32,8 +32,9 @@
 </head>
 <body>
 
-<!-- Sidebar -->
-<nav class="sidebar">
+<!-- Sidebar: fixed on wide screens; below 992px a drawer behind the
+     top bar's menu button (core.js setSidebarOpen). -->
+<nav class="sidebar" id="sidebar" aria-label="Izbornik">
     <a href="/" class="sidebar-brand" id="homeBrand" title="Početna stranica">
         <h5><i class="bi bi-bar-chart-fill me-2"></i>Projekt Izbori</h5>
         <small>Hrvatski izborni podaci</small>
@@ -109,16 +110,22 @@
             <li><a href="#" data-module="analytics-switchers">
                 <i class="bi bi-shuffle"></i> Prelasci
             </a></li>
+            <li><a href="#" data-module="analytics-loyal">
+                <i class="bi bi-award"></i> Najvjerniji
+            </a></li>
             <li><a href="#" data-module="analytics-coverage">
                 <i class="bi bi-grid-3x3-gap"></i> Pokrivenost podataka
             </a></li>
         </ul>
     </div>
 </nav>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
 <!-- Main content -->
 <div class="main-content">
     <div class="top-bar">
+        <button type="button" class="btn btn-sm sidebar-toggle" id="sidebarToggle" aria-controls="sidebar"
+                aria-expanded="false" title="Izbornik"><i class="bi bi-list"></i></button>
         <h4 id="moduleTitle"><i class="bi bi-stars me-2"></i>Početna</h4>
         <button type="button" class="btn btn-danger btn-sm" id="pdfExportBtn" style="display:none;"
                 onclick="exportPagePDF()" title="Spremi ovu stranicu kao PDF">
@@ -219,14 +226,14 @@
         <div id="module-station" class="module-panel">
             <div class="card search-card p-4 mb-4">
                 <p class="text-muted mb-3" style="font-size:0.88rem;">Rezultati svih izbora za jedno mjesto: odaberi <b>županiju</b> i <b>grad ili općinu</b>, a po želji i <b>biračko mjesto</b> ili <b>ulicu</b> (ili klikni županiju na karti). Za svake izbore prikazuju se izlaznost te najjače liste i kandidati, uz graf pobjednika kroz vrijeme. Kvačicama biraš vrste izbora; biračka mjesta usporedi u <b>Usporedi s</b>. Za <b>svoje područje</b> dodaj više županija i gradova („Dodaj u moje područje”) i vidi njihov zbroj na svim izborima.</p>
-                <div class="d-flex gap-4 align-items-start">
+                <div class="d-flex flex-wrap flex-md-nowrap gap-4 align-items-start">
                     <!-- Croatia SVG map -->
-                    <div class="croatia-map-container" style="flex-shrink:0; width:280px;">
+                    <div class="croatia-map-container station-map" style="flex-shrink:0; width:280px; max-width:100%;">
                         <div id="croatiaMapWrap"></div>
                         <div id="mapCountyLabel" class="text-center mt-1" style="font-size:0.8rem; color:#666; font-weight:500;"></div>
                     </div>
                     <!-- Dropdowns -->
-                    <div class="flex-grow-1">
+                    <div class="flex-grow-1" style="min-width:0;">
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Županija</label>
@@ -1099,6 +1106,41 @@
             </div>
         </div>
 
+        <!-- Najvjerniji: the longest runs with one party (loyal.js) -->
+        <div id="module-analytics-loyal" class="module-panel">
+            <div class="card search-card p-3 mb-3">
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Političari s najduljim nizom nastupa za istu stranku na izborima za Sabor, Europski parlament, načelnika, gradonačelnika i župana, od prvog do posljednjeg nastupa u nizu. <i class="bi bi-award-fill loyalty-gold"></i> znači da su stranci vjerni i danas, deset godina ili dulje: medalja s njihove stranice.</p>
+                <div class="d-flex gap-2 flex-wrap align-items-center">
+                    <div class="btn-group" role="group" id="lyStatus">
+                        <button type="button" class="btn btn-outline-primary active" data-ly-status="all">Svi</button>
+                        <button type="button" class="btn btn-outline-primary" data-ly-status="now">Vjerni i danas</button>
+                        <button type="button" class="btn btn-outline-primary" data-ly-status="gone">Otišli ili prestali</button>
+                    </div>
+                    <select class="form-select form-select-sm" style="width:auto;" id="lyParty" aria-label="Stranka"></select>
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="lyElected" checked>
+                        <label class="form-check-label small" for="lyElected">samo barem jednom izabrani</label>
+                    </div>
+                </div>
+            </div>
+            <div class="spinner-wrapper" id="lySpinner"><div class="spinner-border text-primary"></div></div>
+            <div id="lyArea" style="display:none;">
+                <div class="row g-3 mb-3" id="lyTiles"></div>
+                <div class="card p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <h6 class="fw-bold mb-0" id="lyTitle"></h6>
+                        <input type="search" class="form-control form-control-sm" style="width:14rem;" id="lySearch" placeholder="Traži ime" aria-label="Traži ime">
+                    </div>
+                    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                        <thead><tr><th class="text-end">#</th><th>Ime</th><th>Stranka</th><th>Godine</th><th class="text-end" title="Izbora u nizu / od toga izabran">Izbora</th><th>Na izborima</th><th>Danas</th></tr></thead>
+                        <tbody id="lyRows"></tbody>
+                    </table></div>
+                    <div class="text-center mt-2" id="lyMore"></div>
+                </div>
+                <div class="small text-muted" style="font-size:0.78rem;" id="lyMethod"></div>
+            </div>
+        </div>
+
         <!-- Data coverage: what the database holds for every election -->
         <div id="module-analytics-coverage" class="module-panel">
             <div class="card search-card p-3 mb-3">
@@ -1323,6 +1365,7 @@
 <script src="{{ asset('js/women.js') }}"></script>
 <script src="{{ asset('js/incumbency.js') }}"></script>
 <script src="{{ asset('js/switchers.js') }}"></script>
+<script src="{{ asset('js/loyal.js') }}"></script>
 <script src="{{ asset('js/coverage.js') }}"></script>
 <script src="{{ asset('js/place.js') }}"></script>
 <script src="{{ asset('js/router.js') }}"></script>

@@ -765,11 +765,28 @@ a.sidebar-brand:hover h5 { color: #fff; opacity: .85; }
 #izlCroatiaMapWrap svg path.selected, #predCroatiaMapWrap svg path.selected, #eusCroatiaMapWrap svg path.selected, #lokCroatiaMapWrap svg path.selected, #saborCroatiaMapWrap svg path.selected { fill: #e8942e; }
 #izlCroatiaMapWrap svg path.selected:hover, #predCroatiaMapWrap svg path.selected:hover, #eusCroatiaMapWrap svg path.selected:hover, #lokCroatiaMapWrap svg path.selected:hover, #saborCroatiaMapWrap svg path.selected:hover { fill: #d6841e; }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .sidebar { width: 220px; }
-    .main-content { margin-left: 220px; }
+/* Responsive: below 992px the sidebar is a drawer opened from the top
+   bar (core.js setSidebarOpen), and the page gets the whole width. */
+.sidebar-toggle, .sidebar-backdrop { display: none; }
+@media (max-width: 991.98px) {
+    .sidebar { width: 260px; transform: translateX(-100%); transition: transform .2s ease; z-index: 1045; }
+    body.sidebar-open .sidebar { transform: none; box-shadow: 0 0 24px rgba(0,0,0,.35); }
+    .sidebar-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 1040; }
+    body.sidebar-open .sidebar-backdrop { display: block; }
+    body.sidebar-open { overflow: hidden; }
+    .sidebar-toggle { display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem;
+                      width: 2.5rem; height: 2.5rem; padding: 0; margin: -.35rem 0; color: #1a1a2e; flex-shrink: 0; }
+    .main-content { margin-left: 0; }
+    .top-bar { padding: .6rem 1rem; gap: .6rem; position: sticky; top: 0; z-index: 1000; }
+    .top-bar h4 { font-size: 1.1rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .content-area { padding: 1rem; }
+    .site-footer { padding: .4rem 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
+@media (max-width: 575.98px) {
+    .top-bar #pdfExportBtn { font-size: 0; padding: .25rem .5rem; }
+    .top-bar #pdfExportBtn i { font-size: .9rem; margin: 0 !important; }
+    .content-area { padding: .75rem; }
 }
 
 /* Karta općina, "Promjena" (swing): the biggest gains and losses under the legend */

@@ -23,6 +23,7 @@ const moduleTitles = {
     'analytics-women': '<i class="bi bi-gender-female me-2"></i>Žene u politici',
     'analytics-incumbency': '<i class="bi bi-arrow-repeat me-2"></i>Ponovni izbor načelnika, gradonačelnika i župana',
     'analytics-switchers': '<i class="bi bi-shuffle me-2"></i>Prelasci između stranaka',
+    'analytics-loyal': '<i class="bi bi-award me-2"></i>Najvjerniji stranci',
     'analytics-coverage': '<i class="bi bi-grid-3x3-gap me-2"></i>Pokrivenost podataka',
     parties: '<i class="bi bi-flag me-2"></i>Stranke',
 };
@@ -49,6 +50,7 @@ const MODULE_SLUGS = {
     'analytics-women': 'zene-u-politici',
     'analytics-incumbency': 'ponovni-izbor',
     'analytics-switchers': 'prelasci',
+    'analytics-loyal': 'najvjerniji',
     'analytics-coverage': 'pokrivenost-podataka',
 };
 const SLUG_TO_MODULE = Object.fromEntries(Object.entries(MODULE_SLUGS).map(([k, v]) => [v, k]));
@@ -98,7 +100,8 @@ function activateModule(mod, opts) {
     const panel = document.getElementById(`module-${mod}`);
     if (panel) {
         panel.classList.add('active');
-        if (opts.focusInput !== false) {
+        // Not on touch screens, where focusing pops the keyboard over the page.
+        if (opts.focusInput !== false && !matchMedia('(pointer: coarse)').matches) {
             const input = panel.querySelector('.search-input') || panel.querySelector('#compareSearchInput');
             if (input) input.focus();
         }
@@ -120,6 +123,7 @@ function activateModule(mod, opts) {
     if (mod === 'analytics-women') initWomen();
     if (mod === 'analytics-incumbency') initIncumbency();
     if (mod === 'analytics-switchers') initSwitchers();
+    if (mod === 'analytics-loyal') initLoyal();
     if (mod === 'analytics-coverage') initCoverage();
     if (mod === 'parties') initPartiesModule();
     if (mod === 'sabor-analysis') initSaborAnalysis();
@@ -146,13 +150,24 @@ sidebarLinks.forEach(link => {
     link.addEventListener('click', e => {
         e.preventDefault();
         activateModule(link.dataset.module, { pushState: true });
+        setSidebarOpen(false);
     });
 });
+// Narrow screens: the sidebar is a drawer behind the top bar's menu button.
+function setSidebarOpen(open) {
+    document.body.classList.toggle('sidebar-open', open);
+    document.getElementById('sidebarToggle').setAttribute('aria-expanded', String(open));
+}
+document.getElementById('sidebarToggle').addEventListener('click', () =>
+    setSidebarOpen(!document.body.classList.contains('sidebar-open')));
+document.getElementById('sidebarBackdrop').addEventListener('click', () => setSidebarOpen(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setSidebarOpen(false); });
 // "Projekt Izbori" in the sidebar, and the home page's shortcut buttons.
 document.getElementById('homeBrand').addEventListener('click', e => {
     if (e.metaKey || e.ctrlKey) return;              // a new tab opens "/" itself
     e.preventDefault();
     activateModule('home', { pushState: true, focusInput: false });
+    setSidebarOpen(false);
 });
 document.addEventListener('click', e => {
     const go = e.target.closest && e.target.closest('.home-go');
