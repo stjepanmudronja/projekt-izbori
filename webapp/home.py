@@ -197,22 +197,31 @@ def _home_highlights():
         return {'year': max(years), 'items': [item(r) for r in rows[:10]],
                 'years': {str(y): years[y] for y in sorted(years, reverse=True)}}
 
-    # Turnout records: the latest local election's councils, towns of 300+ voters.
-    local_year = max(exec_years) if exec_years else None
-    turnout = sql("""
-        select m.id, m.name, sum(t.registered_voters) reg, sum(t.ballots_cast) cast_
+    # Turnout records: every local election's councils (round 1), towns of
+    # 300+ voters; the ranking over all of them, and the top of each year.
+    turnout_rows = sql("""
+        select e.year, m.id, m.name, sum(t.registered_voters) reg, sum(t.ballots_cast) cast_,
+               sum(t.valid_ballots) + sum(t.invalid_ballots) counted
         from elections_turnoutdata t
         join elections_pollingstation ps on ps.id = t.polling_station_id
         join elections_municipality m on m.id = ps.municipality_id
         join elections_electionround er on er.id = t.election_round_id
         join elections_election e on e.id = er.election_id
         join elections_electiontype et on et.id = e.election_type_id
-        where et.slug in ('local_municipal_council', 'local_city_council') and e.year = :y
+        where et.slug in ('local_municipal_council', 'local_city_council')
               and er.round_number = 1 and m.type in ('grad', 'općina')
-        group by 1, 2 having sum(t.registered_voters) >= 300""", y=local_year)
-    turnout = sorted(({'place_id': mid, 'name': name, 'registered': int(reg), 'cast': int(c),
-                       'pct': round(int(c) / int(reg) * 100, 1)} for mid, name, reg, c in turnout if reg),
-                     key=lambda t: -t['pct'])
+        group by 1, 2, 3 having sum(t.registered_voters) >= 300""")
+    # Not records but reporting errors: a turnout over 100 %, and ballots cast
+    # that the valid and invalid ones do not add up to (Vodnjan 1997, printed
+    # 6,803 of 6,803 voters beside 5,079 ballots counted).
+    turnout = sorted(({'year': y, 'place_id': mid, 'name': name, 'registered': int(reg), 'cast': int(c),
+                       'pct': round(int(c) / int(reg) * 100, 1)} for y, mid, name, reg, c, counted in turnout_rows
+                      if reg and c <= reg and (not counted or abs(int(counted) - int(c)) <= 0.02 * int(c))),
+                     key=lambda t: (-t['pct'], -t['cast']))
+    turnout_years = {}
+    for t in turnout:
+        if len(turnout_years.setdefault(t['year'], [])) < 10:
+            turnout_years[t['year']].append(t)
 
     presidential = _home_presidential(sql)
     public_figures = _home_public_figures()
@@ -233,7 +242,8 @@ def _home_highlights():
         'careers': [{'person_id': pid, 'name': name, 'elections': n, 'from': a, 'to': b, 'kinds': k}
                     for pid, name, n, a, b, k in careers],
         'preferences': {'sabor': top_preferences('sabor'), 'eu': top_preferences('eu_parliament')},
-        'turnout': {'year': local_year, 'top': turnout[:10]},
+        'turnout': {'year': max(turnout_years) if turnout_years else None, 'top': turnout[:10],
+                    'years': {str(y): turnout_years[y] for y in sorted(turnout_years, reverse=True)}},
         'presidential': presidential,
         'public_figures': public_figures,
     }

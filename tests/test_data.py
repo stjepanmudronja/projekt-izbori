@@ -850,6 +850,16 @@ class HomePreferences(unittest.TestCase):
         self.assertEqual(top['votes'], max(y[0]['votes'] for y in sabor['years'].values()))
         self.assertEqual(eu['items'][0]['name'], 'TONINO PICULA')
 
+    def test_turnout_all_years(self):
+        t = get('/api/home')['turnout']
+        self.assertEqual(sorted(t['years'])[:2], ['1993', '1997'])
+        self.assertIn('2025', t['years'])
+        pcts = [x['pct'] for x in t['top']]
+        self.assertEqual(pcts, sorted(pcts, reverse=True))
+        self.assertTrue(all(x['pct'] <= 100 and x['registered'] >= 300 for x in t['top']))
+        # Vodnjan 1997 was printed at 100 % (6,803 of 6,803) beside 5,079 ballots counted: no record.
+        self.assertNotIn(('VODNJAN - DIGNANO', 1997), {(x['name'], x['year']) for x in t['top'] + t['years']['1997']})
+
 
 class Minorities(unittest.TestCase):
     """Manjinski zastupnici: the minority seats, 1992-2024."""

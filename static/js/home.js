@@ -62,6 +62,26 @@ document.addEventListener('click', e => {
     track.scrollLeft = 0;
 });
 
+// Turnout records' cards; `withYear` names each card's election.
+function homeTurnoutCards(items, withYear) {
+    return (items || []).map((x, i) => `<div class="home-card">
+        <div class="hc-rank">#${i + 1}${withYear ? ` <span class="hc-kicker ms-1">${x.year}.</span>` : ''}</div>
+        <div class="hc-title">${placeLinkHtml(x.place_id, x.name)}</div>
+        <div class="hc-big">${homePct(x.pct)}</div>
+        <div class="hc-muted mt-auto">${homeNum(x.cast)} od ${homeNum(x.registered)} birača</div>
+    </div>`);
+}
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-turnout-year]');
+    if (!b || !_homeData) return;
+    const t = _homeData.turnout || {};
+    const year = b.dataset.turnoutYear;
+    b.closest('[data-turnout-years]').querySelectorAll('[data-turnout-year]').forEach(x => x.classList.toggle('on', x === b));
+    const track = document.getElementById('homeTurnout');
+    track.innerHTML = homeTurnoutCards(year === 'all' ? t.top : (t.years || {})[year], year === 'all').join('');
+    track.scrollLeft = 0;
+});
+
 function renderHome(d) {
     const st = d.stats || {};
     document.getElementById('homeStats').innerHTML = [
@@ -173,15 +193,14 @@ function renderHome(d) {
             <div class="hc-muted mt-auto">${c.kinds > 1 ? `${c.kinds} vrste izbora` : 'jedna vrsta izbora'}</div>
         </div>`)));
 
-    const t = d.turnout || { top: [] };
-    sections.push(homeSection('homeTurnout', `Najveća izlaznost - lokalni izbori ${t.year}.`,
-        'Općine i gradovi s najviše birača koji su glasali (vijeće, 1. krug; mjesta s barem 300 birača).',
-        t.top.map((x, i) => `<div class="home-card">
-            <div class="hc-rank">#${i + 1}</div>
-            <div class="hc-title">${placeLinkHtml(x.place_id, x.name)}</div>
-            <div class="hc-big">${homePct(x.pct)}</div>
-            <div class="hc-muted mt-auto">${homeNum(x.cast)} od ${homeNum(x.registered)} birača</div>
-        </div>`)));
+    const t = d.turnout || { top: [], years: {} };
+    const tYears = Object.keys(t.years || {}).sort((a, b) => b - a);
+    const tChips = `<div class="d-flex flex-wrap gap-1 mt-1" data-turnout-years>`
+        + [['all', 'Sve godine'], ...tYears.map(y => [y, `${y}.`])].map(([v, l]) =>
+            `<button type="button" class="ps-chip${v === 'all' ? ' on' : ''}" data-turnout-year="${v}">${l}</button>`).join('') + '</div>';
+    sections.push(homeSection('homeTurnout', 'Najveća izlaznost - lokalni izbori',
+        `Općine i gradovi s najviše birača koji su glasali (vijeće, 1. krug; mjesta s barem 300 birača), na lokalnim izborima od ${tYears[tYears.length - 1]}. ${tChips}`,
+        homeTurnoutCards(t.top, true)));
 
     const un = d.unopposed || [];
     if (un.length) {
