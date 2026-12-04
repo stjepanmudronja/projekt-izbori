@@ -927,6 +927,7 @@ a.sidebar-brand:hover h5 { color: #fff; opacity: .85; }
 .tc-sub { display: block; color: #6c757d; font-size: .72rem; }
 .tc-parties { display: block; font-size: .72rem; color: #495057; }
 .tc-parties:empty { display: none; }
+.mn-chart { position: relative; height: 220px; }
 .tc-spark { display: block; }
 .tc-spark line { stroke: #ced4da; stroke-width: 1; }
 .tc-spark polyline { fill: none; stroke: #1f3d6b; stroke-width: 1.5; stroke-linejoin: round; }

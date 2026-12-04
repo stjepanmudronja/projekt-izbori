@@ -59,6 +59,14 @@ def similar_names(a, b, numerals=True):
     return difflib.SequenceMatcher(None, ka, kb).ratio() >= 0.85
 
 
+def write_minority_district_totals(election, totals, separate):
+    """See BaseImporter.save_minority_district_totals."""
+    from elections.models import ElectoralDistrict
+    for number, (reg, cast, _valid, invalid) in totals.items():
+        ElectoralDistrict.objects.filter(election=election, number=number).update(
+            registered_voters=reg if separate else None, ballots_cast=cast, invalid_ballots=invalid)
+
+
 def station_for_place(municipality, number, name, location='', address='', rows=None):
     """The station row a source row belongs to, matched on its place.
 
@@ -327,6 +335,14 @@ class BaseImporter:
         existing.minority_valid += valid
         existing.minority_invalid += invalid
         return True
+
+    def save_minority_district_totals(self, election, totals, separate):
+        """District XII's figures per minority (sub-district number ->
+        [registered, cast, valid, invalid], every station and abroad), on its
+        ElectoralDistrict: ballots always, the electorate only where the
+        minority roll is printed apart (`separate`; from 2020 DIP prints none)."""
+        if self.remap is None:
+            write_minority_district_totals(election, totals, separate)
 
     def create_list_result(self, electoral_list, polling_station, votes):
         if self.remap is not None:

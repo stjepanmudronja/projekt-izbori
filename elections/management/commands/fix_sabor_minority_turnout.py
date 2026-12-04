@@ -28,6 +28,7 @@ from types import SimpleNamespace
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from elections.importers.base import write_minority_district_totals
 from elections.importers.sabor import SaborImporter
 from elections.importers.sabor_2003 import Sabor2003Importer
 from elections.importers.sabor_legacy import SaborLegacyImporter
@@ -79,6 +80,9 @@ class TurnoutOnlyMixin:
     def flush_all(self):
         pass                                     # the command writes, or not
 
+    def save_minority_district_totals(self, election, totals, separate):
+        pass                                     # read off minority_district_totals
+
 
 def turnout_only(year):
     """The turnout-only reader for a year's importer."""
@@ -115,6 +119,7 @@ class Command(BaseCommand):
                 if (County.objects.count(), Municipality.objects.count()) != (counties, munis):
                     raise CommandError(f'{year}: the files name a county or town not stored; not touched')
                 new = {p.id: (p.municipality_id, p.number) for p in PollingStation.objects.filter(id__gt=top)}
+                self._districts = getattr(imp, 'minority_district_totals', ({}, False))
                 raise _Rollback
         except _Rollback:
             pass
@@ -156,6 +161,12 @@ class Command(BaseCommand):
         if len(unmatched) > len(general) // 100:
             raise CommandError(f'{year}: {len(unmatched)} of {len(general)} stations not found '
                                f'(e.g. station {unmatched[0]}); not touched')
+
+        # Each minority's own figures, on its district XII row.
+        totals, separate = self._districts
+        if apply:
+            write_minority_district_totals(election, totals, separate)
+        self.stdout.write('    per minority (ballots): ' + ', '.join(f'{n}: {t[1]:,}' for n, t in sorted(totals.items())))
 
         now = lambda x: tuple(getattr(rows[x], f) for f in MINORITY)
         changed = {x: minority[sid] for sid, x in target.items() if now(x) != minority[sid]}

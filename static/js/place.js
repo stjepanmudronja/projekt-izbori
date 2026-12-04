@@ -71,6 +71,7 @@ async function openPlace(id, opts) {
     _placeShown = { id: d.id, name: d.name };
     updateDocTitle();
     content.innerHTML = renderPlace(d);
+    loadPlaceTurnoutChange(d);
     // Keep the pickers on the town shown, also when it came from a link.
     const selC = document.getElementById('placeCounty');
     if (d.county_id && selC.value !== String(d.county_id)) {
@@ -166,5 +167,55 @@ function renderPlace(d) {
             <span class="text-muted">${escapeHtml(d.county || '')}</span>
             <button class="btn btn-sm btn-link text-muted p-0" title="Kopiraj poveznicu na ovo mjesto" onclick="copyPlaceLink(this)"><i class="bi bi-link-45deg"></i></button>
         </div>
-        ${current}${execs}${councils}${all}`;
+        ${current}${execs}${councils}<div id="placeTurnoutChange"></div>${all}`;
+}
+
+// ---- Izlaznost: this town against the elections before (Promjena izlaznosti) ----
+// For each kind on the map, its last two round-1 elections: the town's
+// turnout change, the country's, and the difference; a row opens the full
+// comparison, on the town's county.
+const PTC_KIND = { sabor: 'Sabor', predsjednicki: 'Predsjednički', eu: 'Europski parlament', vijece: 'Lokalna vijeća' };
+async function loadPlaceTurnoutChange(d) {
+    const box = document.getElementById('placeTurnoutChange');
+    if (!box) return;
+    let kinds;
+    try {
+        kinds = await fetch('/api/map/elections').then(r => r.json());
+    } catch (e) {
+        return;
+    }
+    const pairs = kinds.map(k => {
+        const ys = k.years.filter(y => y.rounds.includes(1)).map(y => y.year);
+        return ys.length >= 2 ? { kind: k.kind, year: ys[ys.length - 1], base: ys[ys.length - 2] } : null;
+    }).filter(Boolean);
+    const rows = (await Promise.all(pairs.map(async p => {
+        const q = new URLSearchParams({ kind: p.kind, year: p.year, base_kind: p.kind, base_year: p.base, level: 'muni' });
+        try {
+            const r = await fetch(`/api/analytics/turnout-change?${q}`).then(x => x.json());
+            const row = (r.rows || []).find(x => x.id === d.id);
+            return row ? { ...p, row, nat: r.national } : null;
+        } catch (e) {
+            return null;
+        }
+    }))).filter(Boolean);
+    if (!rows.length || !document.getElementById('placeTurnoutChange') || !_placeShown || _placeShown.id !== d.id) return;
+    const pp = v => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toLocaleString('hr-HR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} p.b.`;
+    const pc = v => `${v.toLocaleString('hr-HR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+    box.innerHTML = `<div class="card result-card p-3 mb-3">
+        <h6 class="fw-bold mb-1" style="color:#0f3460;"><i class="bi bi-arrow-down-up me-1"></i>Izlaznost prema prethodnim izborima</h6>
+        <div class="small text-muted mb-2">Promjena izlaznosti u mjestu i u cijeloj zemlji; „prema državi” je razlika tih dviju promjena. Klikni redak za usporedbu sa svim mjestima.</div>
+        <div class="table-responsive"><table class="table table-sm table-hover mb-0 small">
+            <thead><tr><th>Izbori</th><th class="text-end">Izlaznost</th><th class="text-end">Promjena</th><th class="text-end">Hrvatska</th><th class="text-end">Prema državi</th></tr></thead>
+            <tbody>${rows.map(x => `<tr class="ptc-row" role="button" data-ptc="${x.kind}|${x.year}|${x.base}" title="Otvori Promjenu izlaznosti">
+                <td class="text-nowrap">${PTC_KIND[x.kind]} ${x.year}. <span class="text-muted">prema ${x.base}.</span></td>
+                <td class="text-end text-nowrap">${pc(x.row.base)} → ${pc(x.row.value)}</td>
+                <td class="text-end text-nowrap fw-semibold ${x.row.change > 0 ? 'text-success' : x.row.change < 0 ? 'text-danger' : ''}">${pp(x.row.change)}</td>
+                <td class="text-end text-nowrap text-muted">${pp(x.nat.change)}</td>
+                <td class="text-end text-nowrap ${x.row.rel > 0 ? 'text-success' : x.row.rel < 0 ? 'text-danger' : ''}">${pp(x.row.rel)}</td></tr>`).join('')}</tbody>
+        </table></div>
+    </div>`;
+    box.querySelectorAll('.ptc-row').forEach(tr => tr.addEventListener('click', () => {
+        const [kind, year, base] = tr.dataset.ptc.split('|');
+        openTurnoutChangeAt(kind, +year, +base, d.county_id);
+    }));
 }

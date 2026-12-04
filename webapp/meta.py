@@ -34,6 +34,7 @@ PAGE_META = {
     'najvjerniji': ('Najvjerniji stranci', 'Političari s najduljim nastupima za istu stranku na izborima za Sabor, Europski parlament, načelnika, gradonačelnika i župana: tko je stranci vjeran desetljećima, a tko je otišao.'),
     'koalicije': ('Koalicije', 'Koje su stranke nastupale zajedno na izborima za Sabor, Europski parlament, Županijski dom i lokalna vijeća od 1990.: partneri svake stranke kroz vrijeme i najčešći parovi.'),
     'promjena-izlaznosti': ('Promjena izlaznosti', 'Gdje se izlaznost najviše promijenila između dvoje izbora, po gradovima i općinama ili biračkim mjestima, i čija izlaznost od izbora do izbora najviše skače.'),
+    'manjinski-zastupnici': ('Manjinski zastupnici', 'Izbori zastupnika nacionalnih manjina u Saboru od 1992.: tko je izabran, koliko je pripadnika manjina glasovalo i gdje.'),
     'pokrivenost-podataka': ('Pokrivenost podataka', 'Što baza sadrži za svake izbore od 1990. do danas: do koje su razine objavljeni rezultati, jesu li poznati kandidati i izabrani, i što nedostaje.'),
 }
 

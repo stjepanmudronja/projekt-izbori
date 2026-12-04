@@ -5,7 +5,29 @@
 
 const TC_KIND = { sabor: 'Sabor', predsjednicki: 'Predsjednički', eu: 'Europski parlament', vijece: 'Lokalna vijeća' };
 const TC_ROWS = 40;
-const _tc = { ready: false, elections: [], data: null, level: 'muni', measure: 'change', seq: 0, vol: null, volSort: 'spread' };
+// pending: the comparison asked for before the page loaded (openTurnoutChangeAt).
+const _tc = { ready: false, elections: [], data: null, level: 'muni', measure: 'change', seq: 0, vol: null, volSort: 'spread', pending: null };
+
+// Promjena izlaznosti on two elections of a kind (round 1), filtered to a
+// county: the town page's "Izlaznost prema prethodnim izborima" rows.
+function openTurnoutChangeAt(kind, year, baseYear, countyId) {
+    _tc.pending = { kind, year, baseYear, county: countyId ? String(countyId) : '' };
+    if (!activateModule('analytics-turnout-change', { pushState: true, focusInput: false })) return;
+    if (_tc.elections.length) applyTcPending();
+}
+
+// Puts the pending comparison into the pickers; true when it did.
+function applyTcPending() {
+    const p = _tc.pending;
+    if (!p) return false;
+    const at = y => _tc.elections.findIndex(e => e.kind === p.kind && e.year === y && e.round === 1);
+    const i = at(p.year), j = at(p.baseYear);
+    if (i < 0 || j < 0) { _tc.pending = null; return false; }
+    document.getElementById('tcNew').value = i;
+    document.getElementById('tcBase').value = j;
+    loadTurnoutChange();
+    return true;
+}
 
 const tcNum = (v, d = 1) => (v == null ? '–' : v.toLocaleString('hr-HR', { minimumFractionDigits: d, maximumFractionDigits: d }));
 // Turnout in per cent, a change in percentage points (as the map writes them).
@@ -53,6 +75,7 @@ async function initTurnoutChange() {
         renderTurnoutChange();
     });
     document.getElementById('tcCounty').addEventListener('change', () => { renderTurnoutChange(); renderVolatility(); });
+    document.getElementById('tcMerge').addEventListener('change', reload);
     document.getElementById('tcMin').addEventListener('input', renderTurnoutChange);
     document.getElementById('module-analytics-turnout-change').addEventListener('click', e => {
         const a = e.target.closest('[data-tc-place]');
@@ -74,7 +97,7 @@ async function initTurnoutChange() {
         renderVolatility();
     });
     renderTcMethod();
-    await loadTurnoutChange();
+    if (!applyTcPending()) await loadTurnoutChange();
     loadVolatility();
 }
 
@@ -85,6 +108,7 @@ async function loadTurnoutChange() {
     const spinner = document.getElementById('tcSpinner');
     spinner.classList.add('show');
     const q = new URLSearchParams({ kind: n.kind, year: n.year, round: n.round, base_kind: b.kind, base_year: b.year, base_round: b.round, level: _tc.level });
+    if (document.getElementById('tcMerge').checked) q.set('merge', '1');
     let d;
     try {
         d = await fetch(`/api/analytics/turnout-change?${q}`).then(r => r.json());
@@ -102,6 +126,11 @@ async function loadTurnoutChange() {
         .sort((x, y) => x[1].localeCompare(y[1], 'hr'))
         .map(([id, name]) => `<option value="${id}">${escapeHtml(docPartyCase(name))}</option>`).join('');
     if (names[keep]) sel.value = keep;
+    // A comparison asked for from a town page: its county.
+    if (_tc.pending) {
+        if (names[_tc.pending.county]) sel.value = _tc.pending.county;
+        _tc.pending = null;
+    }
     renderTurnoutChange();
 }
 
@@ -185,7 +214,9 @@ function renderTcParties(rows, ups, downs) {
     document.getElementById('tcPartiesUpHead').textContent = `${ups.length} ${unit} s najvećim rastom`;
     document.getElementById('tcPartiesDownHead').textContent = `${downs.length} ${unit} s najvećim padom`;
     document.getElementById('tcPartiesSub').textContent = `Promjena broja glasova stranaka od ${tcLabel(b)} do ${tcLabel(n)}, u postotnim bodovima njihova udjela u glasovima tih mjesta. `
-        + 'Stranka je ista ako je ista na karti općina: preimenovana stranka vodi se odvojeno.';
+        + (_tc.data.merge
+            ? 'Preimenovana stranka računa se kao jedna (ista registracija u registru stranaka ili njezin nasljednik).'
+            : 'Stranka je ista ako je ista na karti općina: preimenovana stranka vodi se odvojeno (prekidač „spoji preimenovane stranke” spaja ih).');
     const all = tcPartySums(rows), su = tcPartySums(ups), sd = tcPartySums(downs);
     const cell = x => `<td class="text-end text-nowrap"><span class="${x.dv > 0 ? 'text-success' : x.dv < 0 ? 'text-danger' : ''}">${tcVotes(x.dv)}</span>`
         + (x.ds == null ? '' : `<span class="tc-sub">${tcPP(Math.round(x.ds * 10) / 10)}</span>`) + '</td>';

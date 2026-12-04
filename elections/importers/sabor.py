@@ -114,8 +114,12 @@ class SaborImporter(BaseImporter):
         added = skipped = 0
         # The rows topped up nothing: (station, registered, cast, valid, invalid).
         self.minority_skipped = []
+        totals = {}                      # sub-district number -> [registered, cast, valid, invalid]
         for fp in self._get_files_for_district(12):
             num_prefix = self._station_number_prefix(fp)
+            parts = fp.name.split('_')
+            code = next((p for p in parts[:2] if p in self.MINORITY_SUBDISTRICTS), None)
+            total = totals.setdefault(self.MINORITY_SUBDISTRICTS[code][0], [0, 0, 0, 0]) if code else [0, 0, 0, 0]
             with open(fp, encoding='windows-1250') as f:
                 reader = csv.reader(f, delimiter=';')
                 next(reader)
@@ -130,6 +134,8 @@ class SaborImporter(BaseImporter):
                         continue
                     figures = (self.parse_int(row[10]) if separate else 0, self.parse_int(row[11]),
                                self.parse_int(row[13]), self.parse_int(row[14]))
+                    for i, v in enumerate((self.parse_int(row[10]), *figures[1:])):
+                        total[i] += v
                     if not self.add_minority_turnout(election_round, station, *figures):
                         skipped += 1
                         self.minority_skipped.append((station, *figures))
@@ -138,6 +144,8 @@ class SaborImporter(BaseImporter):
         self.log(f"District 12 turnout: {added} station rows stored beside the general turnout"
                  f"{' (with their own electorate)' if separate else ''}"
                  + (f", {skipped} not in this run's general files" if skipped else ''))
+        self.minority_district_totals = (totals, separate)
+        self.save_minority_district_totals(election_round.election, totals, separate)
 
     def _get_files_for_district(self, district_num):
         """Find all CSV files for a given district number.

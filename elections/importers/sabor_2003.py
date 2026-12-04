@@ -417,6 +417,7 @@ class Sabor2003Importer(SaborLegacyImporter):
             total += len(entries)
             self.log(f'District 12-{tag}: {len(entries)} candidates, {len(files)} files')
 
+            self._minority_district = sub_number
             for fp in files:
                 self._import_file_d12(election_round, fp, entries)
         self.log(f'District 12: {total} candidates across '

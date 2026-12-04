@@ -119,6 +119,9 @@
             <li><a href="#" data-module="analytics-coalitions">
                 <i class="bi bi-diagram-3"></i> Koalicije
             </a></li>
+            <li><a href="#" data-module="analytics-minorities">
+                <i class="bi bi-translate"></i> Manjinski zastupnici
+            </a></li>
             <li><a href="#" data-module="analytics-coverage">
                 <i class="bi bi-grid-3x3-gap"></i> Pokrivenost podataka
             </a></li>
@@ -1231,6 +1234,10 @@
                         <button type="button" class="btn btn-outline-primary active" data-tc-measure="change">Promjena</button>
                         <button type="button" class="btn btn-outline-primary" data-tc-measure="rel">Prema državi</button>
                     </div>
+                    <div class="form-check form-switch mb-0 align-self-center">
+                        <input class="form-check-input" type="checkbox" id="tcMerge">
+                        <label class="form-check-label small" for="tcMerge" title="Preimenovana stranka (ista registracija u registru stranaka, ili njezin nasljednik) računa se kao jedna: Domovinski pokret Miroslava Škore 2020. i DP 2024., Most nezavisnih lista i Most. Inače se, kao na karti općina, vode odvojeno.">spoji preimenovane stranke</label>
+                    </div>
                 </div>
             </div>
             <div class="spinner-wrapper" id="tcSpinner"><div class="spinner-border text-primary"></div></div>
@@ -1271,6 +1278,40 @@
                         <tbody id="tvRows"></tbody></table></div>
                 </div>
                 <div class="small text-muted" style="font-size:0.78rem;" id="tcMethod"></div>
+            </div>
+        </div>
+
+        <!-- Manjinski zastupnici: the Sabor's minority seats (minorities.js) -->
+        <div id="module-analytics-minorities" class="module-panel">
+            <div class="card search-card p-3 mb-3">
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Pripadnici nacionalnih manjina mogu na izborima za Sabor umjesto općeg listića glasovati za zastupnike svoje manjine: 1992. i 1995. u posebnim izbornim jedinicama, od 2003. u XII. izbornoj jedinici. Odaberi manjinu za izabrane, kandidate i broj glasača kroz izbore te mjesta odakle su glasovi došli. Ti birači nisu u službenoj izlaznosti DIP-a (vidi Izlaznost, prekidač „uklj. manjinski listić”).</p>
+                <div class="d-flex flex-wrap gap-2" id="mnGroups"></div>
+            </div>
+            <div class="spinner-wrapper" id="mnSpinner"><div class="spinner-border text-primary"></div></div>
+            <div id="mnArea" style="display:none;">
+                <div class="row g-3 mb-3" id="mnTiles"></div>
+                <div class="card p-3 mb-3">
+                    <h6 class="fw-bold mb-1">Glasači kroz izbore</h6>
+                    <div class="small text-muted mb-2" id="mnChartSub"></div>
+                    <div class="mn-chart"><canvas id="mnChart" role="img" aria-label="Broj birača koji su glasovali na manjinskom listiću, po izborima"></canvas></div>
+                </div>
+                <div class="card p-3 mb-3">
+                    <h6 class="fw-bold mb-2">Izbori</h6>
+                    <div class="table-responsive"><table class="table table-sm align-middle mb-0 small">
+                        <thead><tr><th>Godina</th><th class="text-end">Upisani</th><th class="text-end">Glasovali</th><th class="text-end">Izlaznost</th><th>Izabrani</th><th>Ostali kandidati</th></tr></thead>
+                        <tbody id="mnRows"></tbody></table></div>
+                </div>
+                <div class="card p-3 mb-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <h6 class="fw-bold mb-0 me-auto">Odakle su glasovi</h6>
+                        <select class="form-select form-select-sm" style="width:auto;" id="mnYear" aria-label="Godina"></select>
+                    </div>
+                    <div class="small text-muted mb-2" id="mnPlacesSub"></div>
+                    <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small">
+                        <thead><tr><th>Mjesto</th><th class="text-end">Glasova</th><th class="text-end">Udio</th><th class="text-end">Biračkih mjesta</th></tr></thead>
+                        <tbody id="mnPlaces"></tbody></table></div>
+                </div>
+                <div class="small text-muted" style="font-size:0.78rem;" id="mnMethod"></div>
             </div>
         </div>
 
@@ -1502,6 +1543,7 @@
 <script src="{{ asset('js/search.js') }}"></script>
 <script src="{{ asset('js/coalitions.js') }}"></script>
 <script src="{{ asset('js/turnout-change.js') }}"></script>
+<script src="{{ asset('js/minorities.js') }}"></script>
 <script src="{{ asset('js/coverage.js') }}"></script>
 <script src="{{ asset('js/place.js') }}"></script>
 <script src="{{ asset('js/router.js') }}"></script>

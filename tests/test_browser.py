@@ -111,6 +111,7 @@ class EveryPage(BrowserTestCase):
         '/najvjerniji': 'module-analytics-loyal',
         '/koalicije': 'module-analytics-coalitions',
         '/promjena-izlaznosti': 'module-analytics-turnout-change',
+        '/manjinski-zastupnici': 'module-analytics-minorities',
     }
 
     def test_every_page_opens_without_errors(self):
@@ -389,6 +390,23 @@ class Interactions(BrowserTestCase):
         sid = p.js("document.querySelector('#tcUp [data-tc-station]').dataset.tcStation")
         p.js("document.querySelector('#tcUp [data-tc-station]').click()")
         p.wait(f"document.getElementById('module-station').classList.contains('active') && document.getElementById('selStation').value === '{sid}'", timeout=30000)
+        self.assertNoErrors(p)
+
+    def test_minorities_page(self):
+        p = self.open('/manjinski-zastupnici')
+        p.wait("typeof _mn !== 'undefined' && _mn.chart && document.querySelectorAll('#mnPlaces tr .tc-place').length > 10", timeout=60000)
+        self.assertEqual(p.js("document.title"), 'Manjinski zastupnici · Projekt Izbori')
+        self.assertIn('Pupovac', p.js("document.getElementById('mnRows').textContent"))
+        p.js("document.querySelector('[data-mn-group=\"talijanska\"]').click()")
+        p.wait("document.getElementById('mnRows').textContent.includes('Radin')")
+        self.assertNoErrors(p)
+
+    def test_town_turnout_change(self):
+        p = self.open('/mjesto/439-klis')
+        p.wait("document.querySelectorAll('#placeTurnoutChange .ptc-row').length >= 3", timeout=60000)
+        p.js("document.querySelector('#placeTurnoutChange .ptc-row[data-ptc^=\"sabor\"]').click()")
+        p.wait("document.getElementById('module-analytics-turnout-change').classList.contains('active') && _tc.data && _tc.data.election.kind === 'sabor'", timeout=60000)
+        self.assertEqual(p.js("document.getElementById('tcCounty').selectedOptions[0].text"), 'Splitsko-dalmatinska županija')
         self.assertNoErrors(p)
 
     def test_izlaznost_minority_switch(self):

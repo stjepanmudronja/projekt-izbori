@@ -766,6 +766,17 @@ class TurnoutChange(unittest.TestCase):
             self.assertLessEqual(sum(r['pv']), r['tv'])
             self.assertLessEqual(sum(r['pb']), r['tb'])
 
+    def test_merge_renamed(self):
+        q = '/api/analytics/turnout-change?kind=sabor&year=2024&base_kind=sabor&base_year=2020&level=muni'
+        apart, joined = get(q), get(q + '&merge=1')
+        labels = lambda d: {p['label']: p for p in d['parties']}
+        self.assertIn('DOMOVINSKI POKRET MIROSLAVA ŠKORE', labels(apart))
+        self.assertNotIn('DOMOVINSKI POKRET MIROSLAVA ŠKORE', labels(joined))
+        self.assertEqual(labels(joined)['DP']['in'], [True, True])
+        self.assertEqual(labels(joined)['MOST']['in'], [True, True])
+        # Joining moves votes between parties, never adds any.
+        self.assertEqual(sum(r['tv'] for r in apart['rows']), sum(r['tv'] for r in joined['rows']))
+
     def test_stations(self):
         d = get('/api/analytics/turnout-change?kind=predsjednicki&year=2024&base_kind=predsjednicki&base_year=2019&level=station')
         self.assertGreater(d['national']['places'], 4000)       # 4,593: stations that stayed put
@@ -821,6 +832,30 @@ class MinorityBallot(unittest.TestCase):
         sabor = {e['year']: e for e in get(f'/api/place/{mid}')['elections'] if e['slug'] == 'sabor'}
         self.assertGreater(sabor[2024]['turnout_pct'], 25)          # 7.7 % on the general ballot alone
         self.assertGreater(sabor[2024]['minority_cast'], 250)
+
+
+class Minorities(unittest.TestCase):
+    """Manjinski zastupnici: the minority seats, 1992-2024."""
+
+    def test_winners_and_ballots(self):
+        d = get('/api/analytics/manjine')
+        srb = {e['year']: e for e in d['elections']['srpska']}
+        won = lambda e: [c['name'] for c in e['candidates'] if c['elected']]
+        self.assertEqual(won(srb[2024]), ['Milorad Pupovac', 'Anja Šimpraga', 'Dragana Jeckov'])
+        self.assertEqual(won(srb[1995]), ['Milan Đukić', 'Veselin Pejnović', 'Milorad Pupovac'])
+        self.assertEqual(srb[2024]['cast'], 15939)                  # DIP's district XII figure
+        self.assertIsNone(srb[2024]['registered'])                 # not printed from 2020
+        self.assertEqual((srb[2015]['registered'], srb[2015]['cast']), (130134, 19021))
+        ita = {e['year']: e for e in d['elections']['talijanska']}
+        self.assertTrue(all(won(e) == ['Furio Radin'] for e in ita.values()))
+        self.assertEqual(sorted(ita), [1992, 1995, 2003, 2007, 2011, 2015, 2016, 2020, 2024])
+        self.assertNotIn(1992, {e['year'] for e in d['elections']['srpska']})
+
+    def test_places(self):
+        d = get('/api/analytics/manjine/srpska/2024/mjesta')
+        self.assertEqual(d['rows'][0]['name'], 'VUKOVAR')
+        self.assertEqual(sum(r['votes'] for r in d['rows']), d['votes'])
+        self.assertEqual(client.get('/api/analytics/manjine/x/2024/mjesta').status_code, 404)
 
 
 class Warmup(unittest.TestCase):

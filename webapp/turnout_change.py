@@ -69,6 +69,51 @@ def _station_votes(mv):
     return out
 
 
+def _canonical(mv, year):
+    """{map party key: its key with renames joined}: a key whose printed name
+    the register matches (with Prelasci's aliases, SWITCH_ALIASES) becomes
+    'r<registry number>' of the registration or its successor (LINEAGE), so
+    2020's "Domovinski pokret Miroslava Škore" is 2024's DP and "Most
+    nezavisnih lista" is Most; anything else stays itself."""
+    from webapp.common import party_wording_key
+    from webapp.models import RegisteredParty
+    from webapp.parties import _party_matcher
+    from webapp.switchers import LINEAGE, SWITCH_ALIASES
+    match = _party_matcher()
+    number = {p.id: p.registry_number for p in RegisteredParty.query}
+    aliases = {party_wording_key(n): r for n, r in SWITCH_ALIASES.items()}
+    out = {}
+    for key, fulls in mv['fulls'].items():
+        full = max(fulls, key=fulls.get)
+        reg = aliases.get(party_wording_key(full))
+        if reg is None:
+            pid = match(full, year)
+            reg = number.get(pid) if pid else None
+        out[key] = f'r{LINEAGE.get(reg, reg)}' if reg else key
+    return out
+
+
+def _merged(mv, canon):
+    """The election's national votes, per-place votes and labels by canonical key."""
+    national = defaultdict(int)
+    for k, v in mv['national'].items():
+        national[canon.get(k, k)] += v
+    votes = {mid: _fold(pv, canon) for mid, pv in mv['votes'].items()}
+    labels = {}
+    for k, label in mv['labels'].items():
+        c = canon.get(k, k)
+        if c not in labels or mv['national'].get(k, 0) > mv['national'].get(labels[c][1], 0):
+            labels[c] = (label, k)
+    return {**mv, 'national': dict(national), 'votes': votes, 'labels': {c: l for c, (l, _k) in labels.items()}}
+
+
+def _fold(pv, canon):
+    out = defaultdict(int)
+    for k, v in pv.items():
+        out[canon.get(k, k)] += v
+    return out
+
+
 def _election(prefix):
     a = request.args
     kind, year, rnd = a.get(f'{prefix}kind'), a.get(f'{prefix}year', type=int), a.get(f'{prefix}round', 1, type=int)
@@ -87,6 +132,11 @@ def turnout_change():
     nv, ov = _map_votes(*new), _map_votes(*old)
     if nv is None or ov is None:
         return jsonify({'error': 'Nema tih izbora.'}), 404
+    # merge=1: a renamed party is one party (register number and successor).
+    merge = request.args.get('merge') == '1'
+    if merge:
+        cn, co = _canonical(nv, new[1]), _canonical(ov, old[1])
+        nv, ov = _merged(nv, cn), _merged(ov, co)
     real = nv['real']
     if level == 'muni':
         now, before = nv['turnout'], ov['turnout']
@@ -108,7 +158,8 @@ def turnout_change():
     # The largest parties of either election (by their larger national
     # share), with their votes in both — 0 where one did not stand: the map's
     # party keys keep a renamed party apart (2020's Domovinski pokret
-    # Miroslava Škore is not 2024's DP), as the data owner wants. Each place
+    # Miroslava Škore is not 2024's DP), as the data owner wants, unless
+    # merge=1 asks for them joined. Each place
     # also carries all its list votes, so the page can say who gained them.
     share = lambda mv, key: mv['national'].get(key, 0) / (sum(mv['national'].values()) or 1)
     keys = sorted(set(nv['national']) | set(ov['national']), key=lambda k: -max(share(nv, k), share(ov, k)))
@@ -117,6 +168,9 @@ def turnout_change():
         vn, vo = nv['votes'], ov['votes']
     else:
         vn, vo = _station_votes(nv), _station_votes(ov)
+        if merge:
+            vn = {sid: _fold(pv, cn) for sid, pv in vn.items()}
+            vo = {sid: _fold(pv, co) for sid, pv in vo.items()}
     counties = {c.id: c.name for c in County.query}
     rows = []
     for k in both:
@@ -130,7 +184,7 @@ def turnout_change():
                      'tv': sum(vn.get(k, {}).values()), 'tb': sum(vo.get(k, {}).values())})
     rows.sort(key=lambda r: -r['change'])
     return jsonify({
-        'level': level,
+        'level': level, 'merge': merge,
         'election': {'kind': new[0], 'year': new[1], 'round': new[2]},
         'base': {'kind': old[0], 'year': old[1], 'round': old[2]},
         'national': {'value': nat_now, 'base': nat_before, 'change': nat_change, 'places': len(rows)},

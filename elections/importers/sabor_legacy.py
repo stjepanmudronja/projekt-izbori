@@ -131,6 +131,7 @@ class SaborLegacyImporter(BaseImporter):
             self._import_district(election, election_round, district_num)
 
         self._minority_rows = []
+        self._minority_district_rows = []          # (sub-district number, reg, cast, valid, invalid)
         if only_district is None or only_district == 12:
             self._import_district_12(election, election_round)
         self._store_minority_turnout(election_round)
@@ -481,6 +482,7 @@ class SaborLegacyImporter(BaseImporter):
                     entries[name] = (el, self.get_or_create_candidacy(person, el, 1))
             total += len(entries)
 
+            self._minority_district = sub_number
             for fp in files:
                 self._import_file_d12(election_round, fp, entries)
         self.log(f'District 12: {total} candidates across '
@@ -497,6 +499,14 @@ class SaborLegacyImporter(BaseImporter):
         writes none."""
         rows = self._minority_rows
         separate = sum(r[1] for r in rows) > sum(r[2] for r in rows)
+        totals = {}
+        for number, reg, cast, valid, invalid in self._minority_district_rows:
+            t = totals.setdefault(number, [0, 0, 0, 0])
+            for i, v in enumerate((reg, cast, valid, invalid)):
+                t[i] += v
+        self.minority_district_totals = (totals, separate)
+        if totals:
+            self.save_minority_district_totals(election_round.election, totals, separate)
         added = skipped = 0
         self.minority_skipped = []
         for station, reg, cast, valid, invalid in rows:
@@ -542,6 +552,8 @@ class SaborLegacyImporter(BaseImporter):
                 continue
             station = self._station_for(row, info, muni, prefix)
             if self.remap is None:
+                self._minority_district_rows.append((self._minority_district, *(
+                    self.parse_int(row[info[k]]) for k in ('registered', 'cast', 'valid', 'invalid'))))
                 self._minority_rows.append((station, self.parse_int(row[info['registered']]),
                                             self.parse_int(row[info['cast']]), self.parse_int(row[info['valid']]),
                                             self.parse_int(row[info['invalid']])))
