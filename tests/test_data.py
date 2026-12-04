@@ -834,6 +834,23 @@ class MinorityBallot(unittest.TestCase):
         self.assertGreater(sabor[2024]['minority_cast'], 250)
 
 
+class HomePreferences(unittest.TestCase):
+    """Početna: the most preferential votes of every election, and per year."""
+
+    def test_all_years(self):
+        p = get('/api/home')['preferences']
+        sabor, eu = p['sabor'], p['eu']
+        self.assertEqual(sorted(sabor['years']), ['2015', '2016', '2020', '2024'])
+        self.assertEqual(sorted(eu['years']), ['2013', '2014', '2019', '2024'])
+        top = sabor['items'][0]
+        self.assertEqual((top['name'], top['year'], top['votes']), ('ZORAN MILANOVIĆ', 2015, 49379))
+        votes = [x['votes'] for x in sabor['items']]
+        self.assertEqual(votes, sorted(votes, reverse=True))
+        # The overall top is the best of the years' tops.
+        self.assertEqual(top['votes'], max(y[0]['votes'] for y in sabor['years'].values()))
+        self.assertEqual(eu['items'][0]['name'], 'TONINO PICULA')
+
+
 class Minorities(unittest.TestCase):
     """Manjinski zastupnici: the minority seats, 1992-2024."""
 

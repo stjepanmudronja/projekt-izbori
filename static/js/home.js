@@ -39,6 +39,29 @@ function homeSection(id, title, subtitle, cards) {
     </section>`;
 }
 
+// Preferential votes' cards; `withYear` names each card's election (the
+// all-years ranking mixes them).
+function homePrefCards(items, withYear) {
+    return items.map((x, i) => `<div class="home-card">
+        <div class="hc-rank">#${i + 1}${withYear ? ` <span class="hc-kicker ms-1">${x.year}.</span>` : ''}</div>
+        <div class="hc-title">${personLinkHtml(x.name, x.person_id)}</div>
+        <div class="hc-muted">${escapeHtml(x.list || '')}</div>
+        <div class="hc-big mt-auto">${homeNum(x.votes)}</div>
+    </div>`);
+}
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-pref-year]');
+    if (!b || !_homeData) return;
+    const box = b.closest('[data-pref-key]');
+    const p = (_homeData.preferences || {})[box.dataset.prefKey];
+    if (!p) return;
+    const year = b.dataset.prefYear;
+    box.querySelectorAll('[data-pref-year]').forEach(x => x.classList.toggle('on', x === b));
+    const track = document.getElementById(`homePref${box.dataset.prefKey}`);
+    track.innerHTML = homePrefCards(year === 'all' ? p.items : p.years[year], year === 'all').join('');
+    track.scrollLeft = 0;
+});
+
 function renderHome(d) {
     const st = d.stats || {};
     document.getElementById('homeStats').innerHTML = [
@@ -131,14 +154,14 @@ function renderHome(d) {
     for (const [key, label] of [['sabor', 'Sabor'], ['eu', 'Europski parlament']]) {
         const p = (d.preferences || {})[key];
         if (!p) continue;
-        sections.push(homeSection(`homePref${key}`, `Najviše preferencijskih glasova - ${label} ${p.year}.`,
-            'Osobni glasovi koje su birači dali kandidatu unutar njegove liste.',
-            p.items.map((x, i) => `<div class="home-card">
-                <div class="hc-rank">#${i + 1}</div>
-                <div class="hc-title">${personLinkHtml(x.name, x.person_id)}</div>
-                <div class="hc-muted">${escapeHtml(x.list || '')}</div>
-                <div class="hc-big mt-auto">${homeNum(x.votes)}</div>
-            </div>`)));
+        // All elections by default; a year button narrows it (homePrefCards).
+        const years = Object.keys(p.years || {}).sort((a, b) => b - a);
+        const chips = `<div class="d-flex flex-wrap gap-1 mt-1" data-pref-key="${key}">`
+            + [['all', 'Sve godine'], ...years.map(y => [y, `${y}.`])].map(([v, t]) =>
+                `<button type="button" class="ps-chip${v === 'all' ? ' on' : ''}" data-pref-year="${v}">${t}</button>`).join('') + '</div>';
+        sections.push(homeSection(`homePref${key}`, `Najviše preferencijskih glasova - ${label}`,
+            `Osobni glasovi koje su birači dali kandidatu unutar njegove liste, na izborima od ${years[years.length - 1]}. ${chips}`,
+            homePrefCards(p.items, true)));
     }
 
     sections.push(homeSection('homeCareers', 'Najduže izborne karijere',

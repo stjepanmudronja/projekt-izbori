@@ -165,24 +165,37 @@ def _home_highlights():
         group by p.id order by 3 desc, 6 desc, 2 limit 12""")
 
     def top_preferences(slug):
-        latest = sql("""select max(e.year) from elections_election e
-                        join elections_electiontype et on et.id = e.election_type_id where et.slug = :s""", s=slug)[0][0]
+        """The most preferential votes, of every election of the kind
+        (`all`, each card naming its year) and per year (`years`). A
+        preferential vote is one given to a candidate within a list, so only
+        lists of several candidates count: the Sabor from 2015 and the
+        European Parliament from 2013, without the minority seats (one
+        candidate per list) and the single-member races of 1990-1995."""
         rows = sql("""
-            select p.id, p.first_name || ' ' || p.last_name, el.name, sum(cr.votes) v
+            select e.year, p.id, p.first_name || ' ' || p.last_name, el.name, sum(cr.votes) v
             from elections_candidateresult cr
             join elections_candidacy c on c.id = cr.candidacy_id
             join elections_person p on p.id = c.person_id
             join elections_electorallist el on el.id = c.electoral_list_id
+            left join elections_electoraldistrict ed on ed.id = el.district_id
             join elections_electionround er on er.id = el.election_round_id
             join elections_election e on e.id = er.election_id
             join elections_electiontype et on et.id = e.election_type_id
-            where et.slug = :s and e.year = :y
-            group by 1, 2, 3 order by v desc limit 10""", s=slug, y=latest)
+            where et.slug = :s and er.round_number = 1 and coalesce(ed.number, 0) < 121
+              and (select count(*) from elections_candidacy c2 where c2.electoral_list_id = el.id) > 1
+            group by 1, 2, 3, 4 order by v desc""", s=slug)
         def short(lst):     # first party of the list, as its abbreviation where given
             first = (lst or '').split('\n', 1)[0].split(',', 1)[0].strip()
             return first.rsplit(' - ', 1)[-1] if ' - ' in first else first
-        return {'year': latest, 'items': [{'person_id': pid, 'name': name, 'list': short(lst),
-                                           'votes': int(v)} for pid, name, lst, v in rows]}
+        item = lambda r: {'year': r[0], 'person_id': r[1], 'name': r[2], 'list': short(r[3]), 'votes': int(r[4])}
+        years = {}
+        for r in rows:
+            if len(years.setdefault(r[0], [])) < 10:
+                years[r[0]].append(item(r))
+        if not rows:
+            return None
+        return {'year': max(years), 'items': [item(r) for r in rows[:10]],
+                'years': {str(y): years[y] for y in sorted(years, reverse=True)}}
 
     # Turnout records: the latest local election's councils, towns of 300+ voters.
     local_year = max(exec_years) if exec_years else None
