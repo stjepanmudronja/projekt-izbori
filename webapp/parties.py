@@ -8,7 +8,7 @@ from flask import jsonify, request
 from elections.importers.name_utils import strip_diacritics
 from webapp.core import app, data_cache, db, static_cache
 from webapp.models import Election, ElectionRound, ElectionType, ElectoralList, RegisteredParty
-from webapp.common import PARTY_OLD_NAMES, PARTY_PRINTED_ALIASES, PARTY_STRENGTH_JOINED, party_wording_key
+from webapp.common import PARTY_OLD_NAMES, PARTY_PRINTED_ALIASES, PARTY_JOINED_OLD_NAMES, party_wording_key
 from webapp.municipality_map import _map_party, _map_payload, _split_party
 
 
@@ -312,9 +312,9 @@ def party_strength():
     parties = {p.id: p for p in RegisteredParty.query.all()}
     # A party is its registration and, where it ran under an older name, that
     # name (PARTY_OLD_NAMES): a renamed party's old name is its own line.
-    # Except PARTY_STRENGTH_JOINED, whose old names join today's line.
+    # Except PARTY_JOINED_OLD_NAMES, whose old names join today's line.
     ran_as = {k: v for k, v in _party_link_tables()[2].items()
-              if parties[k[0]].registry_number not in PARTY_STRENGTH_JOINED}
+              if parties[k[0]].registry_number not in PARTY_JOINED_OLD_NAMES}
     label = lambda key: key[1] or parties[key[0]].short_name or parties[key[0]].name
 
     # Each round-1 list of these kinds: its parties, leader first.

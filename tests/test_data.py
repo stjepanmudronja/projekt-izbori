@@ -225,7 +225,7 @@ class PartyNames(unittest.TestCase):
         self.assertIn('HRVATSKA STRANKA PRAVA - 1861 - HSP-1861', self.printed(97))
 
     def test_joined_old_names(self):
-        # The data's owner joins these old names to today's line (PARTY_STRENGTH_JOINED).
+        # The data's owner joins these old names to today's line (PARTY_JOINED_OLD_NAMES).
         self.assertTrue({1992, 2007} <= self.lines['45'], 'Hrvatska narodna stranka is HNS')
         self.assertTrue({2016, 2024} <= self.lines['245'], 'Most nezavisnih lista is MOST')
         self.assertFalse({k for k in self.lines if k.startswith(('45:', '245:'))})

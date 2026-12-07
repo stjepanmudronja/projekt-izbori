@@ -542,7 +542,7 @@ class Interactions(BrowserTestCase):
         p = self.open('/snaga-stranaka')
         p.wait("document.querySelectorAll('#psChips .ps-chip').length > 5")
         self.assertTrue(p.js("!!_ps.chart && _ps.chart.data.datasets.length > 0"))
-        # Hrvatska narodna stranka joins HNS (PARTY_STRENGTH_JOINED): one chip, no old-name line.
+        # Hrvatska narodna stranka joins HNS (PARTY_JOINED_OLD_NAMES): one chip, no old-name line.
         p.js("loadPartyStrength('vijeca')")
         p.wait("!!document.querySelector('[data-ps-id=\"45\"]')")
         self.assertFalse(p.js("!!document.querySelector('[data-ps-id^=\"45:\"], [data-ps-id^=\"245:\"]')"))
