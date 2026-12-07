@@ -542,11 +542,10 @@ class Interactions(BrowserTestCase):
         p = self.open('/snaga-stranaka')
         p.wait("document.querySelectorAll('#psChips .ps-chip').length > 5")
         self.assertTrue(p.js("!!_ps.chart && _ps.chart.data.datasets.length > 0"))
-        # A renamed party's old name is a line of its own, which can be switched on.
+        # Hrvatska narodna stranka joins HNS (PARTY_STRENGTH_JOINED): one chip, no old-name line.
         p.js("loadPartyStrength('vijeca')")
-        p.wait("!!document.querySelector('[data-ps-id=\"45:Hrvatska narodna stranka\"]')")
-        p.js("document.querySelector('[data-ps-id=\"45:Hrvatska narodna stranka\"]').click()")
-        self.assertTrue(p.js("_ps.chart.data.datasets.some(d => d.label === 'Hrvatska narodna stranka')"))
+        p.wait("!!document.querySelector('[data-ps-id=\"45\"]')")
+        self.assertFalse(p.js("!!document.querySelector('[data-ps-id^=\"45:\"], [data-ps-id^=\"245:\"]')"))
         self.assertNoErrors(p)
 
 
