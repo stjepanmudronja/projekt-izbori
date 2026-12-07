@@ -271,7 +271,9 @@ function renderIzlCompareChips() {
 
 function izlSelectedIds() {
     const cats = new Set(
-        [...document.querySelectorAll('.izl-filter-cat:checked')].map(cb => cb.value)
+        // A checkbox may stand for several categories, comma-separated (the
+        // three 1990 chambers share one box but stay separate turnouts).
+        [...document.querySelectorAll('.izl-filter-cat:checked')].flatMap(cb => cb.value.split(','))
     );
     const showR2 = document.getElementById('izlShowRound2').checked;
     return izl.elections
