@@ -374,6 +374,11 @@ PARTY_OLD_NAMES = {
     'SOCIJALISTICKAPARTIJAHRVATSKELIJEVAALTERNATIVA': (174, 'Socijalistička partija Hrvatske - Lijeva alternativa'),  # 2005
     'POKRETOSTECENIKASTRANKAEKOLOSKISVJESNIHGRADANA': (126, 'Pokret oštećenika - Stranka ekološki svjesnih građana'),  # 2000
 }
+# Old names that Snaga stranaka joins to today's line anyway (the data's
+# owner, Dec 2026): Most nezavisnih lista is MOST, Hrvatska narodna stranka is
+# HNS. Register numbers. The party page still names the old name it ran
+# under, and the map keeps its own rule.
+PARTY_STRENGTH_JOINED = {45, 245}
 # Printings that are one registration's own name, damaged in the 1993 OCR
 # ("DEMOKRATSKIH PROMJENA - SDP"): wording key -> register no. Register no. 70
 # is "Socijaldemokratska partija Hrvatske - Stranka demokratskih promjena", a
