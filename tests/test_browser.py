@@ -378,18 +378,22 @@ class Interactions(BrowserTestCase):
 
     def test_turnout_change_page(self):
         p = self.open('/promjena-izlaznosti')
-        p.wait("typeof _tc !== 'undefined' && _tc.data && document.querySelectorAll('#tcUp tr').length > 10", timeout=60000)
+        p.wait("typeof _tc !== 'undefined' && _tc.data && _tc.mapsReady && document.querySelectorAll('#tcUp .tc-li').length >= 10", timeout=60000)
         self.assertEqual(p.js("document.title"), 'Promjena izlaznosti · Projekt Izbori')
-        p.wait("document.querySelectorAll('#tvRows svg.tc-spark').length > 10", timeout=60000)
-        self.assertGreaterEqual(p.js("document.querySelectorAll('#tcParties tr').length"), 5)
-        self.assertTrue(p.js("[...document.querySelectorAll('#tcUp .tc-parties')].some(s => s.textContent.trim())"))
-        p.js("document.querySelector('[data-tc-level=\"station\"]').click()")
-        p.wait("_tc.data && _tc.data.level === 'station' && !!document.querySelector('#tcUp [data-tc-station]')", timeout=60000)
-        self.assertEqual(p.js("document.getElementById('tcMin').value"), '100')
-        self.assertTrue(p.js("tcRows().every(r => Math.min(r.reg, r.base_reg) >= 100)"))
-        sid = p.js("document.querySelector('#tcUp [data-tc-station]').dataset.tcStation")
-        p.js("document.querySelector('#tcUp [data-tc-station]').click()")
-        p.wait(f"document.getElementById('module-station').classList.contains('active') && document.getElementById('selStation').value === '{sid}'", timeout=30000)
+        # Three maps coloured, the party bars, the flips list.
+        for m in ('tcMapTurnout', 'tcMapGain', 'tcMapFlip'):
+            self.assertTrue(p.js(f"[...document.querySelectorAll('#{m} use')].some(u => u.style.fill && u.style.fill !== 'rgb(233, 236, 239)')"), m)
+        self.assertGreaterEqual(p.js("document.querySelectorAll('#tcParties .tc-bar-row').length"), 5)
+        self.assertGreater(p.js("document.querySelectorAll('#tcFlips .tc-li').length"), 5)
+        # A county narrows the lists and dims the rest of the maps.
+        p.js("const s = document.getElementById('tcCounty'); s.value = s.options[1].value; s.dispatchEvent(new Event('change'))")
+        self.assertTrue(p.js("document.querySelectorAll('#tcMapTurnout use.dim').length > 100"))
+        # Najpromjenjivija mjesta loads when opened.
+        p.js("document.getElementById('tvCard').open = true")
+        p.wait("document.querySelectorAll('#tvRows svg.tc-spark').length > 5", timeout=60000)
+        # A place in a list opens its page.
+        p.js("document.querySelector('#tcUp .tc-place').click()")
+        p.wait("document.getElementById('module-place').classList.contains('active')", timeout=30000)
         self.assertNoErrors(p)
 
     def test_minorities_page(self):

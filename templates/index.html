@@ -1211,54 +1211,69 @@
         <!-- Promjena izlaznosti: where turnout changed most (turnout-change.js) -->
         <div id="module-analytics-turnout-change" class="module-panel">
             <div class="card search-card p-3 mb-3">
-                <p class="text-muted mb-3" style="font-size:0.88rem;">Gdje se izlaznost najviše promijenila između dvoje izbora: odaberi izbore prije i poslije te usporedi gradove i općine ili biračka mjesta. <b>Prema državi</b> oduzima promjenu u cijeloj zemlji, pa ističe mjesta koja su se kretala drukčije od ostalih. Velika promjena broja birača obično znači sređen popis birača ili premješteno biračko mjesto, a ne drukčije navike. Klikni mjesto za njegovu stranicu.</p>
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Što se promijenilo između dvoje izbora, po gradovima i općinama: gdje je izlaznost porasla ili pala, koja je stranka dobila, a koja izgubila glasove i gdje je pobjednik bio drugi. Odaberi izbore prije i poslije i po želji županiju. Klikni mjesto na karti ili u popisu za njegovu stranicu.</p>
                 <div class="row g-2 align-items-end">
-                    <div class="col-sm-6 col-lg-3"><label class="form-label small mb-1" for="tcBase">Prije</label>
+                    <div class="col-sm-6 col-lg-4"><label class="form-label small mb-1" for="tcBase">Prije</label>
                         <select class="form-select form-select-sm" id="tcBase"></select></div>
-                    <div class="col-sm-6 col-lg-3"><label class="form-label small mb-1" for="tcNew">Poslije</label>
+                    <div class="col-sm-6 col-lg-4"><label class="form-label small mb-1" for="tcNew">Poslije</label>
                         <div class="d-flex gap-1"><select class="form-select form-select-sm" id="tcNew"></select>
                         <button type="button" class="btn btn-sm btn-outline-secondary" id="tcSwap" title="Zamijeni" aria-label="Zamijeni izbore"><i class="bi bi-arrow-left-right"></i></button></div></div>
-                    <div class="col-sm-6 col-lg-3"><label class="form-label small mb-1" for="tcCounty">Županija</label>
+                    <div class="col-sm-12 col-lg-4"><label class="form-label small mb-1" for="tcCounty">Županija</label>
                         <select class="form-select form-select-sm" id="tcCounty"><option value="">Cijela Hrvatska</option></select></div>
-                    <div class="col-sm-6 col-lg-3"><label class="form-label small mb-1" for="tcMin">Najmanje birača</label>
-                        <input type="number" class="form-control form-control-sm" id="tcMin" min="0" step="50" value="0"></div>
-                </div>
-                <div class="d-flex gap-2 flex-wrap mt-2">
-                    <div class="btn-group btn-group-sm" role="group" id="tcLevel">
-                        <button type="button" class="btn btn-outline-primary active" data-tc-level="muni">Gradovi i općine</button>
-                        <button type="button" class="btn btn-outline-primary" data-tc-level="station">Biračka mjesta</button>
-                    </div>
-                    <div class="btn-group btn-group-sm" role="group" id="tcMeasure">
-                        <button type="button" class="btn btn-outline-primary active" data-tc-measure="change">Promjena</button>
-                        <button type="button" class="btn btn-outline-primary" data-tc-measure="rel">Prema državi</button>
-                    </div>
                 </div>
             </div>
             <div class="spinner-wrapper" id="tcSpinner"><div class="spinner-border text-primary"></div></div>
             <div id="tcArea" style="display:none;">
                 <div class="row g-3 mb-3" id="tcTiles"></div>
+
                 <div class="card p-3 mb-3">
-                    <h6 class="fw-bold mb-1">Kamo su otišli glasovi</h6>
+                    <h6 class="fw-bold mb-1"><span class="tc-step">1</span>Gdje se promijenila izlaznost</h6>
+                    <div class="small text-muted mb-2" id="tcTurnoutSub"></div>
+                    <div class="row g-3">
+                        <div class="col-lg-7"><div class="inc-map-wrap"><div class="tc-map" id="tcMapTurnout"></div><div class="map-tooltip" id="tcTipTurnout"></div></div>
+                            <div id="tcLegendTurnout" class="mt-2"></div></div>
+                        <div class="col-lg-5">
+                            <div class="fw-semibold small mb-1"><i class="bi bi-arrow-up-right text-success me-1"></i>Najveći rast</div>
+                            <div id="tcUp" class="tc-list mb-3"></div>
+                            <div class="fw-semibold small mb-1"><i class="bi bi-arrow-down-right text-danger me-1"></i>Najveći pad</div>
+                            <div id="tcDown" class="tc-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card p-3 mb-3">
+                    <h6 class="fw-bold mb-1"><span class="tc-step">2</span>Kamo su otišli glasovi</h6>
                     <div class="small text-muted mb-2" id="tcPartiesSub"></div>
-                    <div class="table-responsive"><table class="table table-sm align-middle mb-0 small">
-                        <thead><tr><th>Stranka</th><th class="text-end" title="Promjena broja glasova u svim mjestima koja se uspoređuju">Sva mjesta</th><th class="text-end" id="tcPartiesUpHead">Mjesta s najvećim rastom</th><th class="text-end" id="tcPartiesDownHead">Mjesta s najvećim padom</th></tr></thead>
-                        <tbody id="tcParties"></tbody></table></div>
+                    <div class="row g-3">
+                        <div class="col-lg-5">
+                            <div id="tcPartySummary" class="mb-2"></div>
+                            <div id="tcParties"></div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="fw-semibold small mb-1">Tko je u mjestu dobio najviše novih glasova</div>
+                            <div class="inc-map-wrap"><div class="tc-map" id="tcMapGain"></div><div class="map-tooltip" id="tcTipGain"></div></div>
+                            <div id="tcLegendGain" class="mt-2"></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="row g-3 mb-3">
-                    <div class="col-xl-6"><div class="card p-3 h-100">
-                        <h6 class="fw-bold mb-2"><i class="bi bi-arrow-up-right text-success me-1"></i>Najveći rast</h6>
-                        <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small tc-table">
-                            <thead><tr><th>Mjesto</th><th class="text-end">Prije</th><th class="text-end">Poslije</th><th class="text-end">Promjena</th><th class="text-end" title="Promjena umanjena za promjenu u cijeloj zemlji">Prema državi</th><th class="text-end">Birača</th></tr></thead>
-                            <tbody id="tcUp"></tbody></table></div></div></div>
-                    <div class="col-xl-6"><div class="card p-3 h-100">
-                        <h6 class="fw-bold mb-2"><i class="bi bi-arrow-down-right text-danger me-1"></i>Najveći pad</h6>
-                        <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small tc-table">
-                            <thead><tr><th>Mjesto</th><th class="text-end">Prije</th><th class="text-end">Poslije</th><th class="text-end">Promjena</th><th class="text-end" title="Promjena umanjena za promjenu u cijeloj zemlji">Prema državi</th><th class="text-end">Birača</th></tr></thead>
-                            <tbody id="tcDown"></tbody></table></div></div></div>
-                </div>
+
                 <div class="card p-3 mb-3">
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                        <h6 class="fw-bold mb-0 me-auto">Najpromjenjivija mjesta</h6>
+                    <h6 class="fw-bold mb-1"><span class="tc-step">3</span>Gdje je pobijedio netko drugi</h6>
+                    <div class="small text-muted mb-2" id="tcFlipSub"></div>
+                    <div class="row g-3">
+                        <div class="col-lg-7"><div class="inc-map-wrap"><div class="tc-map" id="tcMapFlip"></div><div class="map-tooltip" id="tcTipFlip"></div></div>
+                            <div id="tcLegendFlip" class="mt-2"></div></div>
+                        <div class="col-lg-5">
+                            <div id="tcFlipPairs" class="mb-3"></div>
+                            <div class="fw-semibold small mb-1">Najveći preokreti</div>
+                            <div id="tcFlips" class="tc-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <details class="card p-3 mb-3" id="tvCard">
+                    <summary class="fw-bold">Najpromjenjivija mjesta kroz sve izbore <span class="small text-muted fw-normal">(izlaznost mjesta prema izlaznosti države)</span></summary>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mb-1">
                         <select class="form-select form-select-sm" style="width:auto;" id="tvKind" aria-label="Vrsta izbora"></select>
                         <div class="btn-group btn-group-sm" role="group" id="tvSort">
                             <button type="button" class="btn btn-outline-primary active" data-tv-sort="spread">Najviše skače</button>
@@ -1270,7 +1285,7 @@
                     <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small">
                         <thead><tr><th>Mjesto</th><th class="text-end" title="Prosječna razlika prema izlaznosti u cijeloj zemlji">Prosjek prema državi</th><th class="text-end" title="Standardna devijacija razlike prema državi">Odstupanje</th><th class="text-end" title="Najveća minus najmanja razlika prema državi">Raspon</th><th>Kroz izbore</th></tr></thead>
                         <tbody id="tvRows"></tbody></table></div>
-                </div>
+                </details>
                 <div class="small text-muted" style="font-size:0.78rem;" id="tcMethod"></div>
             </div>
         </div>

@@ -773,6 +773,23 @@ class TurnoutChange(unittest.TestCase):
         self.assertEqual(labels['DP']['in'], [True, True])
         self.assertEqual(labels['MOST']['in'], [True, True])
 
+    def test_flips(self):
+        # Where another party came first: the swing is the change in the new
+        # winner's lead over the old one (Đurđevac 2024: Lacković's list to DP).
+        d = get('/api/analytics/turnout-change?kind=sabor&year=2024&base_kind=sabor&base_year=2020&level=muni')
+        flips = [r for r in d['rows'] if r['flip']]
+        self.assertEqual(len(flips), 87)
+        for r in flips:
+            f = r['flip']
+            self.assertNotEqual(f['from'], f['to'])
+            self.assertEqual(r['wb'][0][0], f['from'])
+            self.assertEqual(r['w'][0][0], f['to'])
+            self.assertAlmostEqual(f['swing'], (f['after'][1] - f['after'][0]) - (f['before'][1] - f['before'][0]), delta=0.15)
+            self.assertIn(f['to'], d['labels'])
+        self.assertTrue(all(r['w'][0][0] == r['wb'][0][0] for r in d['rows'] if not r['flip'] and r['w'] and r['wb']))
+        top = max(flips, key=lambda r: r['flip']['swing'])
+        self.assertEqual((top['name'], d['labels'][top['flip']['to']]), ('ĐURĐEVAC', 'DP'))
+
     def test_stations(self):
         d = get('/api/analytics/turnout-change?kind=predsjednicki&year=2024&base_kind=predsjednicki&base_year=2019&level=station')
         self.assertGreater(d['national']['places'], 4000)       # 4,593: stations that stayed put

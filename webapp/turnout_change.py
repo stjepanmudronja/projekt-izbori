@@ -69,6 +69,23 @@ def _station_votes(mv):
     return out
 
 
+def _flip(before, after):
+    """Where the first party changed: the old and new winner's shares (% of
+    list votes) before and after, and the swing between them - the change in
+    the new winner's lead over the old one, in points (HDZ 60 : SDP 30 turning
+    into SDP 60 : HDZ 30 is a swing of 60). None where the same party won."""
+    tb, ta = sum(before.values()), sum(after.values())
+    if not tb or not ta:
+        return None
+    old, new = max(before, key=before.get), max(after, key=after.get)
+    if old == new:
+        return None
+    pct = lambda votes, p, t: round(votes.get(p, 0) / t * 100, 1)
+    b = [pct(before, old, tb), pct(before, new, tb)]
+    a = [pct(after, old, ta), pct(after, new, ta)]
+    return {'from': old, 'to': new, 'before': b, 'after': a, 'swing': round((a[1] - a[0]) - (b[1] - b[0]), 1)}
+
+
 def _election(prefix):
     a = request.args
     kind, year, rnd = a.get(f'{prefix}kind'), a.get(f'{prefix}year', type=int), a.get(f'{prefix}round', 1, type=int)
@@ -118,6 +135,9 @@ def turnout_change():
     else:
         vn, vo = _station_votes(nv), _station_votes(ov)
     counties = {c.id: c.name for c in County.query}
+    # The two parties (or candidates) with most votes in a place, any party at
+    # all, not only the largest nationally: who held it before and after.
+    top2 = lambda pv: [[p, n] for p, n in sorted(pv.items(), key=lambda kv: -kv[1])[:2] if n]
     rows = []
     for k in both:
         v, b = _pct(now[k][1], now[k][0]), _pct(before[k][1], before[k][0])
@@ -127,7 +147,9 @@ def turnout_change():
                      'change': round(v - b, 1), 'rel': round(v - b - (nat_change or 0), 1),
                      # votes per party in `parties` order, and all list votes: after, before
                      'pv': [vn.get(k, {}).get(p, 0) for p in keys], 'pb': [vo.get(k, {}).get(p, 0) for p in keys],
-                     'tv': sum(vn.get(k, {}).values()), 'tb': sum(vo.get(k, {}).values())})
+                     'tv': sum(vn.get(k, {}).values()), 'tb': sum(vo.get(k, {}).values()),
+                     'w': top2(vn.get(k, {})), 'wb': top2(vo.get(k, {}))})
+        rows[-1]['flip'] = _flip(vo.get(k, {}), vn.get(k, {}))
     rows.sort(key=lambda r: -r['change'])
     return jsonify({
         'level': level,
@@ -137,6 +159,10 @@ def turnout_change():
         'counties': {str(cid): counties[cid] for cid in {r['county_id'] for r in rows} if cid in counties},
         'parties': [{'key': k, 'label': nv['labels'].get(k) or ov['labels'].get(k) or k,
                      'in': [k in ov['national'], k in nv['national']]} for k in keys],
+        # Every party key a row's leaders use -> its label.
+        'labels': {p: nv['labels'].get(p) or ov['labels'].get(p) or p
+                   for r in rows for p in [x for x, _n in r['w'] + r['wb']]
+                   + ([r['flip']['from'], r['flip']['to']] if r['flip'] else [])},
         'rows': rows,
     })
 
