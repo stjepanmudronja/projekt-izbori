@@ -14,7 +14,7 @@ from webapp.models import (
     PollingStation,
     TurnoutData,
 )
-from webapp.common import MAP_OWN_NAMES, party_wording_key
+from webapp.common import MAP_JOINED_KEYS, MAP_OWN_NAMES, party_wording_key
 from webapp.places import zagreb_sabor_units
 
 
@@ -66,9 +66,13 @@ def _map_party(list_name):
     first = (list_name or '').split('\n', 1)[0].split(',', 1)[0].strip()
     # A name that shares its abbreviation with a later name of the same
     # registration is another party (MAP_OWN_NAMES): its own key and label.
-    own = MAP_OWN_NAMES.get(party_wording_key(first))
+    wk = party_wording_key(first)
+    own = MAP_OWN_NAMES.get(wk)
     if own:
         return own.upper(), own, first
+    # An old name the data's owner joins to today's party (PARTY_JOINED_OLD_NAMES).
+    if wk in MAP_JOINED_KEYS:
+        return MAP_JOINED_KEYS[wk], MAP_JOINED_KEYS[wk], first
     head, abbr = _split_party(first)
     abbr = abbr or _MAP_HEAD_ABBR.get(head.upper())
     if abbr:

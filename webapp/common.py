@@ -373,12 +373,14 @@ PARTY_OLD_NAMES = {
     'NAPRIJEDHRVATSKAPROGRESIVNISAVEZIVEJOSIPOVICA': (286, 'Naprijed Hrvatska! - Progresivni savez Ive Josipovića'),  # 2015
     'SOCIJALISTICKAPARTIJAHRVATSKELIJEVAALTERNATIVA': (174, 'Socijalistička partija Hrvatske - Lijeva alternativa'),  # 2005
     'POKRETOSTECENIKASTRANKAEKOLOSKISVJESNIHGRADANA': (126, 'Pokret oštećenika - Stranka ekološki svjesnih građana'),  # 2000
+    'DOMOVINSKIPOKRETMIROSLAVASKOREDOMOVINSKIPOKRET': (362, 'Domovinski pokret Miroslava Škore'),  # 2020; DP from 2021
 }
 # Old names joined to today's party anyway (the data's owner, Dec 2026): Most
-# nezavisnih lista is MOST, Hrvatska narodna stranka is HNS. Register numbers.
+# nezavisnih lista is MOST, Hrvatska narodna stranka is HNS, Domovinski pokret
+# Miroslava Škore is DP. Register number -> the map's key for the party.
 # Snaga stranaka gives them one line, the map (and Promjena izlaznosti, which
 # reads its keys) one party; the party page still names the old name.
-PARTY_JOINED_OLD_NAMES = {45, 245}
+PARTY_JOINED_OLD_NAMES = {45: 'HNS', 245: 'MOST', 362: 'DP'}
 # Printings that are one registration's own name, damaged in the 1993 OCR
 # ("DEMOKRATSKIH PROMJENA - SDP"): wording key -> register no. Register no. 70
 # is "Socijaldemokratska partija Hrvatske - Stranka demokratskih promjena", a
@@ -390,6 +392,10 @@ PARTY_PRINTED_ALIASES = {
 # For the map, which keys parties by abbreviation: names that share an
 # abbreviation with a later name but are another party (key -> label).
 MAP_OWN_NAMES = {k: name for k, (reg, name) in PARTY_OLD_NAMES.items() if reg not in PARTY_JOINED_OLD_NAMES}
+# Joined old names the map cannot key by their own abbreviation ("DOMOVINSKI
+# POKRET MIROSLAVA ŠKORE - DOMOVINSKI POKRET"): wording key -> today's key.
+MAP_JOINED_KEYS = {k: PARTY_JOINED_OLD_NAMES[reg] for k, (reg, _n) in PARTY_OLD_NAMES.items()
+                   if reg in PARTY_JOINED_OLD_NAMES}
 MAP_OWN_NAMES.update({
     'SOCIJALDEMOKRATSKAPARTIJAHRVATSKESTRANKADEMOKRATSKIHPROMJENA': 'SDP - Stranka demokratskih promjena',
     'DEMOKRATSKIHPROMJENA': 'SDP - Stranka demokratskih promjena',

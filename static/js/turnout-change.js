@@ -75,7 +75,6 @@ async function initTurnoutChange() {
         renderTurnoutChange();
     });
     document.getElementById('tcCounty').addEventListener('change', () => { renderTurnoutChange(); renderVolatility(); });
-    document.getElementById('tcMerge').addEventListener('change', reload);
     document.getElementById('tcMin').addEventListener('input', renderTurnoutChange);
     document.getElementById('module-analytics-turnout-change').addEventListener('click', e => {
         const a = e.target.closest('[data-tc-place]');
@@ -108,7 +107,6 @@ async function loadTurnoutChange() {
     const spinner = document.getElementById('tcSpinner');
     spinner.classList.add('show');
     const q = new URLSearchParams({ kind: n.kind, year: n.year, round: n.round, base_kind: b.kind, base_year: b.year, base_round: b.round, level: _tc.level });
-    if (document.getElementById('tcMerge').checked) q.set('merge', '1');
     let d;
     try {
         d = await fetch(`/api/analytics/turnout-change?${q}`).then(r => r.json());
@@ -214,9 +212,7 @@ function renderTcParties(rows, ups, downs) {
     document.getElementById('tcPartiesUpHead').textContent = `${ups.length} ${unit} s najvećim rastom`;
     document.getElementById('tcPartiesDownHead').textContent = `${downs.length} ${unit} s najvećim padom`;
     document.getElementById('tcPartiesSub').textContent = `Promjena broja glasova stranaka od ${tcLabel(b)} do ${tcLabel(n)}, u postotnim bodovima njihova udjela u glasovima tih mjesta. `
-        + (_tc.data.merge
-            ? 'Preimenovana stranka računa se kao jedna (ista registracija u registru stranaka ili njezin nasljednik).'
-            : 'Stranka je ista ako je ista na karti općina: preimenovana stranka vodi se odvojeno (prekidač „spoji preimenovane stranke” spaja ih).');
+        + 'Stranka je ista kao na karti općina: Domovinski pokret Miroslava Škore je DP, Most nezavisnih lista Most, Hrvatska narodna stranka HNS.';
     const all = tcPartySums(rows), su = tcPartySums(ups), sd = tcPartySums(downs);
     const cell = x => `<td class="text-end text-nowrap"><span class="${x.dv > 0 ? 'text-success' : x.dv < 0 ? 'text-danger' : ''}">${tcVotes(x.dv)}</span>`
         + (x.ds == null ? '' : `<span class="tc-sub">${tcPP(Math.round(x.ds * 10) / 10)}</span>`) + '</td>';

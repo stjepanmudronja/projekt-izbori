@@ -228,7 +228,8 @@ class PartyNames(unittest.TestCase):
         # The data's owner joins these old names to today's line (PARTY_JOINED_OLD_NAMES).
         self.assertTrue({1992, 2007} <= self.lines['45'], 'Hrvatska narodna stranka is HNS')
         self.assertTrue({2016, 2024} <= self.lines['245'], 'Most nezavisnih lista is MOST')
-        self.assertFalse({k for k in self.lines if k.startswith(('45:', '245:'))})
+        self.assertIn(2020, self.lines['362'], 'Domovinski pokret Miroslava Škore is DP')
+        self.assertFalse({k for k in self.lines if k.startswith(('45:', '245:', '362:'))})
 
     def test_party_page_says_which_name(self):
         ran = {h['year']: h['ran_as'] for h in get('/api/stranke/45')['history'] if h['led_lists']}
@@ -249,13 +250,11 @@ class MapSwing(unittest.TestCase):
         self.assertEqual(d['gained'] + d['lost'] + sum(1 for m in d['munis'].values() if m['change'] == 0),
                          len(d['munis']))
 
-    def test_renamed_party_is_another_party(self):
-        # A name change makes a different party: 2020's "Domovinski pokret
-        # Miroslava Škore" is not 2024's DP, so DP has no 2020 to compare with.
-        r = client.get('/api/map/swing?kind=sabor&year=2024&base_kind=sabor&base_year=2020&party=DP')
-        self.assertEqual(r.status_code, 404)
-        offered = [p['key'] for p in self.swing(kind='sabor', year=2024, base_kind='sabor', base_year=2020)['parties']]
-        self.assertNotIn('DP', offered)
+    def test_joined_rename_compares(self):
+        # PARTY_JOINED_OLD_NAMES: 2020's "Domovinski pokret Miroslava Škore" is
+        # 2024's DP (the data's owner), so DP has a 2020 to compare with.
+        d = self.swing(kind='sabor', year=2024, base_kind='sabor', base_year=2020, party='DP')
+        self.assertEqual((d['national']['base'], d['national']['value']), (10.95, 9.71))
 
     def test_same_candidate_across_runoffs(self):
         d = self.swing(kind='predsjednicki', year=2024, round=2, base_kind='predsjednicki',
@@ -759,23 +758,20 @@ class TurnoutChange(unittest.TestCase):
         d = get('/api/analytics/turnout-change?kind=sabor&year=2024&base_kind=sabor&base_year=2020&level=muni')
         labels = [p['label'] for p in d['parties']]
         self.assertEqual(labels[:2], ['HDZ', 'SDP'])
-        self.assertIn('DP', labels)                       # 2024 only: a renamed party is its own key
-        self.assertEqual(next(p for p in d['parties'] if p['label'] == 'DP')['in'], [False, True])
+        self.assertIn('DP', labels)                       # 2020's Domovinski pokret Miroslava Škore joined
+        self.assertEqual(next(p for p in d['parties'] if p['label'] == 'DP')['in'], [True, True])
         for r in d['rows'][:50]:
             self.assertEqual(len(r['pv']), len(labels))
             self.assertLessEqual(sum(r['pv']), r['tv'])
             self.assertLessEqual(sum(r['pb']), r['tb'])
 
-    def test_merge_renamed(self):
-        q = '/api/analytics/turnout-change?kind=sabor&year=2024&base_kind=sabor&base_year=2020&level=muni'
-        apart, joined = get(q), get(q + '&merge=1')
-        labels = lambda d: {p['label']: p for p in d['parties']}
-        self.assertIn('DOMOVINSKI POKRET MIROSLAVA ŠKORE', labels(apart))
-        self.assertNotIn('DOMOVINSKI POKRET MIROSLAVA ŠKORE', labels(joined))
-        self.assertEqual(labels(joined)['DP']['in'], [True, True])
-        self.assertEqual(labels(joined)['MOST']['in'], [True, True])
-        # Joining moves votes between parties, never adds any.
-        self.assertEqual(sum(r['tv'] for r in apart['rows']), sum(r['tv'] for r in joined['rows']))
+    def test_joined_renamed(self):
+        # PARTY_JOINED_OLD_NAMES: DP and MOST are one party each, always.
+        d = get('/api/analytics/turnout-change?kind=sabor&year=2024&base_kind=sabor&base_year=2020&level=muni')
+        labels = {p['label']: p for p in d['parties']}
+        self.assertNotIn('DOMOVINSKI POKRET MIROSLAVA ŠKORE', labels)
+        self.assertEqual(labels['DP']['in'], [True, True])
+        self.assertEqual(labels['MOST']['in'], [True, True])
 
     def test_stations(self):
         d = get('/api/analytics/turnout-change?kind=predsjednicki&year=2024&base_kind=predsjednicki&base_year=2019&level=station')
