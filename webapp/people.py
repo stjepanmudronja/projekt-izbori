@@ -457,7 +457,9 @@ def person_detail(person_id):
             'municipality_id': None if county_level else muni.id,
         })
 
-    results.sort(key=lambda r: (-(r['year'] or 0), r['date'] or '', -(r['round'] or 0)))
+    # Newest first by the round's own polling day, so a runoff sits above its
+    # first round (a bare year stands in where no date is stored).
+    results.sort(key=lambda r: (r['date'] or str(r['year'] or 0), r['round'] or 0), reverse=True)
     offices = person_offices(results)
     roles = person_roles(person)
     for r in results:
