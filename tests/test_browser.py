@@ -391,9 +391,14 @@ class Interactions(BrowserTestCase):
         # Najpromjenjivija mjesta loads when opened.
         p.js("document.getElementById('tvCard').open = true")
         p.wait("document.querySelectorAll('#tvRows svg.tc-spark').length > 5", timeout=60000)
-        # A place in a list opens its page.
+        # A place opens Prema lokaciji on the two elections compared only.
         p.js("document.querySelector('#tcUp .tc-place').click()")
-        p.wait("document.getElementById('module-place').classList.contains('active')", timeout=30000)
+        p.wait("document.getElementById('module-station').classList.contains('active') && _rawData.station && document.getElementById('locationDetailSection').style.display === 'block'", timeout=60000)
+        shown = p.js("filterResults(_rawData.station, 'station').map(e => `${e.election_type} ${e.year}`)")
+        self.assertEqual(sorted(shown), ['Parlamentarni izbori 2020', 'Parlamentarni izbori 2024'])
+        self.assertIn('Sabor 2020.', p.js("document.getElementById('locationOnlyNote').textContent"))
+        p.js("document.getElementById('locationOnlyClear').click()")
+        self.assertGreater(p.js("filterResults(_rawData.station, 'station').length"), 2)
         self.assertNoErrors(p)
 
     def test_minorities_page(self):

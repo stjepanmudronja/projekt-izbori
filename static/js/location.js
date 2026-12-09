@@ -187,11 +187,19 @@ function updateShowButton() {
 }
 
 // Looked up on click: loadLocationResults is declared in results.js, which loads later.
-btnShowResults.addEventListener('click', () => loadLocationResults());
+btnShowResults.addEventListener('click', () => { clearLocationOnly(); loadLocationResults(); });
 
 // Prema lokaciji on one station, from elsewhere (Promjena izlaznosti): pick the
 // county, its town, then the station, each once the one before has loaded its
 // options, and show the results.
+// A town on Prema lokaciji with only some elections shown: `only` is
+// [{kind, year, round}] in Promjena izlaznosti's kinds, `label` names them.
+function openLocationOnly(countyId, muniId, only, label) {
+    _locOnly.elections = only.map(o => ({ types: TC_KIND_TYPES[o.kind] || [], year: o.year, round: o.round }));
+    _locOnly.label = label;
+    openStationAt(countyId, muniId, null);
+}
+
 function openStationAt(countyId, muniId, stationId) {
     if (!activateModule('station', { pushState: true, focusInput: false })) return;
     const has = (sel, v) => [...sel.options].some(o => o.value === String(v));
@@ -205,6 +213,11 @@ function openStationAt(countyId, muniId, stationId) {
         waitFor(() => has(selMunicipality, muniId), () => {
             selMunicipality.value = muniId;
             selMunicipality.dispatchEvent(new Event('change'));
+            // A whole town: once its stations are listed, so the pick is settled.
+            if (stationId == null) {
+                waitFor(() => selStation.options.length > 1, () => { updateShowButton(); loadLocationResults(); });
+                return;
+            }
             waitFor(() => has(selStation, stationId), () => {
                 selStation.value = stationId;
                 updateShowButton();

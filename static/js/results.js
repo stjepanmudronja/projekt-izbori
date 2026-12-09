@@ -27,9 +27,40 @@ function getFilterState(moduleName) {
     return state;
 }
 
+// Prema lokaciji opened from another page on chosen elections only
+// (openLocationOnly): [{types, year, round}], null for every election.
+const _locOnly = { elections: null, label: '' };
+const TC_KIND_TYPES = {
+    sabor: ['Parlamentarni izbori'], predsjednicki: ['Predsjednički izbori'],
+    eu: ['Izbori za Europski parlament'], vijece: ['Općinsko vijeće', 'Gradsko vijeće'],
+};
+
+function clearLocationOnly() {
+    _locOnly.elections = null;
+    _locOnly.label = '';
+}
+
+function locationOnlyMatch(el) {
+    return !_locOnly.elections || _locOnly.elections.some(o =>
+        o.types.includes(el.election_type) && o.year === el.year && o.round === (el.round || 1));
+}
+
+// The banner over the results while only chosen elections are shown.
+function renderLocationOnlyNote() {
+    const note = document.getElementById('locationOnlyNote');
+    note.style.display = _locOnly.elections ? '' : 'none';
+    note.innerHTML = _locOnly.elections
+        ? `<i class="bi bi-funnel-fill me-1"></i>Prikazani su samo izbori <b>${escapeHtml(_locOnly.label)}</b>`
+          + ` <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="locationOnlyClear">Prikaži sve izbore</button>`
+        : '';
+    const btn = document.getElementById('locationOnlyClear');
+    if (btn) btn.addEventListener('click', () => { clearLocationOnly(); renderLocationOnlyNote(); applyFilters('station'); });
+}
+
 function filterResults(results, moduleName) {
     const f = getFilterState(moduleName);
     return results.filter(el => {
+        if (moduleName === 'station' && !locationOnlyMatch(el)) return false;
         const cat = classifyElection(el);
         if (cat === 'eu' && !f.eu) return false;
         if (cat === 'local' && !f.local) return false;
@@ -79,6 +110,7 @@ function renderLocationData(data, town) {
         detailName.innerHTML += ` <span class="small fw-normal ms-2"><i class="bi bi-house-door me-1"></i>${placeLinkHtml(town.id, town.name)}: načelnici, vijeće i svi izbori</span>`;
     }
     renderNumberOnlyNote(data);
+    renderLocationOnlyNote();
     const filtered = filterResults(data.elections, 'station');
     renderStationWinnerChart(filtered);
     renderStationResults(detailResults, filtered);

@@ -86,8 +86,12 @@ async function initTurnoutChange() {
     if (!applyTcPending()) await loadTurnoutChange();
 }
 
+// A place opens Prema lokaciji on the two elections compared.
 function tcOpenPlace(id) {
-    if (id && activateModule('place', { pushState: false, focusInput: false })) openPlace(id, { push: true });
+    const r = _tc.byId && _tc.byId[id];
+    if (!r || !_tc.data) return;
+    const n = _tc.data.election, b = _tc.data.base;
+    openLocationOnly(r.county_id, r.id, [b, n], `${tcLabel(b)} i ${tcLabel(n)}`);
 }
 
 async function loadTurnoutChange() {
@@ -147,7 +151,7 @@ const tcColor = k => _tc.colors[k] || '#adb5bd';
 const tcDot = k => `<span class="sw-dot" style="background:${tcColor(k)}"></span>`;
 const tcVotes = v => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toLocaleString('hr-HR')}`;
 const tcShare = (n, t) => (t ? n / t * 100 : 0);
-const tcPlaceLink = r => `<span class="tc-place" data-tc-place="${r.id}" title="Otvori stranicu mjesta">${escapeHtml(docNameCase(r.name))}</span>`;
+const tcPlaceLink = r => `<span class="tc-place" data-tc-place="${r.id}" title="Rezultati mjesta na ova dva izbora (Prema lokaciji)">${escapeHtml(docNameCase(r.name))}</span>`;
 
 // --- The three maps: the outlines once, drawn three times with <use> ---
 
@@ -177,7 +181,7 @@ async function tcBuildMaps() {
             if (!u || !_tc.data) { tip.style.display = 'none'; return; }
             const r = _tc.byId && _tc.byId[u.dataset.id];
             tip.innerHTML = `<b>${escapeHtml(docNameCase(u.dataset.name))}</b>` + (r ? tipHtml(r) : '<br>Nema rezultata na oba glasanja.')
-                + (r ? `<div class="text-muted mt-1" style="font-size:.72rem;">${tapWord()} stranicu mjesta</div>` : '');
+                + (r ? `<div class="text-muted mt-1" style="font-size:.72rem;">${tapWord()} rezultate mjesta na ova dva izbora</div>` : '');
             const box = wrap.getBoundingClientRect();
             tip.style.display = 'block';
             let x = e.clientX - box.left + 14;
@@ -346,8 +350,7 @@ const tcFlipText = (k, s) => `${tcDot(k)}${escapeHtml(tcName(k))} ${tcNum(s)} %`
 
 function renderTcFlips(rows, flips) {
     const d = _tc.data;
-    document.getElementById('tcFlipSub').textContent = `Mjesta u kojima je ${tcLabel(d.election)} prva bila druga stranka (ili kandidat) nego ${tcLabel(d.base)}, u boji nove pobjednice; sivo je isti pobjednik. `
-        + 'Preokret je promjena razlike između te dvije stranke: HDZ 60 % : SDP 30 % pa SDP 60 % : HDZ 30 % preokret je od 60 postotnih bodova.';
+    document.getElementById('tcFlipSub').textContent = `Mjesta u kojima je ${tcLabel(d.election)} prva bila druga stranka (ili kandidat) nego ${tcLabel(d.base)}, u boji nove pobjednice; sivo je isti pobjednik.`;
     const pairs = {};
     flips.forEach(r => { const k = `${r.flip.from}|${r.flip.to}`; pairs[k] = (pairs[k] || 0) + 1; });
     const sorted = Object.entries(pairs).sort((a, b) => b[1] - a[1]);
@@ -359,7 +362,7 @@ function renderTcFlips(rows, flips) {
         : '<div class="text-muted small">Svugdje je pobijedila ista stranka.</div>';
     document.getElementById('tcFlips').innerHTML = flips.slice().sort((a, b) => b.flip.swing - a.flip.swing).slice(0, 15).map(r => {
         const f = r.flip;
-        return `<div class="tc-li flex-wrap">${tcPlaceLink(r)}<span class="tc-val fw-semibold">${tcNum(f.swing)} p.b.</span>
+        return `<div class="tc-li flex-wrap">${tcPlaceLink(r)}
             <div class="w-100 small text-muted">${tcFlipText(f.from, f.before[0])} : ${tcFlipText(f.to, f.before[1])} <i class="bi bi-arrow-right"></i> ${tcFlipText(f.to, f.after[1])} : ${tcFlipText(f.from, f.after[0])}</div></div>`;
     }).join('') || '<div class="text-muted small">Nijedno.</div>';
     const winners = {};
@@ -373,7 +376,7 @@ function tcTipFlip(r) {
     const first = (w, t) => (w && w[0] ? `${tcDot(w[0][0])}${escapeHtml(tcName(w[0][0]))} ${tcNum(tcShare(w[0][1], t))} %` : '–');
     const f = r.flip;
     return `<br>Prije: ${first(r.wb, r.tb)}<br>Poslije: ${first(r.w, r.tv)}`
-        + (f ? `<br><b>Preokret ${tcNum(f.swing)} p.b.</b>` : '<br><span class="text-muted">Isti pobjednik</span>');
+        + (f ? '<br><b>Novi pobjednik</b>' : '<br><span class="text-muted">Isti pobjednik</span>');
 }
 
 async function loadVolatility() {
