@@ -1085,9 +1085,15 @@ function buildBarChart(idx) {
         const isClickablePerson = data.kind === 'person' && it.origNames && it.origNames.length === 1;
         // A merged bar lists every name in full, one per line, in a smaller font,
         // instead of cutting "A + B + C" off at 40 characters.
+        // A long list name, in the same style: in full, one party of a
+        // coalition per line ("HDZ, HSS, …" or newline-separated), never cut off.
+        const parts = it.name.split(/\s*[,\n]\s*/).filter(Boolean);
         const labelHtml = isMerged
             ? `<div class="bar-label bar-label-merged">${it.origNames.map((n, k) =>
                   `<span>${k > 0 ? '+ ' : ''}${n}</span>`).join('')}</div>`
+            : it.name.length > 40 && !isClickablePerson
+            ? `<div class="bar-label bar-label-merged">${parts.map((n, k) =>
+                  `<span>${escapeHtml(n)}${k < parts.length - 1 ? ',' : ''}</span>`).join('')}</div>`
             : isClickablePerson
             ? `<div class="bar-label bar-label-link" data-person-name="${it.name.replace(/"/g, '&quot;')}"${it.personId ? ` data-person-id="${it.personId}"` : ''} title="Otvori stranicu političara: ${it.name.replace(/"/g, '&quot;')}">${displayName}</div>`
             : `<div class="bar-label">${displayName}</div>`;
