@@ -1092,7 +1092,7 @@ function buildBarChart(idx) {
             ${labelHtml}
             <div class="bar-track">
                 <div class="bar-fill" style="width: ${Math.max(pct, 12)}%; background: ${it.color};">
-                    <span class="bar-value">${formatNumber(it.votes)} (${formatPct(votePct)})</span>
+                    <span class="bar-value${isLightColor(it.color) ? ' on-light' : ''}">${formatNumber(it.votes)} (${formatPct(votePct)})</span>
                 </div>
             </div>
         </div>`;

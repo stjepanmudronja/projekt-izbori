@@ -476,6 +476,7 @@ a.sidebar-brand:hover h5 { color: #fff; opacity: .85; }
     position: absolute;
     left: 0.5rem;
 }
+.bar-value.on-light { color: #212529; text-shadow: none; }
 .bar-reset-btn {
     font-size: 0.75rem;
     padding: 0.2rem 0.5rem;

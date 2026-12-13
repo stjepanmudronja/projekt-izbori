@@ -11,15 +11,17 @@ const MAP_PARTY_COLORS = {
     'HSU': '#ab47bc', 'NPS': '#ec407a', 'SDSS': '#5c6bc0', 'HDSSB': '#00838f', 'NEZAVISNI': '#9e9e9e',
     // Presidential candidates: HDZ-backed blue, SDP-backed red (the data owner's list).
     'FRANJO TUĐMAN': '#1f4ea8', 'KOLINDA GRABAR-KITAROVIĆ': '#1f4ea8',
-    'ZORAN MILANOVIĆ': '#e2231a', 'IVO JOSIPOVIĆ': '#e2231a', 'STJEPAN MESIĆ': '#e2231a',
+    'ZORAN MILANOVIĆ': '#e2231a', 'IVO JOSIPOVIĆ': '#e2231a',
     'MIROSLAV ŠKORO': '#6d4c41', 'MILAN BANDIĆ': '#78909c', 'IVAN VILIBOR SINČIĆ': '#ff7043',
     'MARIJA SELAK RASPUDIĆ': '#00897b',
 };
-// Candidates backed by HDZ or SDP in one election only (Primorac also ran alone in 2009).
+// Candidates whose colour depends on the election: {year: colour}. Primorac also
+// ran alone in 2009; Mesić was HNS's candidate in 2000 and SDP's in 2005.
 const MAP_BACKED_IN = {
-    'DRAGAN PRIMORAC': [2024, '#1f4ea8'], 'JADRANKA KOSOR': [2005, '#1f4ea8'],
-    'ANDRIJA HEBRANG': [2009, '#1f4ea8'], 'MATE GRANIĆ': [2000, '#1f4ea8'],
-    'ZDRAVKO TOMAC': [1997, '#e2231a'], 'DRAŽEN BUDIŠA': [2000, '#e2231a'],
+    'DRAGAN PRIMORAC': { 2024: '#1f4ea8' }, 'JADRANKA KOSOR': { 2005: '#1f4ea8' },
+    'ANDRIJA HEBRANG': { 2009: '#1f4ea8' }, 'MATE GRANIĆ': { 2000: '#1f4ea8' },
+    'ZDRAVKO TOMAC': { 1997: '#e2231a' }, 'DRAŽEN BUDIŠA': { 2000: '#e2231a' },
+    'STJEPAN MESIĆ': { 2000: '#fdd835', 2005: '#e2231a' },
 };
 // Old names and full names of the parties above (their colour follows them).
 const PARTY_COLOR_ALIASES = {
@@ -39,7 +41,7 @@ function partyColor(name, year) {
     if (!name) return null;
     const up = String(name).toUpperCase().replace(/\s+/g, ' ').trim();
     const looked = k => MAP_PARTY_COLORS[k] || (PARTY_COLOR_ALIASES[k] && MAP_PARTY_COLORS[PARTY_COLOR_ALIASES[k]]);
-    const backed = k => { const b = MAP_BACKED_IN[k]; return b && (!year || +year === b[0]) ? b[1] : null; };
+    const backed = k => { const b = MAP_BACKED_IN[k]; if (!b) return null; return year ? b[+year] || null : Object.values(b).pop(); };
     const c = looked(up) || backed(up);
     if (c) return c;
     // A person's name with or without the hyphen ("Grabar Kitarović").
@@ -67,6 +69,14 @@ function electionYearOf(el) {
     if (el.year) return +el.year;
     const m = String(el.election || '').match(/(\d{4})\s*$/);
     return m ? +m[1] : (el.date ? +String(el.date).slice(0, 4) : null);
+}
+
+// A light fill (HNS's yellow) needs dark text on it.
+function isLightColor(c) {
+    const m = /^#([0-9a-f]{6})$/i.exec(c || '');
+    if (!m) return false;
+    const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    return 0.299 * r + 0.587 * g + 0.114 * b > 170;
 }
 
 // Colours for one chart's names: fixed ones first, the rest from the palette in
