@@ -14,7 +14,7 @@ const _co = { ready: false, data: null, party: null, scope: 'national', detail: 
 
 const coLabel = n => ((_co.data && _co.data.labels[n]) || (_co.detail && _co.detail.labels[n]) || {}).label || `br. ${n}`;
 const coName = n => ((_co.data && _co.data.labels[n]) || {}).name || '';
-const coColor = n => MAP_PARTY_COLORS[coLabel(n).toUpperCase()] || '#adb5bd';
+const coColor = n => partyColor(coLabel(n)) || '#adb5bd';
 const coElectionLabel = (kind, year) => `${CO_KIND_LONG[kind]} ${year}.`;
 
 // Koalicije on one party (the party page's "Svi partneri kroz vrijeme").

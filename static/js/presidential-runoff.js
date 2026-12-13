@@ -53,7 +53,7 @@ async function loadRunoffYear(year) {
     _rs.finalStay = [0, 0];
     _rs.r1 = r1; _rs.r2 = r2;
     // Each finalist's own colour; the second takes another where the two would look alike (Mesić, Budiša).
-    const [a, b] = _rs.finalists.map(f => MAP_PARTY_COLORS[f.name]);
+    const [a, b] = _rs.finalists.map(f => partyColor(f.name, year) || undefined);
     const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
     const close = (x, y) => Math.hypot(...rgb(x).map((v, i) => v - rgb(y)[i])) < 90;
     _rs.colors = [a || '#1f4ea8', b && !(a && close(a, b)) ? b : (a && close(a, '#1f4ea8') ? '#8e44ad' : '#1f4ea8')];

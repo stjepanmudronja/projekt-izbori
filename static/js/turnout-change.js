@@ -141,7 +141,7 @@ function tcAssignColors(d) {
     let next = 0;
     const keys = [...(d.parties || []).map(p => p.key), ...Object.keys(d.labels || {})];
     keys.forEach(k => {
-        if (!_tc.colors[k]) _tc.colors[k] = MAP_PARTY_COLORS[k] || MAP_PARTY_COLORS[tcName(k).toUpperCase()] || MAP_PALETTE[next++ % MAP_PALETTE.length];
+        if (!_tc.colors[k]) _tc.colors[k] = partyColor(k, d.election && d.election.year) || partyColor(tcName(k), d.election && d.election.year) || MAP_PALETTE[next++ % MAP_PALETTE.length];
     });
     _tc.colors[TC_OTHERS] = '#adb5bd';
 }

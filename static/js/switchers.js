@@ -10,7 +10,7 @@ const _sw = { ready: false, data: null, who: 'elected', filter: null, shown: SW_
 
 const swLabel = k => (_sw.data.parties[k] || {}).label || k;
 // A party's chip colour: the map's colour for the main parties, else grey.
-const swColor = k => MAP_PARTY_COLORS[swLabel(k).toUpperCase()] || '#adb5bd';
+const swColor = k => partyColor(swLabel(k)) || '#adb5bd';
 
 async function initSwitchers() {
     if (_sw.ready) return;

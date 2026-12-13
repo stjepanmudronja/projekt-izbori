@@ -11,7 +11,7 @@ function renderZupanijskiDom(d, area) {
     const t = d.totals || {};
     const turnoutPct = t.registered ? (t.cast / t.registered * 100) : 0;
     const colors = {};
-    (d.parties || []).forEach((p, i) => { colors[p.name] = hemicycleColors[i % hemicycleColors.length]; });
+    Object.assign(colors, colorsForParties((d.parties || []).map(p => p.name)));
 
     const dateLabel = d.date
         ? new Date(d.date).toLocaleDateString('hr-HR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -110,7 +110,7 @@ function mixedDateLabel(d) {
 
 function mixedPartyRows(d) {
     const colors = {};
-    (d.parties || []).forEach((p, i) => { colors[p.name] = hemicycleColors[i % hemicycleColors.length]; });
+    Object.assign(colors, colorsForParties((d.parties || []).map(p => p.name)));
     return (d.parties || []).map(p => `
         <div class="d-flex align-items-center gap-2" style="font-size:0.86rem; padding:3px 0;">
             <span style="width:13px;height:13px;border-radius:50%;background:${colors[p.name]};display:inline-block;flex-shrink:0;border:1px solid rgba(0,0,0,0.15);"></span>

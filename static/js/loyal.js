@@ -40,7 +40,7 @@ function applyLoyalFocus() {
 }
 
 const lyLabel = k => (_ly.data.parties[k] || {}).label || k;
-const lyColor = k => MAP_PARTY_COLORS[lyLabel(k).toUpperCase()] || '#adb5bd';
+const lyColor = k => partyColor(lyLabel(k)) || '#adb5bd';
 
 async function initLoyal() {
     if (_ly.ready) return;

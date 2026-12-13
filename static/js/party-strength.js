@@ -31,7 +31,7 @@ async function loadPartyStrength(kind) {
     let next = 0;
     d.parties.forEach(p => {
         if (!_ps.colors[p.id])
-            _ps.colors[p.id] = MAP_PARTY_COLORS[psLabel(p).toUpperCase()] || MAP_PALETTE[next++ % MAP_PALETTE.length];
+            _ps.colors[p.id] = partyColor(psLabel(p)) || partyColor(p.name) || MAP_PALETTE[next++ % MAP_PALETTE.length];
     });
     document.getElementById('psKindGroup').innerHTML = [...d.kinds, { key: 'sve', label: 'Svi zajedno' }].map(k =>
         `<button type="button" class="btn btn-outline-primary${k.key === kind ? ' active' : ''}" data-ps-kind="${k.key}">${k.label}</button>`).join('');

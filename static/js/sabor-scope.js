@@ -327,8 +327,7 @@ function renderActualSaborResults(seatsData, opts) {
     const totalSeats = seatsData.total_seats || 151;
     const candidates = seatsData.candidates || [];
 
-    const partyColors = {};
-    parties.forEach((p, i) => { partyColors[p.name] = hemicycleColors[i % hemicycleColors.length]; });
+    const partyColors = colorsForParties(parties.map(p => p.name));
 
     // Build seat list with candidate names
     const seatList = [];
@@ -410,7 +409,7 @@ function renderActualSaborResults(seatsData, opts) {
     if (hasParty) {
         const order = [];
         members.forEach(m => { if (!order.includes(m.party)) order.push(m.party); });
-        order.forEach((party, i) => { rosterColors[party] = hemicycleColors[i % hemicycleColors.length]; });
+        Object.assign(rosterColors, colorsForParties(order));
     }
 
     const tableRows = useRoster ? members : seatList;
@@ -793,8 +792,7 @@ function renderSAHemicycle(parties, totalAllocated) {
     const legendContainer = document.getElementById('saLegend');
 
     // Assign colors
-    const partyColors = {};
-    parties.forEach((p, i) => { partyColors[p.name] = hemicycleColors[i % hemicycleColors.length]; });
+    const partyColors = colorsForParties(parties.map(p => p.name));
 
     // Build seat array
     const seats = [];

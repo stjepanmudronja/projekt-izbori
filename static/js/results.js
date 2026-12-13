@@ -971,24 +971,6 @@ function renderStationMap(data) {
     iframe.src = `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
 }
 
-const barColors = [
-    'rgba(13, 110, 253, 0.8)',
-    'rgba(220, 53, 69, 0.75)',
-    'rgba(25, 135, 84, 0.75)',
-    'rgba(255, 193, 7, 0.85)',
-    'rgba(13, 202, 240, 0.75)',
-    'rgba(111, 66, 193, 0.75)',
-    'rgba(253, 126, 20, 0.75)',
-    'rgba(102, 16, 242, 0.75)',
-    'rgba(214, 51, 132, 0.75)',
-    'rgba(32, 201, 151, 0.75)',
-    'rgba(108, 117, 125, 0.75)',
-    'rgba(52, 58, 64, 0.75)',
-    'rgba(255, 140, 66, 0.75)',
-    'rgba(0, 123, 167, 0.75)',
-    'rgba(176, 65, 62, 0.75)',
-    'rgba(80, 150, 50, 0.75)',
-];
 
 function renderStationResults(container, elections) {
     stationCharts.forEach(c => c.destroy());
@@ -1051,10 +1033,11 @@ function renderStationResults(container, elections) {
         const items = hasCandidates ? el.top_candidates : el.top_lists;
         if (items.length === 0) return;
 
+        const barCols = colorsForParties(items.map(it => it.name), electionYearOf(el));
         const originalItems = items.map((it, i) => ({
             name: it.name,
             votes: it.votes,
-            color: barColors[i % barColors.length],
+            color: barCols[it.name],
             origNames: [it.name],
             personId: it.person_id || null,
         }));

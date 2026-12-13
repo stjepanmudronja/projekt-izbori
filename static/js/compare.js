@@ -146,10 +146,11 @@ function renderComparisons() {
             const items = hasCandidates ? el.top_candidates : el.top_lists;
             if (items.length === 0) return;
 
+            const barCols = colorsForParties(items.map(it => it.name), electionYearOf(el));
             const originalItems = items.map((it, i) => ({
                 name: it.name,
                 votes: it.votes,
-                color: barColors[i % barColors.length],
+                color: barCols[it.name],
                 origNames: [it.name],
             }));
 

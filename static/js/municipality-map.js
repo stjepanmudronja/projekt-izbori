@@ -6,15 +6,82 @@
 // Outlines: static/hr_municipalities.json, built by tools/build_muni_map.py.
 // Main parties keep the colours people know them by; the rest take a palette.
 const MAP_PARTY_COLORS = {
-    'HDZ': '#1f4ea8', 'SDP': '#e2231a', 'DP': '#6d4c41', 'MOŽEMO!': '#00a676', 'MOST': '#f39200',
-    'HSS': '#7cb342', 'IDS': '#29b6f6', 'HNS': '#fdd835', 'HSLS': '#ffb300', 'HSP': '#37474f',
+    'HDZ': '#1f4ea8', 'SDP': '#e2231a', 'MOST': '#2e7d32', 'DP': '#6d4c41', 'MOŽEMO!': '#8e24aa',
+    'HSS': '#c0ca33', 'IDS': '#29b6f6', 'HNS': '#fdd835', 'HSLS': '#ffb300', 'HSP': '#37474f',
     'HSU': '#ab47bc', 'NPS': '#ec407a', 'SDSS': '#5c6bc0', 'HDSSB': '#00838f', 'NEZAVISNI': '#9e9e9e',
-    'ZORAN MILANOVIĆ': '#e2231a', 'IVO JOSIPOVIĆ': '#e2231a', 'DRAGAN PRIMORAC': '#1f4ea8',
-    'KOLINDA GRABAR-KITAROVIĆ': '#1f4ea8', 'JADRANKA KOSOR': '#1f4ea8', 'ANDRIJA HEBRANG': '#1f4ea8',
-    'STJEPAN MESIĆ': '#fdd835', 'DRAŽEN BUDIŠA': '#ffb300', 'MIROSLAV ŠKORO': '#6d4c41',
-    'MILAN BANDIĆ': '#78909c', 'IVAN VILIBOR SINČIĆ': '#c0ca33', 'MARIJA SELAK RASPUDIĆ': '#8e24aa',
+    // Presidential candidates: HDZ-backed blue, SDP-backed red (the data owner's list).
+    'FRANJO TUĐMAN': '#1f4ea8', 'KOLINDA GRABAR-KITAROVIĆ': '#1f4ea8',
+    'ZORAN MILANOVIĆ': '#e2231a', 'IVO JOSIPOVIĆ': '#e2231a', 'STJEPAN MESIĆ': '#e2231a',
+    'MIROSLAV ŠKORO': '#6d4c41', 'MILAN BANDIĆ': '#78909c', 'IVAN VILIBOR SINČIĆ': '#ff7043',
+    'MARIJA SELAK RASPUDIĆ': '#00897b',
 };
-const MAP_PALETTE = ['#8e44ad', '#16a085', '#d35400', '#2c3e50', '#c0392b', '#27ae60', '#7f8c8d', '#f1c40f', '#e67e22', '#1abc9c'];
+// Candidates backed by HDZ or SDP in one election only (Primorac also ran alone in 2009).
+const MAP_BACKED_IN = {
+    'DRAGAN PRIMORAC': [2024, '#1f4ea8'], 'JADRANKA KOSOR': [2005, '#1f4ea8'],
+    'ANDRIJA HEBRANG': [2009, '#1f4ea8'], 'MATE GRANIĆ': [2000, '#1f4ea8'],
+    'ZDRAVKO TOMAC': [1997, '#e2231a'], 'DRAŽEN BUDIŠA': [2000, '#e2231a'],
+};
+// Old names and full names of the parties above (their colour follows them).
+const PARTY_COLOR_ALIASES = {
+    'HRVATSKA DEMOKRATSKA ZAJEDNICA': 'HDZ', 'SOCIJALDEMOKRATSKA PARTIJA HRVATSKE': 'SDP', 'SKH-SDP': 'SDP',
+    'MOST NEZAVISNIH LISTA': 'MOST', 'DPMŠ': 'DP', 'DOMOVINSKI POKRET': 'DP', 'DOMOVINSKI POKRET MIROSLAVA ŠKORE': 'DP',
+    'MOŽEMO': 'MOŽEMO!', 'HRVATSKA NARODNA STRANKA': 'HNS', 'HRVATSKA SELJAČKA STRANKA': 'HSS',
+    'ISTARSKI DEMOKRATSKI SABOR': 'IDS', 'HRVATSKA SOCIJALNO-LIBERALNA STRANKA': 'HSLS',
+};
+// Every other party: no blue, red or green, so nothing reads as HDZ, SDP or MOST.
+const MAP_PALETTE = ['#8e44ad', '#d35400', '#f1c40f', '#7f8c8d', '#e67e22', '#16a085', '#795548', '#ec407a',
+                     '#ff7043', '#9e9d24', '#5d4037', '#c2185b', '#607d8b', '#ffa000', '#6a1b9a', '#00838f'];
+
+// The fixed colour of a party list, coalition or presidential candidate, or
+// null: the first-named party decides ("HDZ, HSLS" is HDZ's), by its key, its
+// abbreviation after " - " or its full name. `year` picks a one-off backing.
+function partyColor(name, year) {
+    if (!name) return null;
+    const up = String(name).toUpperCase().replace(/\s+/g, ' ').trim();
+    const looked = k => MAP_PARTY_COLORS[k] || (PARTY_COLOR_ALIASES[k] && MAP_PARTY_COLORS[PARTY_COLOR_ALIASES[k]]);
+    const backed = k => { const b = MAP_BACKED_IN[k]; return b && (!year || +year === b[0]) ? b[1] : null; };
+    const c = looked(up) || backed(up);
+    if (c) return c;
+    // A person's name with or without the hyphen ("Grabar Kitarović").
+    const flat = k => k.replace(/\s*-\s*/g, ' ');
+    const person = [...Object.keys(MAP_PARTY_COLORS), ...Object.keys(MAP_BACKED_IN)].find(k => k.includes(' ') && flat(k) === flat(up));
+    if (person) return looked(person) || backed(person);
+    const first = up.split(/\s*[,\n]\s*/)[0].trim();
+    if (looked(first)) return looked(first);
+    // A joint ticket written "HSLS-HNS-SDP": every part a known party, the first leads.
+    const ticket = first.split('-');
+    if (ticket.length > 1 && ticket.every(t => looked(t))) return looked(ticket[0]);
+    const segs = first.split(/\s+[-–]\s+/).map(x => x.trim()).filter(Boolean);
+    if (segs.length > 1) {
+        // "… - A - HSS", "… - 1861 - HSP - 1861": a compound abbreviation is another party.
+        const last = segs[segs.length - 1], prev = segs[segs.length - 2];
+        if (!/^[A-ZČĆŽŠĐ0-9!]{1,5}$/.test(prev) && looked(last)) return looked(last);
+        if (looked(segs[0]) && segs.length === 2) return looked(segs[0]);
+    }
+    return null;
+}
+
+// An election's own year (a runoff's date can fall in the next calendar year).
+function electionYearOf(el) {
+    if (!el) return null;
+    if (el.year) return +el.year;
+    const m = String(el.election || '').match(/(\d{4})\s*$/);
+    return m ? +m[1] : (el.date ? +String(el.date).slice(0, 4) : null);
+}
+
+// Colours for one chart's names: fixed ones first, the rest from the palette in
+// order, skipping a palette colour already on the chart.
+function colorsForParties(names, year) {
+    const out = {}, used = new Set();
+    names.forEach(n => { const c = partyColor(n, year); if (c) { out[n] = c; used.add(c); } });
+    // Leave out palette colours close to one already on the chart (Možemo's purple, HNS's yellow).
+    const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+    const near = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])) < 90;
+    const free = MAP_PALETTE.filter(c => ![...used].some(u => near(u, c)));
+    let next = 0;
+    names.forEach(n => { if (!out[n]) out[n] = free.length ? free[next++ % free.length] : MAP_PALETTE[next++ % MAP_PALETTE.length]; });
+    return out;
+}
 const MAP_NO_DATA = '#e9ecef';
 const _map = { ready: false, elections: [], kind: 'vijece', yearIdx: 0, round: 1, mode: 'winner', party: null,
                cache: {}, data: null, colors: {},
@@ -222,7 +289,7 @@ async function loadMap() {
     _map.colors = {};
     let next = 0;
     for (const w of [..._map.data.winners, ..._map.data.parties]) {
-        if (!_map.colors[w.key]) _map.colors[w.key] = MAP_PARTY_COLORS[w.key] || MAP_PALETTE[next++ % MAP_PALETTE.length];
+        if (!_map.colors[w.key]) _map.colors[w.key] = partyColor(w.key, _map.data.year || mapKindSpec().years[_map.yearIdx].year) || MAP_PALETTE[next++ % MAP_PALETTE.length];
     }
     const partySel = document.getElementById('mapParty');
     partySel.innerHTML = _map.data.parties.map(p => `<option value="${escapeHtml(p.key)}">${escapeHtml(p.label)} (${homePct(p.share)})</option>`).join('');

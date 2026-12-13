@@ -37,10 +37,10 @@ function predLabel(group) {
 function predColorsFor(labels) {
     const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
     const dist = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
-    const used = [...labels.map(l => MAP_PARTY_COLORS[l]).filter(Boolean), '#adb5bd', '#6c757d'];
+    const used = [...labels.map(l => partyColor(l)).filter(Boolean), '#adb5bd', '#6c757d'];
     const free = [...MAP_PALETTE].sort((a, b) => Math.min(...used.map(u => dist(u, b))) - Math.min(...used.map(u => dist(u, a))));
     let next = 0;
-    return labels.map(l => MAP_PARTY_COLORS[l] || free[next++ % free.length]);
+    return labels.map(l => partyColor(l) || free[next++ % free.length]);
 }
 
 const predPct = v => (v ?? 0).toLocaleString('hr-HR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';

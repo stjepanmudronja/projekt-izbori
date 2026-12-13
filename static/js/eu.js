@@ -410,10 +410,11 @@ function renderNationalResults(data) {
             const items = hasCandidates ? el.top_candidates : el.top_lists;
             if (!items || items.length === 0) return;
 
+            const barCols = colorsForParties(items.map(it => it.name), electionYearOf(el));
             const originalItems = items.map((it, i) => ({
                 name: it.name,
                 votes: it.votes,
-                color: barColors[i % barColors.length],
+                color: barCols[it.name],
                 origNames: [it.name],
             }));
 
@@ -458,10 +459,8 @@ function renderEuSeats(slot, data) {
         merges: {},
         partyColors: {},
     };
-    data.parties.forEach((p, i) => {
-        state.merges[p.name] = p.name;
-        state.partyColors[p.name] = hemicycleColors[i % hemicycleColors.length];
-    });
+    state.partyColors = colorsForParties(data.parties.map(p => p.name));
+    data.parties.forEach(p => { state.merges[p.name] = p.name; });
     slot._euState = state;
     renderEuView(slot);
 }
@@ -954,12 +953,6 @@ function renderEuView(slot) {
     }
 }
 
-const hemicycleColors = [
-    '#2563eb', '#dc2626', '#16a34a', '#ea580c', '#9333ea',
-    '#0891b2', '#ca8a04', '#db2777', '#4f46e5', '#059669',
-    '#d97706', '#7c3aed', '#0d9488', '#e11d48', '#6366f1',
-    '#65a30d', '#c026d3', '#0284c7', '#b91c1c', '#047857',
-];
 
 function renderHemicycle(saborData) {
     const parties = saborData.parties || [];
@@ -968,10 +961,7 @@ function renderHemicycle(saborData) {
     const legendContainer = document.getElementById('seatLegend');
 
     // Assign colors to parties
-    const partyColors = {};
-    parties.forEach((p, i) => {
-        partyColors[p.name] = hemicycleColors[i % hemicycleColors.length];
-    });
+    const partyColors = colorsForParties(parties.map(p => p.name));
 
     // SVG dimensions
     const svgW = 700, svgH = 380;
