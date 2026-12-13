@@ -174,7 +174,7 @@ async function loadPartyPartners(n) {
         const top = d[s].partners.map(p => ({ p, n: size(p.cells) })).sort((a, b) => b.n - a.n).slice(0, 6);
         return `<div class="col-md-4"><div class="small fw-semibold mb-1">${title}</div>
             ${top.map(({ p, n }) => `<div class="d-flex justify-content-between gap-2 small border-bottom py-1">
-                <a href="#" class="party-people-party text-truncate" data-reg="${p.registry_number}" title="${escapeHtml(name(p.registry_number))}">${escapeHtml(label(p.registry_number))}</a>
+                <a href="#" class="party-people-party" data-reg="${p.registry_number}" title="${escapeHtml(name(p.registry_number))}">${escapeHtml(label(p.registry_number))}</a>
                 <span class="text-muted text-nowrap"${tip ? ` title="${escapeHtml(tip(p.cells))}"` : ''}>${unit(n)}</span></div>`).join('')}
             <div class="small text-muted mt-1">${d[s].partners.length} partnera ukupno</div></div>`;
     });

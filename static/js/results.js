@@ -830,8 +830,13 @@ function renderStationWinnerChart(elections) {
     // Multi-line labels: date, election type, winner name (truncated)
     const labels = winners.map(w => {
         const lines = w.label.split('\n');
-        const shortName = w.name.length > 18 ? w.name.substring(0, 16) + '...' : w.name;
-        lines.push(shortName);
+        // Whole name, wrapped into lines of about 18 characters.
+        let line = '';
+        for (const word of w.name.split(/\s+/)) {
+            if (line && (line + ' ' + word).length > 18) { lines.push(line); line = word; }
+            else line = line ? line + ' ' + word : word;
+        }
+        if (line) lines.push(line);
         return lines;
     });
     const pctValues = winners.map(w => w.votePct);
@@ -1077,7 +1082,7 @@ function buildBarChart(idx) {
     chartArea.innerHTML = items.map((it, i) => {
         const pct = maxVotes > 0 ? (it.votes / maxVotes) * 100 : 0;
         const votePct = data.validBallots > 0 ? (it.votes / data.validBallots) * 100 : 0;
-        const displayName = it.name.length > 40 ? it.name.substring(0, 37) + '...' : it.name;
+        const displayName = it.name;
         const isMerged = it.origNames && it.origNames.length > 1;
 
         // Make the label a clickable jump to the politician page when this

@@ -164,7 +164,7 @@ function renderPrediction() {
     const swatch = key => `<span class="pred-swatch" style="background:${_saPred.colors[key]}"></span>`;
     document.getElementById('predRows').innerHTML = _saPred.groups.map((g, i) => `<tr>
             <td>${check(g.key)}</td>
-            <td title="${escapeHtml(g.key)}">${swatch(g.key)}${escapeHtml(g.label.length > 40 ? g.label.slice(0, 38) + '…' : g.label)}</td>
+            <td title="${escapeHtml(g.key)}">${swatch(g.key)}${escapeHtml(g.label)}</td>
             <td class="text-end text-muted">${predPct(g.base)}</td>
             <td class="text-end"><input type="number" class="form-control form-control-sm" min="0" max="100" step="0.1"
                 value="${g.pred}" data-pred-idx="${i}" aria-label="Predikcija za ${escapeHtml(g.label)} u postocima"></td>

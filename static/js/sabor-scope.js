@@ -375,7 +375,7 @@ function renderActualSaborResults(seatsData, opts) {
         <div class="d-flex flex-column gap-1 align-items-stretch mx-auto" style="max-width:520px;">
             ${legendParties.map(p => `<div class="d-flex align-items-center gap-1" style="font-size:0.82rem; padding:4px 8px; border-radius:6px;" title="${p.name}">
                 <span style="width:14px;height:14px;border-radius:50%;background:${partyColors[p.name]};display:inline-block;flex-shrink:0;border:1px solid rgba(0,0,0,0.15);"></span>
-                <span class="fw-semibold">${p.name.length > 35 ? p.name.substring(0, 32) + '...' : p.name}</span>
+                <span class="fw-semibold">${p.name}</span>
                 <span class="text-muted">(${p.seats})</span>
             </div>`).join('')}
         </div>`;
@@ -810,7 +810,7 @@ function renderSAHemicycle(parties, totalAllocated) {
     positions.forEach((pos, i) => {
         const seat = seats[i];
         if (!seat) return;
-        const shortParty = seat.party.length > 50 ? seat.party.substring(0, 47) + '...' : seat.party;
+        const shortParty = seat.party;
         dots += `<circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="${dotR}" fill="${seat.color}" stroke="white" stroke-width="1.5" style="cursor:pointer;">
             <title>${shortParty} (${parties.find(p => p.name === seat.party)?.seats || 0} mandata)</title>
         </circle>`;
@@ -842,7 +842,7 @@ function renderSAHemicycle(parties, totalAllocated) {
     const legendItems = legendParties.map(p => {
         const labelParts = mergedLabels[p.name] && mergedLabels[p.name].length > 0 ? mergedLabels[p.name] : [p.name];
         const fullLabel = labelParts.join(' + ');
-        const shortName = fullLabel.length > 90 ? fullLabel.substring(0, 87) + '...' : fullLabel;
+        const shortName = fullLabel;
         const delta = jumpers[p.name] || 0;
         const deltaLabel = delta > 0 ? ` <span class="text-success fw-bold">+${delta}</span>` : delta < 0 ? ` <span class="text-danger fw-bold">${delta}</span>` : '';
         const isSource = jumperSource === p.name;
@@ -882,7 +882,7 @@ function renderSAHemicycle(parties, totalAllocated) {
     if (jumpersActive && !jumperSource) {
         jumperHint = `<div class="text-warning text-center mt-1" style="font-size:0.78rem;"><i class="bi bi-info-circle me-1"></i>Klikni <i class="bi bi-dash-lg"></i> na stranci od koje želiš oduzeti mandat</div>`;
     } else if (jumpersActive && jumperSource) {
-        const shortSrc = jumperSource.length > 30 ? jumperSource.substring(0, 27) + '...' : jumperSource;
+        const shortSrc = jumperSource;
         jumperHint = `<div class="text-success text-center mt-1" style="font-size:0.78rem;"><i class="bi bi-info-circle me-1"></i>Klikni <i class="bi bi-plus-lg"></i> na stranci kojoj želiš dodati mandat od <strong>${shortSrc}</strong></div>`;
     }
 

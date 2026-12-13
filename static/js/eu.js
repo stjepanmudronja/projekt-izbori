@@ -811,7 +811,7 @@ function renderEuView(slot) {
         // Build merge label "PARTY A + PARTY B + ..."
         const memberLabels = (mergedLabels[p.name] || [p.name]);
         const fullLabel = memberLabels.join(' + ');
-        const shortName = fullLabel.length > 50 ? fullLabel.substring(0, 47) + '…' : fullLabel;
+        const shortName = fullLabel;
         return `<div class="eu-legend-item d-flex align-items-center gap-2"
              draggable="true" data-party="${escapeHtml(p.name)}"
              style="font-size:0.85rem; padding:3px 6px; ${dim} cursor:grab; border:2px solid transparent; border-radius:6px; transition:all 0.15s;"
@@ -1159,10 +1159,7 @@ function renderHemicycleLegend() {
 
     const legendItems = orderedLeaders.map(leader => {
         const g = groups[leader];
-        const label = g.names.length > 1
-            ? g.names.map(n => n.length > 25 ? n.substring(0, 22) + '...' : n).join(' + ')
-            : (leader.length > 35 ? leader.substring(0, 32) + '...' : leader);
-        const displayLabel = label.length > 60 ? label.substring(0, 57) + '...' : label;
+        const displayLabel = g.names.length > 1 ? g.names.join(' + ') : leader;
         return `<div class="hemi-legend-item d-flex align-items-center gap-1"
                      draggable="true"
                      data-party="${leader}"

@@ -189,7 +189,7 @@ function renderRules() {
     const check = k => `<input class="form-check-input" type="checkbox" data-sr-coal="${escapeHtml(k)}" ${_saRules.coalition.has(k) ? 'checked' : ''} aria-label="U koaliciji: ${escapeHtml(labelOf(k))}">`;
     document.getElementById('srRows').innerHTML = keys.map(k => `<tr>
             <td>${check(k)}</td>
-            <td title="${escapeHtml(k === SR_MINORITIES ? 'XII. izborna jedinica' : k)}">${swatch(k)}${escapeHtml(labelOf(k).length > 40 ? labelOf(k).slice(0, 38) + '…' : labelOf(k))}</td>
+            <td title="${escapeHtml(k === SR_MINORITIES ? 'XII. izborna jedinica' : k)}">${swatch(k)}${escapeHtml(labelOf(k))}</td>
             <td class="text-end text-muted">${k === SR_MINORITIES ? 'XII.' : predPct(share(k))}</td>
             <td class="text-end">${real.seats[k] || 0}</td>
             <td class="text-end"><b>${now.seats[k] || 0}</b></td>
