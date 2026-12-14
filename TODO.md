@@ -20,3 +20,26 @@ Ideje za nove stranice i proširenja. Kad je nešto gotovo, makni ga odavde (ili
     - Sabor: koliko je zastupnika iz jednog saziva ponovno izabrano u sljedećem, po strankama i izbornim jedinicama;
     - Europski parlament: ponovno izabrani zastupnici;
     - spoj s "bez protukandidata": koliko je ponovnih izbora bilo bez ikakvog protukandidata.
+
+## Podaci koji nedostaju (najvrjednije)
+
+- [ ] **Kandidati na listama za vijeća i skupštine 2013.-2025.** Sada su spremljene samo liste. Ako DIP-ove datoteke imaju kandidate, tisuće lokalnih političara ušle bi u pretragu, Prelaske, Žene u politici i Najvjernije. Vjerojatno najveći pojedinačni dobitak.
+- [ ] **Sabor 2000.: izborne jedinice XI. i XII. i izabrani zastupnici.** Sada je 140 od 151 mandata, bez imena. Popis zastupnika tog saziva (`set_sabor_members --year 2000`, kao 2003./2007./2011.) popunio bi mandate i stranke na stranicama političara.
+- [ ] **Kandidati na saborskim listama 2003.-2011.** Sada ih ima samo XII. jedinica. Izvor bi mogle biti Narodne novine ili PDF-ovi iz DIP-ove arhive.
+- [ ] **Predsjednički 1992. i 1997. ispod državne razine.** Rezultati po županiji ili općini stavili bi ih na karte i stranice izlaznosti.
+
+## Kvaliteta podataka
+
+- [ ] **Osobe koje čekaju tvoju odluku**: tri para s dodanim prezimenom (Marija Brajdić Vuković, Ana-Marija Barnjak Lovrić, Ivana Ocvirek Orlić) i veza za Jozu Radoša (rođ. 1956.). Pokreni `python manage.py review_persons`, odluči, pa `--apply`.
+- [ ] **Vukovarsko-srijemska 1997.** U skenu nedostaju dvije stranice (Vinkovci). Druga kopija izvješća zatvorila bi tu rupu.
+
+## Nove mogućnosti
+
+- [ ] **Referendumi** (1991. neovisnost, 2013. brak) kao nova vrsta izbora.
+- [ ] **Prijevremeni lokalni izbori.** Sada je zabilježeno samo ponavljanje u Kraljevcu na Sutli 2021.
+- [ ] **Stranica za usporedbu stranaka ili političara**, na temelju Snage stranaka i stranica političara.
+- [ ] **Slike za dijeljenje po rezultatu.** `tools/build_social_images.py` već postoji.
+
+## Održavanje
+
+- [ ] **Skratiti CLAUDE.md.** Ima oko 190 KB i svaka sesija ga cijelog učitava. Detalje po područjima premjestiti u `docs/`, a CLAUDE.md ostaviti kao kazalo: sesije bi bile brže i jeftinije.
