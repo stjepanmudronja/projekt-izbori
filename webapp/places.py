@@ -15,6 +15,7 @@ from webapp.models import (
     Election,
     ElectionRound,
     ElectionType,
+    ElectoralDistrict,
     ElectoralList,
     ListHolder,
     ListResult,
@@ -442,6 +443,8 @@ def _place_profile(muni_id):
             db.func.sum(TurnoutData.ballots_cast + TurnoutData.minority_cast).label('cast'),
             db.func.sum(TurnoutData.valid_ballots + TurnoutData.minority_valid).label('valid'),
             db.func.sum(TurnoutData.minority_cast).label('minority_cast'),
+            db.func.sum(TurnoutData.minority_valid).label('minority_valid'),
+            db.func.sum(TurnoutData.minority_registered).label('minority_registered'),
         )
         .join(ElectionRound, TurnoutData.election_round_id == ElectionRound.id)
         .join(Election, ElectionRound.election_id == Election.id)
@@ -477,12 +480,22 @@ def _place_profile(muni_id):
             .group_by(ElectoralList.election_round_id, Person.id, Person.first_name, Person.last_name)):
         cands_by_round.setdefault(rid, []).append(
             type('C', (), {'id': pid, 'first_name': first, 'last_name': last, 'votes': votes}))
+    # The Sabor's minority ballot (districts 121+) is a second ballot whose
+    # voters mark up to three names: its votes are not comparable with the
+    # general lists', so the town's first place is read off the general one.
+    minority_lists = (
+        db.session.query(ElectoralList.id)
+        .join(ElectoralDistrict, ElectoralDistrict.id == ElectoralList.district_id)
+        .join(Election, Election.id == ElectoralDistrict.election_id)
+        .join(ElectionType, ElectionType.id == Election.election_type_id)
+        .filter(ElectionType.slug == 'sabor', ElectoralDistrict.number >= 121))
     for rid, name, votes in (
             db.session.query(ElectoralList.election_round_id, ElectoralList.name, db.func.sum(ListResult.votes))
             .select_from(ListResult)
             .join(ElectoralList, ElectoralList.id == ListResult.electoral_list_id)
             .filter(ListResult.polling_station_id.in_(station_ids),
-                    ElectoralList.election_round_id.in_(round_ids))
+                    ElectoralList.election_round_id.in_(round_ids),
+                    ~ElectoralList.id.in_(minority_lists))
             .group_by(ElectoralList.election_round_id, ElectoralList.name)):
         lists_by_round.setdefault(rid, []).append(type('L', (), {'name': name, 'votes': votes}))
     round_objs = {er.id: er for er in ElectionRound.query.filter(ElectionRound.id.in_(round_ids))}
@@ -494,7 +507,15 @@ def _place_profile(muni_id):
         cands = sorted(cands_by_round.get(er.id, []), key=lambda c: -int(c.votes or 0))[:3]
         lists = sorted(lists_by_round.get(er.id, []), key=lambda l: -int(l.votes or 0))[:3]
         valid = int(td.valid or 0)
-        share = lambda v: round(int(v or 0) / valid * 100, 1) if valid else None
+        # Shares of the general ballot: the minority ballot's lists are left out above.
+        general_valid = valid - int(td.minority_valid or 0)
+        share = lambda v: round(int(v or 0) / general_valid * 100, 1) if general_valid else None
+        registered, cast = int(td.registered or 0), int(td.cast or 0)
+        # From 2020 DIP prints no electorate for the minority ballot, and in
+        # some towns its voters are not in the printed one (Ervenik 2020: 383
+        # of 412 voters on the minority ballot, 317 registered). More voters
+        # than registered means the electorate is incomplete: no turnout.
+        turnout_unknown = bool(td.minority_cast) and not td.minority_registered and cast > registered
         exec_race = etype.name in PLACE_EXEC_TYPES
         # A head-to-head race is won by a person; a list race by a list.
         if cands and (exec_race or etype.slug in ('presidential',) or not lists or etype.name in SABOR_1990_TYPE_NAMES):
@@ -509,8 +530,9 @@ def _place_profile(muni_id):
         elections.append({
             'election_type': etype.name, 'slug': etype.slug, 'year': election.year,
             'date': round_date_iso(er, election), 'round': er.round_number,
-            'registered': int(td.registered or 0), 'cast': int(td.cast or 0), 'valid': valid,
-            'turnout_pct': round(int(td.cast or 0) / int(td.registered) * 100, 1) if td.registered else None,
+            'registered': registered, 'cast': cast, 'valid': valid,
+            'turnout_pct': round(cast / registered * 100, 1) if registered and not turnout_unknown else None,
+            'turnout_unknown': turnout_unknown,
             'minority_cast': int(td.minority_cast or 0),
             'winner': winner,
             'lists': [{'name': l.name, 'votes': int(l.votes or 0), 'share': share(l.votes),
