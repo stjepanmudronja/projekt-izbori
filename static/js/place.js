@@ -10,6 +10,10 @@ let _placeInit = false;
 function minorityMark(n) {
     return n ? ` <span class="text-muted" title="Uključeno ${n.toLocaleString('hr-HR')} birača koji su glasovali na listiću za manjinske zastupnike (XII. izborna jedinica); službena izlaznost DIP-a njih ne broji. Od 2020. DIP-ov broj upisanih birača ne sadrži one koji su glasovali na manjinskom listiću, pa su ovdje dodani i broju upisanih.">*</span>` : '';
 }
+// A turnout the source prints but that cannot be right (TURNOUT_NOTES).
+function turnoutNoteMark(note) {
+    return note ? ` <i class="bi bi-exclamation-triangle-fill text-warning" title="${escapeHtml(note)}"></i>` : '';
+}
 function placePath(p) {
     return p ? `/mjesto/${p.id}-${urlSlug(p.name)}` : '/mjesto';
 }
@@ -132,7 +136,7 @@ function renderPlace(d) {
             <td>${c.year}.</td>
             <td>${a ? `${escapeHtml(a.name)} <span class="text-muted small">${pct(a.share)}</span>` : ''}${a && a.holder ? `<div class="small text-muted">nositelj: ${personLinkHtml(a.holder.name, a.holder.person_id)}</div>` : ''}</td>
             <td class="small">${b ? `${escapeHtml(b.name)} <span class="text-muted">${pct(b.share)}</span>` : ''}</td>
-            <td class="text-end">${pct(c.turnout_pct)}</td>
+            <td class="text-end">${pct(c.turnout_pct)}${turnoutNoteMark(c.turnout_note)}</td>
         </tr>`;
     }).join('');
     const councils = d.councils.length ? `
@@ -149,7 +153,7 @@ function renderPlace(d) {
             <td class="small">${escapeHtml(e.election_type)}${e.round > 1 ? ` <span class="badge bg-warning text-dark">${e.round}. krug</span>` : ''}</td>
             <td class="small">${who(e.winner)}</td>
             <td class="text-end small">${e.winner ? pct(e.winner.share) : ''}</td>
-            <td class="text-end small">${e.turnout_unknown ? `<span class="text-muted" title="Prema objavljenim podacima glasovalo je ${e.cast.toLocaleString('hr-HR')} birača, a upisano ih je samo ${e.registered.toLocaleString('hr-HR')}, pa se izlaznost ne može izračunati.">nepoznata <i class="bi bi-info-circle"></i></span>` : pct(e.turnout_pct) + minorityMark(e.minority_cast)}</td>
+            <td class="text-end small">${e.turnout_unknown ? `<span class="text-muted" title="Prema objavljenim podacima glasovalo je ${e.cast.toLocaleString('hr-HR')} birača, a upisano ih je samo ${e.registered.toLocaleString('hr-HR')}, pa se izlaznost ne može izračunati.">nepoznata <i class="bi bi-info-circle"></i></span>` : pct(e.turnout_pct) + minorityMark(e.minority_cast) + turnoutNoteMark(e.turnout_note)}</td>
         </tr>`).join('');
     const all = `
         <details class="card result-card p-3 mb-3">

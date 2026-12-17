@@ -34,6 +34,16 @@ from webapp.common import (
 )
 
 
+
+# A turnout the source prints but that cannot be right, by (municipality
+# name, election type slug, year): shown as printed, with this note.
+TURNOUT_NOTES = {
+    ('VODNJAN - DIGNANO', 'local_municipal_council', 1997):
+        'Izvješće DIP-a za 1997. navodi 6.803 upisana birača i 6.803 glasača, odnosno izlaznost '
+        '100,00 %. To je gotovo sigurno pogreška u izvješću: Vodnjan je 1993. imao 6.032 upisana '
+        'i 73 % izlaznosti, a 2000. oko 75 %. Broj je prikazan kako je tiskan; točan broj glasača nije poznat.',
+}
+
 @app.route('/api/station/<int:station_id>')
 def station_detail(station_id):
     station = PollingStation.query.get_or_404(station_id)
@@ -533,6 +543,7 @@ def _place_profile(muni_id):
             'registered': registered, 'cast': cast, 'valid': valid,
             'turnout_pct': round(cast / registered * 100, 1) if registered and not turnout_unknown else None,
             'turnout_unknown': turnout_unknown,
+            'turnout_note': TURNOUT_NOTES.get((muni.name, etype.slug, election.year)),
             'minority_cast': int(td.minority_cast or 0),
             'winner': winner,
             'lists': [{'name': l.name, 'votes': int(l.votes or 0), 'share': share(l.votes),
