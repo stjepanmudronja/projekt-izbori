@@ -47,6 +47,18 @@
     </ul>
 
     <div class="sidebar-section">
+        <div class="sidebar-section-title">Aktualno</div>
+        <ul class="sidebar-nav">
+            <li><a href="#" data-module="now-situation">
+                <i class="bi bi-broadcast"></i> Politička situacija
+            </a></li>
+            <li><a href="#" data-module="now-sabor">
+                <i class="bi bi-bank2"></i> Sabor danas
+            </a></li>
+        </ul>
+    </div>
+
+    <div class="sidebar-section">
         <div class="sidebar-section-title">Izbori</div>
         <ul class="sidebar-nav">
             <li><a href="#" data-module="results-predsjednicki">
@@ -1291,6 +1303,91 @@
             </div>
         </div>
 
+        <!-- Politička situacija: the governing majority and a vote calculator (sabor-now.js) -->
+        <div id="module-now-situation" class="module-panel">
+            <div class="card search-card p-3 mb-3">
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Ima li Vlada većinu u Saboru i što bi je srušilo? Svako mjesto u Saboru prikazano je kako bi zastupnik glasovao o povjerenju Vladi. Odaberi scenarij ili klikni klub, zastupnika ili mjesto da promijeniš glas; zvjezdicom su označeni zastupnici o kojima ishod može ovisiti. Ispod su događaji koji su doveli do današnjeg stanja, s izvorima.</p>
+                <div class="d-flex flex-wrap gap-2" id="psScenarios"></div>
+            </div>
+            <div class="spinner-wrapper" id="psSpinner"><div class="spinner-border text-primary"></div></div>
+            <div id="psArea" style="display:none;">
+                <div class="row g-3 mb-3" id="psTiles"></div>
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-7"><div class="card p-3 h-100">
+                        <h6 class="fw-bold mb-1">Sabor po glasu o Vladi</h6>
+                        <div class="small text-muted mb-2"><span class="sn-dot" style="background:#1f7a4d"></span> za Vladu <span class="sn-dot ms-2" style="background:#b0b7c3"></span> suzdržan <span class="sn-dot ms-2" style="background:#c62828"></span> protiv <span class="sn-dot ms-2" style="background:#fff;border:2px solid #f2a900"></span> ključni zastupnik</div>
+                        <div id="psHemi"></div>
+                    </div></div>
+                    <div class="col-lg-5"><div class="card p-3 h-100">
+                        <h6 class="fw-bold mb-2">Događaji</h6>
+                        <div id="psEvents"></div>
+                    </div></div>
+                </div>
+                <div class="card p-3 mb-3">
+                    <h6 class="fw-bold mb-2">Klubovi zastupnika</h6>
+                    <div id="psClubs"></div>
+                </div>
+                <div class="small text-muted" style="font-size:0.78rem;" id="psMethod"></div>
+            </div>
+        </div>
+
+        <!-- Sabor danas: the current saziv from sabor.hr (sabor-now.js) -->
+        <div id="module-now-sabor" class="module-panel">
+            <div class="card search-card p-3 mb-3">
+                <p class="text-muted mb-0" style="font-size:0.88rem;">Tko danas sjedi u Saboru: svi zastupnici 11. saziva s klubom, strankom i statusom mandata, prema stranicama Hrvatskog sabora, provjereno jednom tjedno. Klikni klub ili mjesto za njegove zastupnike. Vidi tko je promijenio klub, čiji je mandat u mirovanju i tko ga zamjenjuje te što se promijenilo od prošle provjere.</p>
+            </div>
+            <div class="spinner-wrapper" id="sdSpinner"><div class="spinner-border text-primary"></div></div>
+            <div id="sdArea" style="display:none;">
+                <div class="row g-3 mb-3" id="sdTiles"></div>
+                <div class="card p-3 mb-3">
+                    <h6 class="fw-bold mb-2">Klubovi zastupnika</h6>
+                    <div class="row g-3 align-items-center">
+                        <div class="col-lg-7"><div id="sdHemi"></div></div>
+                        <div class="col-lg-5"><div id="sdLegend" class="sd-legend"></div></div>
+                    </div>
+                </div>
+                <div class="card p-3 mb-3">
+                    <h6 class="fw-bold mb-2">Promijenili klub od izbora 2024.</h6>
+                    <div class="table-responsive"><table class="table table-sm align-middle mb-0 small">
+                        <thead><tr><th>Zastupnik</th><th>Sada</th><th>Prije u klubu</th><th>Izabran(a) na listi</th></tr></thead>
+                        <tbody id="sdSwitchers"></tbody></table></div>
+                </div>
+                <div class="card p-3 mb-3">
+                    <h6 class="fw-bold mb-2">Promjene po provjerama</h6>
+                    <div class="table-responsive"><table class="table table-sm align-middle mb-0 small">
+                        <thead><tr><th>Uočeno</th><th>Zastupnik</th><th>Što</th><th>Prije</th><th>Sada</th></tr></thead>
+                        <tbody id="sdChanges"></tbody></table></div>
+                </div>
+                <div class="card p-3 mb-3" id="sdTableCard">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <h6 class="fw-bold mb-0 me-auto">Svi zastupnici <span class="text-muted fw-normal small" id="sdCount"></span> <span id="sdClubBadge"></span></h6>
+                        <input type="search" class="form-control form-control-sm" style="width:auto;" id="sdSearch" placeholder="Ime, stranka, klub…" aria-label="Traži zastupnika">
+                        <select class="form-select form-select-sm" style="width:auto;" id="sdStatus" aria-label="Status mandata">
+                            <option value="aktivan">Aktivni</option><option value="mirovanje">U mirovanju</option><option value="zavrsen">Završen mandat</option><option value="">Svi</option>
+                        </select>
+                    </div>
+                    <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small">
+                        <thead><tr><th>Zastupnik</th><th>Stranka</th><th>Klub</th><th>Izborna jedinica</th><th>Status</th></tr></thead>
+                        <tbody id="sdRows"></tbody></table></div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-xl-6"><div class="card p-3 h-100">
+                        <h6 class="fw-bold mb-2">Mandat u mirovanju</h6>
+                        <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small">
+                            <thead><tr><th>Zastupnik</th><th>Stranka</th><th>Zamjenik</th><th>Napomena</th></tr></thead>
+                            <tbody id="sdDormant"></tbody></table></div>
+                    </div></div>
+                    <div class="col-xl-6"><div class="card p-3 h-100">
+                        <h6 class="fw-bold mb-2">Završen mandat</h6>
+                        <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small">
+                            <thead><tr><th>Zastupnik</th><th>Stranka</th><th>Kraj</th><th>Napomena</th></tr></thead>
+                            <tbody id="sdEnded"></tbody></table></div>
+                    </div></div>
+                </div>
+                <div class="small text-muted" style="font-size:0.78rem;" id="sdMethod"></div>
+            </div>
+        </div>
+
         <!-- Manjinski zastupnici: the Sabor's minority seats (minorities.js) -->
         <div id="module-analytics-minorities" class="module-panel">
             <div class="card search-card p-3 mb-3">
@@ -1554,6 +1651,7 @@
 <script src="{{ asset('js/coalitions.js') }}"></script>
 <script src="{{ asset('js/turnout-change.js') }}"></script>
 <script src="{{ asset('js/minorities.js') }}"></script>
+<script src="{{ asset('js/sabor-now.js') }}"></script>
 <script src="{{ asset('js/coverage.js') }}"></script>
 <script src="{{ asset('js/place.js') }}"></script>
 <script src="{{ asset('js/router.js') }}"></script>

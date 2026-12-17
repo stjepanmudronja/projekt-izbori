@@ -898,6 +898,44 @@ class Minorities(unittest.TestCase):
         self.assertEqual(client.get('/api/analytics/manjine/x/2024/mjesta').status_code, 404)
 
 
+class SaborToday(unittest.TestCase):
+    """Sabor danas and Politička situacija: the roster from sabor.hr
+    (sync_sabor) and the curated majority. Figures change week to week, so
+    these check that the parts add up, not exact counts."""
+
+    def test_roster_adds_up(self):
+        d = get('/api/sabor-danas')
+        active = [m for m in d['members'] if m['status'] == 'aktivan']
+        self.assertTrue(140 <= len(active) <= 151, len(active))
+        self.assertEqual(sum(c['count'] for c in d['clubs']), len(active))
+        self.assertEqual(sum(d['counts'].values()), len(d['members']))
+        self.assertTrue(all(m['last_name'] and m['slug'].endswith('-11-saziv') for m in d['members']))
+        # A minority MP in two clubs counts under the other one.
+        pupovac = next(m for m in d['members'] if m['slug'].startswith('pupovac-milorad'))
+        self.assertEqual(pupovac['club'], 'Klub zastupnika Samostalne demokratske srpske stranke')
+        self.assertIsNotNone(d['sync']['last'])
+        # Nearly every MP is found among the politicians.
+        linked = sum(1 for m in d['members'] if m['person_id'])
+        self.assertGreater(linked, 0.95 * len(d['members']))
+
+    def test_situation_curation_matches_the_roster(self):
+        from webapp.sabor_now import SITUATION
+        d = get('/api/politicka-situacija')
+        slugs = {m['slug'] for m in d['members']}
+        clubs = {m['club'] for m in d['members']}
+        for slug in list(SITUATION['member_bloc']) + list(SITUATION['key_members']):
+            with self.subTest(slug=slug):
+                self.assertIn(slug, slugs)       # a curated MP who left would be silently ignored
+        for club in SITUATION['club_bloc']:
+            self.assertIn(club, clubs)
+        for sc in SITUATION['scenarios']:
+            for key in sc['set']:
+                if key.startswith('club:'):
+                    self.assertIn(key[5:], clubs)
+        self.assertEqual(sum(d['blocs'].values()), d['active'])
+        self.assertGreaterEqual(d['blocs']['vecina'] + d['blocs'].get('neodredeno', 0), d['majority'])
+
+
 class Warmup(unittest.TestCase):
     def test_every_warmed_url_answers(self):
         from webapp.home import WARM_URLS

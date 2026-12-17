@@ -27,6 +27,8 @@ const moduleTitles = {
     'analytics-coalitions': '<i class="bi bi-diagram-3 me-2"></i>Koalicije',
     'analytics-turnout-change': '<i class="bi bi-arrow-down-up me-2"></i>Promjena izlaznosti',
     'analytics-minorities': '<i class="bi bi-translate me-2"></i>Manjinski zastupnici',
+    'now-situation': '<i class="bi bi-broadcast me-2"></i>Politička situacija',
+    'now-sabor': '<i class="bi bi-bank2 me-2"></i>Sabor danas',
     'analytics-coverage': '<i class="bi bi-grid-3x3-gap me-2"></i>Pokrivenost podataka',
     parties: '<i class="bi bi-flag me-2"></i>Stranke',
 };
@@ -57,6 +59,8 @@ const MODULE_SLUGS = {
     'analytics-coalitions': 'koalicije',
     'analytics-turnout-change': 'promjena-izlaznosti',
     'analytics-minorities': 'manjinski-zastupnici',
+    'now-situation': 'politicka-situacija',
+    'now-sabor': 'sabor-danas',
     'analytics-coverage': 'pokrivenost-podataka',
 };
 const SLUG_TO_MODULE = Object.fromEntries(Object.entries(MODULE_SLUGS).map(([k, v]) => [v, k]));
@@ -133,6 +137,8 @@ function activateModule(mod, opts) {
     if (mod === 'analytics-coalitions') initCoalitions();
     if (mod === 'analytics-turnout-change') initTurnoutChange();
     if (mod === 'analytics-minorities') initMinorities();
+    if (mod === 'now-situation') initSituation();
+    if (mod === 'now-sabor') initSaborToday();
     if (mod === 'analytics-coverage') initCoverage();
     if (mod === 'parties') initPartiesModule();
     if (mod === 'sabor-analysis') initSaborAnalysis();

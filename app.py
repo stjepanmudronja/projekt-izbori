@@ -11,15 +11,17 @@ import threading
 from webapp.core import app, db  # noqa: F401  (`from app import app, db`)
 from webapp import (  # noqa: F401  (importing registers each area's routes)
     pages, people, places, home, municipality_map, parties,
-    national, sabor, sabor_history, lokalni, turnout, women, incumbency, switchers, coverage, search, coalitions, turnout_change, minorities,
+    national, sabor, sabor_history, lokalni, turnout, women, incumbency, switchers, coverage, search, coalitions, turnout_change, minorities, sabor_now,
 )
 from webapp.models import *  # noqa: F401,F403  (models for ad-hoc scripts)
 from webapp.pages import SPA_ROUTES  # noqa: F401
 from webapp.home import HOME_PUBLIC_FIGURES, _warm_home_cache  # noqa: F401
+from webapp.sabor_now import start_sync_scheduler
 
 
 if __name__ == '__main__':
     # Under the debug reloader only the child process serves requests.
     if os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
         threading.Thread(target=_warm_home_cache, daemon=True).start()
+        start_sync_scheduler()  # weekly sabor.hr refresh (Sabor danas)
     app.run(debug=True, port=5001)
