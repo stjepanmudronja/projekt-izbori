@@ -990,6 +990,33 @@ class Unopposed(unittest.TestCase):
         self.assertEqual(len(d['ward_rows']), sum(x['unopposed'] for x in d['wards']))
 
 
+class IncumbencyParliament(unittest.TestCase):
+    """Ponovni izbor for the Sabor and the European Parliament."""
+
+    def test_pairs_add_up(self):
+        d = get('/api/analytics/incumbency/parlament')
+        sabor = {p['year']: p for p in d['sabor']['pairs']}
+        self.assertTrue(sabor[2000]['missing'] and sabor[2003]['missing'])   # 2000 has no names
+        for p in d['sabor']['pairs'] + d['eu']['pairs']:
+            if p.get('missing'):
+                continue
+            self.assertEqual(p['won'] + p['lost'] + p['did_not_run'] + p['not_reelected'], p['members'])
+            self.assertEqual(sum(r['members'] for r in p['by_party']), p['members'])
+            self.assertEqual(len(p['people']), p['members'])
+            self.assertEqual(p['elected'] - p['new'], p['won'])
+        self.assertEqual((sabor[2024]['members'], sabor[2024]['won']), (151, 77))
+        self.assertEqual(sabor[2011]['lost'], 0)                              # no candidates before 2015
+        self.assertEqual(sum(r['members'] for r in sabor[2024]['by_district']), 151)
+        self.assertEqual(d['sabor']['veterans'][0]['name'], 'FURIO RADIN')
+        self.assertEqual(len(d['sabor']['veterans'][0]['years']), 9)
+        self.assertEqual([p['year'] for p in d['eu']['pairs']], [2014, 2019, 2024])
+
+    def test_local_unopposed_reelections(self):
+        last = get('/api/analytics/incumbency')['per_year'][-1]['by_kind']['sve']
+        self.assertGreater(last['won_unopposed'], 100)
+        self.assertLessEqual(last['won_unopposed'], last['won'])
+
+
 class Warmup(unittest.TestCase):
     def test_every_warmed_url_answers(self):
         from webapp.home import WARM_URLS

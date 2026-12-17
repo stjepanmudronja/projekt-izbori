@@ -2,15 +2,6 @@
 
 Ideje za nove stranice i proširenja. Kad je nešto gotovo, makni ga odavde (ili označi [x]).
 
-## Analitika
-
-- [ ] **Ponovni izbor istog kandidata** (proširenje postojeće stranice)
-  - Što već postoji: stranica Ponovni izbor (`/ponovni-izbor`) za načelnike, gradonačelnike i župane 2009.-2025. Prikazuje tko je ponovno izabran, tko je izgubio, tko se nije kandidirao, tko je pobijedio na svim izborima, tijesne pobjede, županije i kartu općina.
-  - Moguća proširenja:
-    - Sabor: koliko je zastupnika iz jednog saziva ponovno izabrano u sljedećem, po strankama i izbornim jedinicama;
-    - Europski parlament: ponovno izabrani zastupnici;
-    - spoj s "bez protukandidata": koliko je ponovnih izbora bilo bez ikakvog protukandidata.
-
 ## Podaci koji nedostaju (najvrjednije)
 
 - [ ] **Kandidati na listama za vijeća i skupštine 2013.-2025.** Sada su spremljene samo liste. Ako DIP-ove datoteke imaju kandidate, tisuće lokalnih političara ušle bi u pretragu, Prelaske, Žene u politici i Najvjernije. Vjerojatno najveći pojedinačni dobitak.
@@ -32,7 +23,7 @@ Ideje za nove stranice i proširenja. Kad je nešto gotovo, makni ga odavde (ili
 
 ## Aktualno
 
-- [ ] **Potvrdi tko čini većinu od 79.** Iz klubova je sigurno 76; tri zastupnika DOMiNO-a označena su kao neodređena (`SITUATION` u `webapp/sabor_now.py`). Ažuriraj i događaje kad se nešto promijeni (npr. odluka DP-a o izlasku iz Vlade).
+- [ ] **Potvrdi tko čini većinu od 79.** Sigurno je 77 (nakon što je dodan Ante Babić); tri zastupnika DOMiNO-a označena su kao neodređena (`SITUATION` u `webapp/sabor_now.py`). Ažuriraj i događaje kad se nešto promijeni (npr. odluka DP-a o izlasku iz Vlade).
 - [ ] **Glasovanja iz Sabora.** Popis glasovanja po zastupniku (sabor.hr / edoc) pokazao bi tko stvarno glasuje s većinom, umjesto ručne procjene.
 
 ## Održavanje

@@ -116,7 +116,7 @@ def _incumbency():
     # Election by election: what happened to the incumbent.
     per_year, defeated, close = [], defaultdict(list), defaultdict(list)
     by_county, munis_out = {}, {}
-    new_counts = lambda: {'races': 0, 'won': 0, 'won_first_round': 0, 'lost': 0, 'did_not_run': 0}
+    new_counts = lambda: {'races': 0, 'won': 0, 'won_first_round': 0, 'won_unopposed': 0, 'lost': 0, 'did_not_run': 0}
     for prev, year in zip(years, years[1:]):
         counts = defaultdict(new_counts)
         county_counts = defaultdict(lambda: defaultdict(new_counts))
@@ -136,6 +136,9 @@ def _incumbency():
                     c['won'] += 1
                     if r['round'] == 1:
                         c['won_first_round'] += 1
+                    # Re-elected with nobody standing against them (Bez protukandidata).
+                    if len(r['first']) == 1:
+                        c['won_unopposed'] += 1
                 elif inc[1] in r['stood']:
                     c['lost'] += 1
                 else:

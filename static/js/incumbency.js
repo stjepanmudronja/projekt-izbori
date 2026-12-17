@@ -16,6 +16,7 @@ const incShare = v => v == null ? '–' : v.toLocaleString('hr-HR', { minimumFra
 async function initIncumbency() {
     if (_inc.ready) return;
     _inc.ready = true;
+    incParlSetup();
     const spinner = document.getElementById('incSpinner');
     spinner.classList.add('show');
     try {
@@ -23,7 +24,7 @@ async function initIncumbency() {
     } finally {
         spinner.classList.remove('show');
     }
-    document.getElementById('incArea').style.display = '';
+    if (_incp.scope === 'lokalno') document.getElementById('incArea').style.display = '';
     document.getElementById('incKind').addEventListener('click', e => {
         const b = e.target.closest('[data-inc-kind]');
         if (!b) return;
@@ -118,7 +119,7 @@ function incCountyCounts() {
     const out = {};
     Object.values(byCounty).forEach(per => Object.entries(per).forEach(([code, kinds]) => {
         Object.entries(kinds).forEach(([kind, c]) => {
-            const t = ((out[code] = out[code] || {})[kind] = out[code][kind] || { races: 0, won: 0, won_first_round: 0, lost: 0, did_not_run: 0 });
+            const t = ((out[code] = out[code] || {})[kind] = out[code][kind] || { races: 0, won: 0, won_first_round: 0, won_unopposed: 0, lost: 0, did_not_run: 0 });
             Object.keys(t).forEach(k => { t[k] += c[k]; });
         });
     }));
@@ -197,7 +198,7 @@ function renderIncClose() {
         `Oni na dužnosti koji su ponovno izabrani s manje od ${m} postotna boda prednosti pred drugim u odlučujućem krugu, najtješnje prvo.`;
 }
 
-const incCounts = y => y.by_kind[_inc.kind] || { races: 0, won: 0, won_first_round: 0, lost: 0, did_not_run: 0 };
+const incCounts = y => y.by_kind[_inc.kind] || { races: 0, won: 0, won_first_round: 0, won_unopposed: 0, lost: 0, did_not_run: 0 };
 
 function renderIncTiles() {
     const last = _inc.data.per_year[_inc.data.per_year.length - 1];
@@ -208,7 +209,7 @@ function renderIncTiles() {
     const tile = (title, big, sub, color) => `<div class="col-sm-6 col-xl-3"><div class="card p-3 h-100 inc-tile" style="border-left:4px solid ${color};">
         <div class="small text-muted">${title}</div><div class="fs-3 fw-bold">${big}</div><div class="small">${sub}</div></div></div>`;
     document.getElementById('incTiles').innerHTML =
-        tile(`Ponovno izabrani ${last.year}.`, incPct(c.won, c.won + c.lost), `${c.won} od ${c.won + c.lost} koji su se ponovno kandidirali`, INC_COLORS.won)
+        tile(`Ponovno izabrani ${last.year}.`, incPct(c.won, c.won + c.lost), `${c.won} od ${c.won + c.lost} koji su se ponovno kandidirali${c.won_unopposed ? `; ${c.won_unopposed} bez protukandidata` : ''}`, INC_COLORS.won)
         + tile(`Izgubili na dužnosti ${last.year}.`, String(c.lost), `od ${c.races} mjesta`, INC_COLORS.lost)
         + tile(`Nisu se kandidirali ${last.year}.`, incPct(c.did_not_run, c.races), `${c.did_not_run} od ${c.races} mjesta`, INC_COLORS.did_not_run)
         + tile(`Na dužnosti od ${_inc.data.years[0]}.`, String(longest), `od ${all} — pobijedili na svih ${_inc.data.years.length} izbora`, '#3b5bdb');
@@ -239,7 +240,7 @@ function renderIncChart() {
                         },
                         footer: items => {
                             const c = items[0].dataset.counts[items[0].dataIndex];
-                            return `Od onih koji su se kandidirali pobijedilo ${incPct(c.won, c.won + c.lost)}, u prvom krugu ${c.won_first_round}.`;
+                            return `Od onih koji su se kandidirali pobijedilo ${incPct(c.won, c.won + c.lost)}, u prvom krugu ${c.won_first_round}, bez protukandidata ${c.won_unopposed}.`;
                         },
                     },
                 },

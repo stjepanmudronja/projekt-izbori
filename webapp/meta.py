@@ -29,7 +29,7 @@ PAGE_META = {
     'karta': ('Karta općina', 'Karta svih hrvatskih općina i gradova: pobjednici, izlaznost i snaga stranaka na svakim izborima.'),
     'snaga-stranaka': ('Snaga stranaka kroz vrijeme', 'Udio glasova svake stranke na izborima za Sabor, Europski parlament, vijeća i skupštine kroz godine.'),
     'zene-u-politici': ('Žene u politici', 'Koliko je žena među kandidatima i izabranima na hrvatskim izborima: Sabor, Europski parlament, predsjednik, gradonačelnici i župani, po godinama i strankama.'),
-    'ponovni-izbor': ('Ponovni izbor', 'Dobivaju li načelnici, gradonačelnici i župani ponovno izbore? Svi lokalni izbori od 2009.: tko je ponovno izabran, tko je izgubio i tko je na dužnosti od 2009.'),
+    'ponovni-izbor': ('Ponovni izbor', 'Tko biva ponovno izabran? Načelnici, gradonačelnici i župani od 2009., zastupnici u Saboru od 1990. i u Europskom parlamentu od 2013.: tko je ponovno izabran, tko je izgubio, tko se nije kandidirao i tko je izabran najviše puta.'),
     'prelasci': ('Prelasci između stranaka', 'Političari koji su na izborima za Sabor, Europski parlament, načelnika, gradonačelnika ili župana nastupili za jednu stranku, a zatim za drugu: tko je prešao, iz koje stranke u koju i kada.'),
     'najvjerniji': ('Najvjerniji stranci', 'Političari s najduljim nastupima za istu stranku na izborima za Sabor, Europski parlament, načelnika, gradonačelnika i župana: tko je stranci vjeran desetljećima, a tko je otišao.'),
     'koalicije': ('Koalicije', 'Koje su stranke nastupale zajedno na izborima za Sabor, Europski parlament, Županijski dom i lokalna vijeća od 1990.: partneri svake stranke kroz vrijeme i najčešći parovi.'),

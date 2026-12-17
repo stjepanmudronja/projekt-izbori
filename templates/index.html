@@ -1521,8 +1521,13 @@
         <!-- Incumbency: do načelnici, gradonačelnici and župani win again? -->
         <div id="module-analytics-incumbency" class="module-panel">
             <div class="card search-card p-3 mb-3">
-                <p class="text-muted mb-3" style="font-size:0.88rem;">Dobivaju li načelnici, gradonačelnici i župani ponovno izbore? Od 2009. biraju se izravno, pa za svake izbore znamo je li se onaj tko je pobijedio prošli put ponovno kandidirao u istom mjestu i je li opet pobijedio. Karta i tablica pokazuju to po županijama (klik na županiju suzi popise na nju), a ispod su tijesne pobjede, oni koji su izgubili na dužnosti i oni koji su na dužnosti od 2009.</p>
-                <div class="btn-group flex-wrap" role="group" id="incKind">
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Tko biva ponovno izabran? <b>Lokalno</b>: načelnici, gradonačelnici i župani biraju se izravno od 2009., pa za svake izbore znamo je li se onaj tko je pobijedio prošli put ponovno kandidirao u istom mjestu, je li opet pobijedio i je li pritom bio bez protukandidata. Karta i tablica pokazuju to po županijama (klik na županiju suzi popise na nju), a ispod su tijesne pobjede, oni koji su izgubili na dužnosti i oni koji su na dužnosti od 2009. <b>Sabor</b> i <b>Europski parlament</b>: koliko je izabranih na jednim izborima izabrano i na sljedećima, po strankama i izbornim jedinicama, tko se kandidirao pa izgubio, a tko nije, te tko je izabran najviše puta.</p>
+                <div class="btn-group flex-wrap mb-2 me-2" role="group" id="incScope">
+                    <button type="button" class="btn btn-primary active" data-inc-scope="lokalno">Lokalno</button>
+                    <button type="button" class="btn btn-outline-primary" data-inc-scope="sabor">Sabor</button>
+                    <button type="button" class="btn btn-outline-primary" data-inc-scope="eu">Europski parlament</button>
+                </div>
+                <div class="btn-group flex-wrap mb-2" role="group" id="incKind">
                     <button type="button" class="btn btn-outline-primary active" data-inc-kind="sve">Svi</button>
                     <button type="button" class="btn btn-outline-primary" data-inc-kind="opcina">Općine</button>
                     <button type="button" class="btn btn-outline-primary" data-inc-kind="grad">Gradovi</button>
@@ -1530,6 +1535,45 @@
                 </div>
             </div>
             <div class="spinner-wrapper" id="incSpinner"><div class="spinner-border text-primary"></div></div>
+            <div id="incParlArea" style="display:none;">
+                <div class="row g-3 mb-3" id="incParlTiles"></div>
+                <div class="card p-3 mb-3">
+                    <h6 class="fw-bold mb-2">Što se dogodilo izabranima na prethodnim izborima</h6>
+                    <div class="inc-chart"><canvas id="incParlChart" role="img" aria-label="Ponovno izabrani po izborima"></canvas></div>
+                    <div class="small text-muted mt-2" id="incParlChartNote"></div>
+                </div>
+                <div class="card p-3 mb-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <h6 class="fw-bold mb-0 me-auto">Po strankama i izbornim jedinicama</h6>
+                        <select class="form-select form-select-sm" style="width:auto;" id="incParlYear" aria-label="Izbori"></select>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-lg-6"><div class="table-responsive"><table class="table table-sm align-middle mb-0 small">
+                            <thead><tr><th>Stranka (prethodni izbori)</th><th class="text-end">Izabranih</th><th class="text-end">Ponovno</th><th style="width:35%"></th></tr></thead>
+                            <tbody id="incParlParties"></tbody></table></div></div>
+                        <div class="col-lg-6" id="incParlDistrictCol"><div class="table-responsive"><table class="table table-sm align-middle mb-0 small">
+                            <thead><tr><th>Izborna jedinica</th><th class="text-end">Izabranih</th><th class="text-end">Ponovno</th><th style="width:35%"></th></tr></thead>
+                            <tbody id="incParlDistricts"></tbody></table></div></div>
+                    </div>
+                </div>
+                <div class="card p-3 mb-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <h6 class="fw-bold mb-0 me-auto">Izabrani na prethodnim izborima <span class="text-muted fw-normal small" id="incParlPeopleCount"></span></h6>
+                        <div class="btn-group btn-group-sm flex-wrap" role="group" id="incParlOutcome"></div>
+                        <input type="search" class="form-control form-control-sm" style="width:auto;" id="incParlSearch" placeholder="Ime ili stranka…" aria-label="Traži">
+                    </div>
+                    <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small">
+                        <thead><tr><th>Zastupnik</th><th>Stranka</th><th id="incParlDistrictHead">Izborna jedinica</th><th>Ishod</th></tr></thead>
+                        <tbody id="incParlPeople"></tbody></table></div>
+                </div>
+                <div class="card p-3 mb-3">
+                    <h6 class="fw-bold mb-2">Izabrani najviše puta <span class="text-muted fw-normal small" id="incParlVetCount"></span></h6>
+                    <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small">
+                        <thead><tr><th>Zastupnik</th><th class="text-end">Puta</th><th>Izbori</th><th>Stranka (zadnji put)</th></tr></thead>
+                        <tbody id="incParlVets"></tbody></table></div>
+                </div>
+                <div class="small text-muted" style="font-size:0.78rem;" id="incParlMethod"></div>
+            </div>
             <div id="incArea" style="display:none;">
                 <div class="row g-3 mb-3" id="incTiles"></div>
                 <div class="row g-3 mb-3">
@@ -1716,6 +1760,7 @@
 <script src="{{ asset('js/party-strength.js') }}"></script>
 <script src="{{ asset('js/women.js') }}"></script>
 <script src="{{ asset('js/incumbency.js') }}"></script>
+<script src="{{ asset('js/incumbency-parliament.js') }}"></script>
 <script src="{{ asset('js/switchers.js') }}"></script>
 <script src="{{ asset('js/loyal.js') }}"></script>
 <script src="{{ asset('js/search.js') }}"></script>
