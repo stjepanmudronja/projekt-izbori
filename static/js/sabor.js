@@ -211,6 +211,14 @@ let _saLoadSeq = 0;
 function setSaborYears(years) {
     const sorted = years.slice().sort((a, b) => b - a);
     _saState.years = sorted;
+    // The prediction and "Što ako?" cards have their own year pickers and
+    // belong to the overview: once a year's results are open they go (the
+    // data owner's call, Dec 2026). The picker never empties, so they stay
+    // gone until the page is opened afresh.
+    ['saPredCard', 'srCard'].forEach(id => {
+        const card = document.getElementById(id);
+        if (card) card.style.display = sorted.length ? 'none' : '';
+    });
     document.querySelectorAll('.sa-year-btn').forEach(b =>
         b.classList.toggle('active', sorted.includes(parseInt(b.dataset.year, 10))));
     // Scope chips can't be combined with a multi-year comparison.
