@@ -122,6 +122,9 @@
             <li><a href="#" data-module="analytics-incumbency">
                 <i class="bi bi-arrow-repeat"></i> Ponovni izbor
             </a></li>
+            <li><a href="#" data-module="analytics-unopposed">
+                <i class="bi bi-person-check"></i> Bez protukandidata
+            </a></li>
             <li><a href="#" data-module="analytics-switchers">
                 <i class="bi bi-shuffle"></i> Prelasci
             </a></li>
@@ -1303,6 +1306,74 @@
             </div>
         </div>
 
+        <!-- Izbori bez protukandidata: single-candidate races (unopposed.js) -->
+        <div id="module-analytics-unopposed" class="module-panel">
+            <div class="card search-card p-3 mb-3">
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Koliko je načelnika, gradonačelnika i župana od 2009. izabrano bez ijednog protukandidata, gdje, tko i s čijom potporom. Usporedi izlaznost u tim utrkama s onima gdje se biralo između više kandidata, pogledaj kartu općina i tko je najčešće bio jedini kandidat. Na dnu su jednomandatne izborne jedinice vijeća i skupština iz 1993. i 1997.</p>
+                <div class="d-flex flex-wrap gap-2" id="unKinds"></div>
+            </div>
+            <div class="spinner-wrapper" id="unSpinner"><div class="spinner-border text-primary"></div></div>
+            <div id="unArea" style="display:none;">
+                <div class="row g-3 mb-3" id="unTiles"></div>
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-6"><div class="card p-3 h-100">
+                        <h6 class="fw-bold mb-2">Utrke bez protukandidata po izborima</h6>
+                        <div style="position:relative;height:260px;"><canvas id="unChart" role="img" aria-label="Broj utrka bez protukandidata po izborima"></canvas></div>
+                    </div></div>
+                    <div class="col-lg-6"><div class="card p-3 h-100">
+                        <h6 class="fw-bold mb-1">Izlaznost: jedan kandidat ili više njih</h6>
+                        <div class="small text-muted mb-2" id="unTurnoutNote"></div>
+                        <div style="position:relative;height:240px;"><canvas id="unTurnoutChart" role="img" aria-label="Izlaznost u utrkama bez protukandidata i s više kandidata"></canvas></div>
+                    </div></div>
+                </div>
+                <div class="card p-3 mb-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <h6 class="fw-bold mb-0 me-auto">Karta općina i gradova</h6>
+                        <select class="form-select form-select-sm" style="width:auto;" id="unMapYear" aria-label="Izbori za kartu"></select>
+                    </div>
+                    <div class="row g-3 align-items-center">
+                        <div class="col-lg-8"><div class="inc-map-wrap"><div id="unMap" class="inc-muni-map"></div><div class="map-tooltip" id="unMapTip"></div></div></div>
+                        <div class="col-lg-4"><div id="unMapLegend"></div></div>
+                    </div>
+                </div>
+                <div class="card p-3 mb-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <h6 class="fw-bold mb-0 me-auto">Popis utrka <span class="text-muted fw-normal small" id="unListCount"></span></h6>
+                        <input type="search" class="form-control form-control-sm" style="width:auto;" id="unListSearch" placeholder="Mjesto, kandidat, stranka…" aria-label="Traži">
+                        <select class="form-select form-select-sm" style="width:auto;" id="unListYear" aria-label="Izbori"></select>
+                    </div>
+                    <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small">
+                        <thead><tr><th>Izbori</th><th>Mjesto</th><th>Kandidat</th><th>Predlagatelji</th><th class="text-end">Glasova</th><th class="text-end">Izlaznost</th></tr></thead>
+                        <tbody id="unList"></tbody></table></div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-xl-6"><div class="card p-3 h-100">
+                        <h6 class="fw-bold mb-2">Po strankama</h6>
+                        <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small">
+                            <thead><tr id="unPartyHead"></tr></thead><tbody id="unParties"></tbody></table></div>
+                    </div></div>
+                    <div class="col-xl-6"><div class="card p-3 h-100">
+                        <h6 class="fw-bold mb-2">Više puta bez protukandidata <span class="text-muted fw-normal small" id="unRepeatCount"></span></h6>
+                        <div class="table-responsive tc-scroll"><table class="table table-sm align-middle mb-0 small">
+                            <thead><tr><th>Kandidat</th><th>Mjesto</th><th class="text-end">Puta</th><th>Izbori</th><th>Stranka</th></tr></thead>
+                            <tbody id="unRepeat"></tbody></table></div>
+                    </div></div>
+                </div>
+                <div class="card p-3 mb-3">
+                    <h6 class="fw-bold mb-2">Izborne jedinice vijeća i skupština, 1993. i 1997.</h6>
+                    <div class="table-responsive"><table class="table table-sm align-middle mb-2 small">
+                        <thead><tr><th>Izbori</th><th>Tijelo</th><th class="text-end">Jedinica</th><th class="text-end">Bez protukandidata</th><th class="text-end">Udio</th><th class="text-end" title="Izvješće navodi samo izabranog, pa se ne zna je li imao protukandidata">Samo izabrani</th></tr></thead>
+                        <tbody id="unWardSummary"></tbody></table></div>
+                    <details><summary class="small">Popis jedinica s jednim kandidatom</summary>
+                        <div class="table-responsive tc-scroll mt-2"><table class="table table-sm align-middle mb-0 small">
+                            <thead><tr><th>Izbori</th><th>Mjesto</th><th>Kandidat</th><th>Stranka</th><th class="text-end">Glasova</th></tr></thead>
+                            <tbody id="unWardRows"></tbody></table></div>
+                    </details>
+                </div>
+                <div class="small text-muted" style="font-size:0.78rem;" id="unMethod"></div>
+            </div>
+        </div>
+
         <!-- Politička situacija: the governing majority and a vote calculator (sabor-now.js) -->
         <div id="module-now-situation" class="module-panel">
             <div class="card search-card p-3 mb-3">
@@ -1652,6 +1723,7 @@
 <script src="{{ asset('js/turnout-change.js') }}"></script>
 <script src="{{ asset('js/minorities.js') }}"></script>
 <script src="{{ asset('js/sabor-now.js') }}"></script>
+<script src="{{ asset('js/unopposed.js') }}"></script>
 <script src="{{ asset('js/coverage.js') }}"></script>
 <script src="{{ asset('js/place.js') }}"></script>
 <script src="{{ asset('js/router.js') }}"></script>

@@ -35,6 +35,7 @@ PAGE_META = {
     'koalicije': ('Koalicije', 'Koje su stranke nastupale zajedno na izborima za Sabor, Europski parlament, Županijski dom i lokalna vijeća od 1990.: partneri svake stranke kroz vrijeme i najčešći parovi.'),
     'promjena-izlaznosti': ('Promjena izlaznosti', 'Što se promijenilo između dvoje izbora po gradovima i općinama: gdje je izlaznost porasla ili pala, kamo su otišli glasovi i gdje je pobijedila druga stranka.'),
     'manjinski-zastupnici': ('Manjinski zastupnici', 'Izbori zastupnika nacionalnih manjina u Saboru od 1992.: tko je izabran, koliko je pripadnika manjina glasovalo i gdje.'),
+    'bez-protukandidata': ('Izbori bez protukandidata', 'Načelnici, gradonačelnici i župani izabrani bez ijednog protukandidata od 2009.: koliko ih je, gdje, tko i s čijom potporom, izlaznost u tim utrkama i karta općina.'),
     'politicka-situacija': ('Politička situacija', 'Ima li Vlada većinu u Saboru? Vladajuća većina po klubovima zastupnika, kalkulator glasova o povjerenju i događaji koji su doveli do današnjeg stanja.'),
     'sabor-danas': ('Sabor danas', 'Svi zastupnici današnjeg Sabora s klubom, strankom i statusom mandata, prema sabor.hr: tko je promijenio klub, čiji je mandat u mirovanju i tko ga zamjenjuje.'),
     'pokrivenost-podataka': ('Pokrivenost podataka', 'Što baza sadrži za svake izbore od 1990. do danas: do koje su razine objavljeni rezultati, jesu li poznati kandidati i izabrani, i što nedostaje.'),

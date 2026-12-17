@@ -942,6 +942,30 @@ class SaborToday(unittest.TestCase):
         self.assertGreaterEqual(d['blocs']['vecina'] + d['blocs'].get('neodredeno', 0), d['majority'])
 
 
+class Unopposed(unittest.TestCase):
+    """Izbori bez protukandidata: single-candidate executive races and wards."""
+
+    def test_counts_match_home(self):
+        d = get('/api/analytics/bez-protukandidata')
+        per_year = {}
+        for s in d['summary']:
+            per_year[s['year']] = per_year.get(s['year'], 0) + s['unopposed']
+        self.assertEqual(per_year[2009], 17)                 # Početna's slider: 17 in 2009 -> 119 in 2025
+        self.assertEqual(per_year[2025], 119)
+        home = {r['year']: r['count'] for r in get('/api/home')['unopposed']}
+        self.assertEqual(per_year, home)
+        self.assertEqual(len(d['races']), sum(per_year.values()))
+        self.assertTrue(all(r['incumbent'] is None for r in d['races'] if r['year'] == 2009))
+        komadina = next(p for p in d['repeat'] if p['name'] == 'NEVEN KOMADINA')
+        self.assertEqual(komadina['years'], [2009, 2013, 2017, 2021, 2025])
+
+    def test_wards(self):
+        d = get('/api/analytics/bez-protukandidata')
+        w = {(x['year'], x['kind']): x for x in d['wards']}
+        self.assertEqual((w[(1997, 'vijece')]['wards'], w[(1997, 'vijece')]['unopposed']), (2463, 204))
+        self.assertEqual(len(d['ward_rows']), sum(x['unopposed'] for x in d['wards']))
+
+
 class Warmup(unittest.TestCase):
     def test_every_warmed_url_answers(self):
         from webapp.home import WARM_URLS
