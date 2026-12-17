@@ -147,7 +147,7 @@ async function initSaborAnalysis() {
 
 // Year picker is additive, mirroring the EU/predsjednički pickers: clicking a
 // second year adds it to the selection (max 3) rather than replacing it.
-// Clicking an active year removes it, but the set is never allowed to empty.
+// Clicking an active year removes it; clicking the only one clears the picker.
 // The Županijski dom held exactly two elections, 1993 and 1997, before the
 // 2001 amendments abolished it. Both sit after the separator: they are the
 // other chamber, so they never join a Zastupnički dom comparison — but they
@@ -177,6 +177,9 @@ function onSaborYearClick(yr) {
         ? _saState.years.slice()
         : (_saState.year ? [_saState.year] : []);
     let next;
+    // A second click on the only year picked clears the picker, which brings
+    // back the overview with the prediction and Što ako? cards.
+    if (cur.length === 1 && cur[0] === yr) return setSaborYears([]);
     // Neither 1993/1997 nor 1992/1995 can share the compare grid. The first
     // pair is a different chamber — 63 county seats against 151 district ones
     // is not a comparison — and the second a different electoral system each,
@@ -213,8 +216,7 @@ function setSaborYears(years) {
     _saState.years = sorted;
     // The prediction and "Što ako?" cards have their own year pickers and
     // belong to the overview: once a year's results are open they go (the
-    // data owner's call, Dec 2026). The picker never empties, so they stay
-    // gone until the page is opened afresh.
+    // data owner's call, Dec 2026); clearing the picker brings them back.
     ['saPredCard', 'srCard'].forEach(id => {
         const card = document.getElementById(id);
         if (card) card.style.display = sorted.length ? 'none' : '';
@@ -229,6 +231,20 @@ function setSaborYears(years) {
     const scopeArea = document.getElementById('saborScopeArea');
     const area95 = document.getElementById('sabor1995Area');
     if (area95) area95.style.display = 'none';
+    if (!sorted.length) {
+        // Back to the overview: no results, the two tools in their place. The
+        // seq bump above abandons any load still running. Forget the last
+        // year too, or the next click would add to it as a comparison.
+        _saState.year = null;
+        if (typeof _sabor !== 'undefined') _sabor.year = null;
+        document.getElementById('saborAnalysisArea').style.display = 'none';
+        document.getElementById('saborCompareArea').style.display = 'none';
+        document.getElementById('saborAnalysisSpinner').classList.remove('show');
+        if (zupArea) zupArea.style.display = 'none';
+        if (scopeArea) scopeArea.style.display = 'none';
+        if (addBtn) addBtn.disabled = true;
+        return;
+    }
     if (sorted.length === 1 && isDpvYear(sorted[0])) {
         // Plurality in 80 single-member units: nothing to allocate either.
         document.getElementById('saborAnalysisArea').style.display = 'none';
