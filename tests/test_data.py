@@ -924,6 +924,20 @@ class SaborToday(unittest.TestCase):
         linked = sum(1 for m in d['members'] if m['person_id'])
         self.assertGreater(linked, 0.95 * len(d['members']))
 
+    def test_party_changes(self):
+        from webapp.sabor_now import left_list
+        sdp = 'lista Socijaldemokratske partije Hrvatske, Centra, Hrvatske seljačke stranke'
+        self.assertIsNone(left_list('Centar', 'Centar', sdp))
+        self.assertIsNone(left_list('Most', 'MOST', 'lista Mosta, Hrvatskih suverenista'))
+        self.assertIsNone(left_list('Hrvatska demokratska zajednica', 'HDZ', 'lista Hrvatske demokratske zajednice, HSLS-a'))
+        self.assertEqual(left_list('Hrvatska demokratska zajednica', 'HDZ', sdp), 'stranka')
+        self.assertEqual(left_list('nezavisni zastupnici', 'NZ', sdp), 'nezavisni')
+        self.assertIsNone(left_list('nezavisni zastupnici', 'NZ', 'kandidat grupe birača'))
+        self.assertIsNone(left_list('nezavisni zastupnici', 'NZ', 'lista Bošnjaci zajedno!', 'bošnjačka'))
+        moved = {m['name']: m['left_list'] for m in get('/api/politicka-situacija')['members'] if m['left_list']}
+        for name in ('Nino Raspudić', 'Igor Peternel', 'Dario Zurovec', 'Boška Ban'):
+            self.assertEqual(moved.get(name), 'stranka', name)
+
     def test_situation_curation_matches_the_roster(self):
         from webapp.sabor_now import SITUATION
         d = get('/api/politicka-situacija')

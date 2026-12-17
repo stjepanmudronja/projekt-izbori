@@ -21,6 +21,7 @@ from collections import Counter, defaultdict
 from flask import jsonify
 
 from webapp.core import app, db, static_cache
+from webapp.women import name_gender
 
 SYNC_EVERY_DAYS = 7     # how stale the roster may get before the server re-reads it
 SYNC_CHECK_SECONDS = 3600
@@ -144,6 +145,45 @@ _SUBSTITUTE = re.compile(r'zamjeni+(?:k|ca) zastupni(?:ka|ce) je ([^;\n.]+)')
 _STANDS_IN = re.compile(r'kao zamjeni(?:k|ca|ci) zastupni(?:ka|ce|ku|ci) ([^;\n.,]+)')
 
 
+# Words that say nothing about which party: shared by most names.
+_NAME_STOP = ('list', 'stran', 'hrvat', 'nezav', 'kandi', 'demok')
+
+
+def _stems(text):
+    return {w[:4] for w in re.findall(r'[a-zčćšđž!]+', (text or '').lower())
+            if len(w) >= 4 and not w.startswith(_NAME_STOP)}
+
+
+def left_list(party, party_abbr, elected_list, minority=''):
+    """'stranka' when the MP's party today is not on the list that elected
+    them, 'nezavisni' when they are independent after a party's list, else
+    None. An independent may have stood on that list as one, so the page
+    says only what the two names show, not that anyone left a party.
+
+    sabor.hr keeps no party history, only today's party and the list of the
+    election, so this compares the two names word by word (first four
+    letters: the list is in the genitive, "Centar" -> "Centra"). A party
+    founded during the term (DOMiNO, Drito) or an MP now independent after
+    a party list reads as a change. A group of voters' or a minority
+    candidate's list names no party, so an independent there has not moved.
+    """
+    el = (elected_list or '').strip().lower()
+    if not el or el.startswith('kandidat'):
+        return None
+    if not party or party_abbr == 'NZ':
+        # A minority seat's list is the minority's own (Bošnjaci zajedno!).
+        return None if minority else 'nezavisni'
+    words = _stems(party)
+    if not words:
+        return None
+    listed = _stems(el)
+    # "demokratska" is a stop word, so HDZ needs its other word: zajednica.
+    if 'zaje' in {w[:4] for w in re.findall(r'[a-zčćšđž]+', party.lower())}:
+        words.add('zaje')
+        listed |= {w[:4] for w in re.findall(r'[a-zčćšđž]+', el) if w.startswith('zaje')}
+    return None if words <= listed else 'stranka'
+
+
 def _members():
     rows = db.session.execute(db.text("""
         select m.id, m.slug, m.first_name, m.last_name, m.status, m.party_abbr, m.party, m.club,
@@ -165,6 +205,8 @@ def _members():
             # Left a club while sitting: an active MP with a former club that is not today's.
             'switched': r['status'] == 'aktivan' and any(p not in _clubs(r['club']) for p in prev),
             'elected_list': r['elected_list'] or '', 'district': r['district'] or '',
+            'left_list': r['status'] == 'aktivan' and left_list(r['party'], r['party_abbr'], r['elected_list'], r['minority']),
+            'gender': name_gender(r['first_name']),
             'minority': r['minority'] or '',
             'mandate_start': r['mandate_start'].isoformat() if r['mandate_start'] else None,
             'mandate_end': r['mandate_end'].isoformat() if r['mandate_end'] else None,

@@ -231,19 +231,39 @@ function renderSituation() {
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <button type="button" class="btn btn-sm btn-link p-0 text-start text-decoration-none flex-grow-1" data-ps-toggle="${escapeHtml(c.name)}">
                         <i class="bi bi-chevron-${open ? 'down' : 'right'} me-1"></i><b>${escapeHtml(snShortClub(c.name))}</b>
-                        <span class="text-muted">· ${c.members.length} ${c.members.length === 1 ? 'zastupnik' : 'zastupnika'}${one ? '' : `, ${za} za`}</span>${key ? ' <i class="bi bi-star-fill text-warning" title="U klubu su zastupnici koji mogu odlučiti glasovanje"></i>' : ''}
+                        <span class="text-muted">· ${c.members.length} ${c.members.length === 1 ? 'zastupnik' : 'zastupnika'}${one ? '' : `, ${za} za`}</span>${c.members.some(m => m.left_list || m.switched) ? ` <span class="badge sn-moved" title="Neki su zastupnici ovog kluba izabrani na listi druge stranke ili su prije bili u drugom klubu"><i class="bi bi-arrow-left-right"></i> ${c.members.filter(m => m.left_list || m.switched).length}</span>` : ''}${key ? ' <i class="bi bi-star-fill text-warning" title="U klubu su zastupnici koji mogu odlučiti glasovanje"></i>' : ''}
                     </button>
                     <div class="btn-group" role="group">${['za', 'suzdrzan', 'protiv'].map(v => btn(v, one === v, attrs(v))).join('')}</div>
                 </div>`;
             if (open) {
                 html += '<div class="ps-members">' + c.members.map(m => `<div class="d-flex flex-wrap align-items-center gap-2 ps-member">
-                    <div class="flex-grow-1">${snPerson(m)} <span class="text-muted small">${escapeHtml(m.party_abbr || 'nezavisni')}</span>${m.key_note ? ` <span class="small ps-key"><i class="bi bi-star-fill"></i> ${escapeHtml(m.key_note)}</span>` : ''}</div>
+                    <div class="ps-member-name">${snPerson(m)} <span class="text-muted small">${escapeHtml(m.party_abbr || 'nezavisni')}</span>${snMovedBadge(m)}${m.key_note ? ` <span class="small ps-key"><i class="bi bi-star-fill"></i> ${escapeHtml(m.key_note)}</span>` : ''}${snMovedLine(m)}</div>
                     <div class="btn-group" role="group">${['za', 'suzdrzan', 'protiv'].map(v => btn(v, _sit.votes[m.slug] === v, `data-ps-slug="${m.slug}" data-ps-member-vote="${v}"`)).join('')}</div></div>`).join('') + '</div>';
             }
             html += '</div>';
         });
     });
     document.getElementById('psClubs').innerHTML = html;
+}
+
+// A change during the term: today's party is not on the list that elected
+// the MP (sabor.hr keeps no party history, so this is all it shows), or the
+// MP sat in another club before.
+const snIndependent = m => (m.gender === 'F' ? 'nezavisna' : m.gender === 'M' ? 'nezavisan' : 'nezavisan/a');
+const snWas = m => (m.gender === 'F' ? 'Izabrana' : m.gender === 'M' ? 'Izabran' : 'Izabran/a');
+function snMovedBadge(m) {
+    if (m.left_list === 'stranka') return ' <span class="badge sn-moved" title="Danas u stranci koje nema na listi na kojoj je izabran/a"><i class="bi bi-arrow-left-right"></i> nova stranka</span>';
+    if (m.left_list === 'nezavisni') return ` <span class="badge sn-moved sn-moved-ind" title="Izabran/a na stranačkoj listi, danas nezavisan/a"><i class="bi bi-arrow-left-right"></i> sada ${snIndependent(m)}</span>`;
+    if (m.switched) return ' <span class="badge sn-moved sn-moved-ind" title="Prije u drugom klubu"><i class="bi bi-arrow-left-right"></i> novi klub</span>';
+    return '';
+}
+function snMovedLine(m) {
+    if (!m.left_list && !m.switched) return '';
+    const parts = [];
+    if (m.left_list) parts.push(`${snWas(m)} na: ${escapeHtml(m.elected_list.replace(/^lista /, 'listi '))}; danas ${m.left_list === 'nezavisni' ? snIndependent(m) : `<b>${escapeHtml(m.party)}</b>`}.`);
+    const prev = m.previous_clubs.filter(p => !m.clubs.includes(p));
+    if (prev.length) parts.push(`Prije u klubu: ${prev.map(p => escapeHtml(snShortClub(p))).join('; ')}.`);
+    return `<div class="small text-muted sn-moved-line">${parts.join(' ')}</div>`;
 }
 
 // ---------------------------------------------------------------- Sabor danas
