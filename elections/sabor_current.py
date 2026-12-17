@@ -42,7 +42,7 @@ def fetch(url, retries=3):
 
 def _text_lines(fragment):
     s = re.sub(r'<(script|style)[^>]*>.*?</\1>', '', fragment, flags=re.S)
-    s = html.unescape(re.sub(r'<[^>]+>', '\n', s))
+    s = html.unescape(re.sub(r'<[^>]+>', '\n', s)).replace('\xa0', ' ')
     return [ln.strip() for ln in s.split('\n') if ln.strip()]
 
 
@@ -53,7 +53,8 @@ def parse_status(page):
         status = STATUS_HEADINGS.get(heading.strip())
         if not status:
             continue
-        for slug in re.findall(r'href="/hr/zastupnici/([a-z0-9-]+-\d+-saziv)"', block):
+        # A repeated name gets a Drupal suffix: babic-ante-11-saziv-0.
+        for slug in re.findall(r'href="/hr/zastupnici/([a-z0-9-]+-\d+-saziv(?:-\d+)?)"', block):
             out[slug] = status
     return out
 
@@ -131,7 +132,7 @@ def read_sabor(log=None):
         mp = parse_mp(fetch(f'{BASE}/hr/zastupnici/{slug}'))
         if not mp['last_name']:
             raise RuntimeError(f'{slug}: no name on the page; the layout may have changed')
-        mp.update(slug=slug, status=status, saziv=int(re.search(r'-(\d+)-saziv$', slug).group(1)))
+        mp.update(slug=slug, status=status, saziv=int(re.search(r'-(\d+)-saziv(?:-\d+)?$', slug).group(1)))
         members.append(mp)
         if log and n % 25 == 0:
             log(f'  {n}/{len(statuses)}')

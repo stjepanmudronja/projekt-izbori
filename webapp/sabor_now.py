@@ -108,6 +108,25 @@ SITUATION = {
 }
 
 
+# Curated explanations for a mandate the Sabor's own page leaves unexplained,
+# keyed by sabor.hr slug. Shown where the substitute would be.
+MANDATE_NOTES = {
+    'dizdar-drazan-11-saziv': {
+        'short': 'bez zamjenika',
+        'text': 'Mandat u mirovanju od 20. rujna 2024., iz privatnih razloga. Zamjenik mora biti neizabrani '
+                'kandidat iste stranke s iste liste, a Pravo i pravda na listi u I. jedinici nije imala nikoga osim '
+                'Kolakušića i Dizdara. Kolakušić se nakon ostavke ne može vratiti u isti saziv (Mandatno-imunitetno '
+                'povjerenstvo, 22. 10. 2024.), a Hasanbegović nije član stranke. Ustavni sud (ožujak 2025.): Sabor i '
+                'dalje ima 151 zastupnika, jedan mandat je u mirovanju. Dizdar je mandat mogao aktivirati od ožujka '
+                '2025., ali je rekao da se ne vraća.',
+        'sources': [
+            ('Mandatno-imunitetno povjerenstvo', 'https://www.sabor.hr/hr/radna-tijela/odbori-i-povjerenstva/izvjesce-mandatno-imunitetnog-povjerenstva-o-prijedlogu-0'),
+            ('Novi list, 31. 3. 2025.', 'https://www.novilist.hr/novosti/hrvatska/neobicna-zavrzlama-ustavni-sud-odlucio-da-sabor-i-dalje-ima-151-zastupnika-kolakusicev-covjek-ne-vracam-se/'),
+        ],
+    },
+}
+
+
 def _clubs(club_field):
     return [c for c in (club_field or '').split('\n') if c.strip()]
 
@@ -120,7 +139,8 @@ def primary_club(club_field):
     return (others or clubs or [''])[0]
 
 
-_SUBSTITUTE = re.compile(r'zamjeni(?:k|ca) zastupni(?:ka|ce) je ([^;\n.]+)')
+# The latest substitute named wins (Beroš: Blažanović, then Vrhovski). "zamjeniica" is sabor.hr's typo.
+_SUBSTITUTE = re.compile(r'zamjeni+(?:k|ca) zastupni(?:ka|ce) je ([^;\n.]+)')
 _STANDS_IN = re.compile(r'kao zamjeni(?:k|ca|ci) zastupni(?:ka|ce|ku|ci) ([^;\n.,]+)')
 
 
@@ -135,7 +155,7 @@ def _members():
         club = primary_club(r['club'])
         prev = list(r['previous_clubs'] or [])
         changes = r['mandate_changes'] or ''
-        sub = _SUBSTITUTE.search(changes)
+        subs = _SUBSTITUTE.findall(changes)
         stands = _STANDS_IN.search(changes)
         out.append({
             'slug': r['slug'], 'name': f"{r['first_name']} {r['last_name']}",
@@ -149,9 +169,10 @@ def _members():
             'mandate_start': r['mandate_start'].isoformat() if r['mandate_start'] else None,
             'mandate_end': r['mandate_end'].isoformat() if r['mandate_end'] else None,
             'mandate_changes': changes,
-            'substitute': sub.group(1).strip() if sub else None,
+            'substitute': subs[-1].strip() if subs else None,
             'stands_in_for': stands.group(1).strip() if stands else None,
             'person_id': r['person_id'],
+            'mandate_note': MANDATE_NOTES.get(r['slug']),
             'url': f"https://www.sabor.hr/hr/zastupnici/{r['slug']}",
         })
     return out
@@ -173,6 +194,16 @@ def _sync_info():
         'failed': ({'at': failed['started_at'].isoformat(), 'error': failed['error']} if failed else None),
         'source': 'https://www.sabor.hr/hr/zastupnici/status-mandata',
     }
+
+
+def _unfilled(members):
+    """Dormant MPs whose seat no active MP holds: no substitute named, or one
+    who is no longer active. Each is an empty seat in the hemicycle."""
+    active = {m['name'] for m in members if m['status'] == 'aktivan'}
+    return [{'name': m['name'], 'slug': m['slug'], 'party_abbr': m['party_abbr'], 'person_id': m['person_id'],
+             'note': (m['mandate_note'] or {}).get('short') or 'bez zamjenika'}
+            for m in members if m['status'] == 'mirovanje'
+            and (not m['substitute'] or (m['substitute'] not in active and m['mandate_note']))]
 
 
 @app.route('/api/sabor-danas')
@@ -197,6 +228,7 @@ def sabor_today():
         'seats': SABOR_SEATS,
         'members': members,
         'counts': dict(Counter(m['status'] for m in members)),
+        'unfilled': _unfilled(members),
         'clubs': club_rows,
         'changes': [{**dict(c), 'finished_at': c['finished_at'].isoformat() if c['finished_at'] else None}
                     for c in changes],
@@ -212,7 +244,9 @@ def bloc_of(member):
 @app.route('/api/politicka-situacija')
 @static_cache
 def political_situation():
-    members = [m for m in _members() if m['status'] == 'aktivan']
+    everyone = _members()
+    unfilled = _unfilled(everyone)
+    members = [m for m in everyone if m['status'] == 'aktivan']
     for m in members:
         m['bloc'] = bloc_of(m)
         m['key_note'] = SITUATION['key_members'].get(m['slug'])
@@ -224,6 +258,7 @@ def political_situation():
         'no_confidence_proposers': NO_CONFIDENCE_PROPOSERS,
         'reported_majority': s['reported_majority'],
         'blocs': dict(blocs),
+        'unfilled': unfilled,
         'members': members,
         'events': s['events'],
         'scenarios': s['scenarios'],

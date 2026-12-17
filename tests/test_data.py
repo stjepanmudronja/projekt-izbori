@@ -909,11 +909,17 @@ class SaborToday(unittest.TestCase):
         self.assertTrue(140 <= len(active) <= 151, len(active))
         self.assertEqual(sum(c['count'] for c in d['clubs']), len(active))
         self.assertEqual(sum(d['counts'].values()), len(d['members']))
-        self.assertTrue(all(m['last_name'] and m['slug'].endswith('-11-saziv') for m in d['members']))
+        self.assertTrue(all(m['last_name'] and re.search(r'-11-saziv(-\d+)?$', m['slug']) for m in d['members']))
         # A minority MP in two clubs counts under the other one.
         pupovac = next(m for m in d['members'] if m['slug'].startswith('pupovac-milorad'))
         self.assertEqual(pupovac['club'], 'Klub zastupnika Samostalne demokratske srpske stranke')
         self.assertIsNotNone(d['sync']['last'])
+        # Every seat is held or explained: active MPs plus dormant mandates nobody holds make 151.
+        self.assertEqual(len(active) + len(d['unfilled']), d['seats'])
+        from webapp.sabor_now import MANDATE_NOTES
+        slugs = {m['slug'] for m in d['members']}
+        for slug in MANDATE_NOTES:
+            self.assertIn(slug, slugs)
         # Nearly every MP is found among the politicians.
         linked = sum(1 for m in d['members'] if m['person_id'])
         self.assertGreater(linked, 0.95 * len(d['members']))

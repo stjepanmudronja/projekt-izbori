@@ -24,6 +24,31 @@ const snShortClub = c => {
 const snPerson = m => (m.person_id ? personLinkHtml(m.name, m.person_id) : escapeHtml(m.name));
 const snSaborLink = m => `<a href="${m.url}" target="_blank" rel="noopener" class="text-muted ms-1" title="Stranica zastupnika na sabor.hr"><i class="bi bi-box-arrow-up-right"></i></a>`;
 
+// Empty seats: first the dormant mandates nobody holds (Dizdar's), then any other.
+function snEmptySeats(n, unfilled) {
+    return Array.from({ length: Math.max(n, 0) }, (_, i) => {
+        const u = (unfilled || [])[i];
+        return { color: '#ffffff', stroke: '#b0b7c3', title: u ? `Mandat: ${u.name} (${u.party_abbr || 'nezavisni'}), u mirovanju ${u.note}` : 'Prazno mjesto (zastupnik još nije preuzeo mandat)' };
+    });
+}
+function snVacantText(n, unfilled) {
+    if (n <= 0) return '';
+    const named = (unfilled || []).slice(0, n).map(u => u.name.split(' ').pop());
+    if (n === 1 && named.length === 1) return `1 mandat u mirovanju bez zamjenika (${named[0]})`;
+    return `${n} ${n === 1 ? 'mjesto prazno' : 'mjesta prazna'}${named.length ? ` (${named.join(', ')})` : ''}`;
+}
+// Where the substitute goes: the name, or the curated explanation of why there is none.
+function snSubstituteHtml(m, active) {
+    if (m.substitute) {
+        const s = active.find(a => a.name === m.substitute);
+        return s ? snPerson(s) : escapeHtml(m.substitute);
+    }
+    const n = m.mandate_note;
+    if (!n) return '<span class="text-muted">–</span>';
+    return `<b>${escapeHtml(n.short)}</b><div class="small text-muted">${escapeHtml(n.text)}</div>`
+        + `<div class="small">${n.sources.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${escapeHtml(l)} <i class="bi bi-box-arrow-up-right"></i></a>`).join(' · ')}</div>`;
+}
+
 // A hemicycle of `seats` [{color, title}] in the given order, left to right.
 function snHemicycle(el, seats) {
     const n = seats.length, rows = 8, r0 = 0.38, r1 = 1;
@@ -113,7 +138,7 @@ async function initSituation() {
     document.getElementById('psMethod').innerHTML =
         `<b>Kako se čita.</b> Sastav Sabora i klubovi zastupnika: ${snSyncNote(d.sync)} Tko pripada vladajućoj većini nije objavljen kao podatak; procjena je stanje na dan ${snDate(d.as_of)}, iz klubova zastupnika, glasovanja o proračunu i vijesti navedenih gore. `
         + `Mediji navode većinu od ${d.reported_majority} zastupnika; iz klubova je sigurno ${d.blocs.vecina || 0}, a ${d.blocs.neodredeno || 0} zastupnika (DOMiNO) označeno je kao neodređeno dok se ne potvrdi kako glasuju. `
-        + `Za povjerenje Vladi, nepovjerenje i proračun potrebna je većina svih zastupnika (${d.majority} od ${d.seats}), bez obzira na to koliko ih je prisutno; prijedlog nepovjerenja mora potpisati najmanje ${d.no_confidence_proposers} zastupnik. Zastupnici nemaju obvezujući mandat: odluka stranke ne obvezuje njezine zastupnike.`;
+        + `Za povjerenje Vladi, nepovjerenje i proračun potrebna je većina svih zastupnika (${d.majority} od ${d.seats}), bez obzira na to koliko ih je prisutno; prijedlog nepovjerenja mora potpisati najmanje ${d.no_confidence_proposers} zastupnik. Mandat u mirovanju bez zamjenika i dalje se broji u 151 (Ustavni sud, ožujak 2025.), pa granica ostaje ${d.majority}. Zastupnici nemaju obvezujući mandat: odluka stranke ne obvezuje njezine zastupnike.`;
     psApplyScenario('sada');
 }
 
@@ -156,7 +181,7 @@ function renderSituation() {
     }));
     const za = seats.filter(s => s.color === SN_VOTE_COLORS.za);
     const rest = seats.filter(s => s.color !== SN_VOTE_COLORS.za);
-    const empty = Array.from({ length: vacant }, () => ({ color: '#ffffff', stroke: '#b0b7c3', title: 'Upražnjeno mjesto (zastupnik još nije preuzeo mandat)' }));
+    const empty = snEmptySeats(vacant, d.unfilled);
     snHemicycle(document.getElementById('psHemi'), [...rest, ...empty, ...za]);
 
     const tile = (title, big, sub, cls) => `<div class="col-6 col-xl-3"><div class="card p-3 h-100 ${cls || ''}">
@@ -165,7 +190,7 @@ function renderSituation() {
     document.getElementById('psTiles').innerHTML =
         tile('Za Vladu', tally.za, `potrebno ${d.majority} od ${d.seats}`, hasMajority ? 'ps-ok' : 'ps-bad')
         + tile('Protiv', tally.protiv, falls ? 'dovoljno za izglasavanje nepovjerenja' : `nepovjerenju treba ${d.majority - tally.protiv} više`)
-        + tile('Suzdržani / ne glasuju', tally.suzdrzan, `${d.active} aktivnih zastupnika${vacant ? `, ${vacant} ${vacant === 1 ? 'mjesto prazno' : 'mjesta prazna'}` : ''}`)
+        + tile('Suzdržani / ne glasuju', tally.suzdrzan, `${d.active} aktivnih zastupnika${vacant ? `; ${snVacantText(vacant, d.unfilled)}` : ''}`)
         + tile('Ishod', hasMajority ? 'Vlada ima većinu' : (falls ? 'Vlada pada' : 'Vlada bez većine'),
             hasMajority ? `${margin === 0 ? 'točno potrebna većina' : `${margin} ${margin === 1 ? 'glas' : 'glasa'} iznad granice`}`
                 : falls ? `${tally.protiv} glasova za nepovjerenje` : `nedostaje ${-margin}; nepovjerenje ipak ne prolazi`, hasMajority ? 'ps-ok' : 'ps-bad');
@@ -260,7 +285,7 @@ function renderSaborToday() {
         <div class="small text-muted">${title}</div><div class="fs-4 fw-bold">${big}</div><div class="small">${sub}</div></div></div>`;
     const vacant = d.seats - active.length;
     document.getElementById('sdTiles').innerHTML =
-        tile('Aktivni zastupnici', active.length, `od ${d.seats} mjesta${vacant ? `; ${vacant} ${vacant === 1 ? 'prazno' : 'prazna'}` : ''}`)
+        tile('Aktivni zastupnici', active.length, `od ${d.seats} mjesta${vacant ? `; ${snVacantText(vacant, d.unfilled)}` : ''}`)
         + tile('Mandat u mirovanju', d.counts.mirovanje || 0, 'ministri i drugi; mijenjaju ih zamjenici')
         + tile('Završen mandat', d.counts.zavrsen || 0, 'ostavke i drugo od 2024.')
         + tile('Promijenili klub', switched.length, 'aktivni zastupnici koji su prije bili u drugom klubu');
@@ -275,7 +300,7 @@ function renderSaborToday() {
         key: m.slug, color: colorOf[c.key], stroke: _sd.club != null && _sd.club === c.key ? '#111' : null,
         title: `${m.name} (${m.party_abbr || 'nezavisni'}), ${snShortClub(c.key)}`,
     })));
-    for (let i = 0; i < vacant; i++) seats.push({ color: '#ffffff', stroke: '#b0b7c3', title: 'Upražnjeno mjesto' });
+    seats.push(...snEmptySeats(vacant, d.unfilled));
     snHemicycle(document.getElementById('sdHemi'), seats);
     document.getElementById('sdLegend').innerHTML = clubs.map(c => `<button type="button" class="sd-legend-item${_sd.club === c.key ? ' active' : ''}" data-sd-club="${escapeHtml(c.key)}">
         <span class="sd-swatch" style="background:${colorOf[c.key]}"></span><span class="flex-grow-1 text-start">${escapeHtml(snShortClub(c.name))}
@@ -301,7 +326,7 @@ function renderSaborToday() {
     const dormant = d.members.filter(m => m.status === 'mirovanje');
     document.getElementById('sdDormant').innerHTML = dormant.map(m => `<tr>
         <td>${snPerson(m)}${snSaborLink(m)}</td><td>${escapeHtml(m.party_abbr || 'nezavisni')}</td>
-        <td>${m.substitute ? escapeHtml(m.substitute) : '<span class="text-muted">–</span>'}</td>
+        <td>${snSubstituteHtml(m, active)}</td>
         <td class="small text-muted">${escapeHtml(m.mandate_changes)}</td></tr>`).join('');
     const ended = d.members.filter(m => m.status === 'zavrsen');
     document.getElementById('sdEnded').innerHTML = ended.map(m => `<tr>
