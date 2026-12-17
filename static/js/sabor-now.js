@@ -206,7 +206,20 @@ function renderSituation() {
     let html = '';
     Object.entries(groups).forEach(([g, cs]) => {
         if (!cs.length) return;
-        html += `<div class="ps-group-title">${groupTitle[g]} <span class="text-muted">(${cs.reduce((a, c) => a + c.members.length, 0)})</span></div>`;
+        // Count MPs, not clubs: a bloc's members can sit in a mixed club
+        // (Štromar and Hodžić with HSS-HNS, Kajtazi in none), so the clubs
+        // listed under "Vladajuća većina" hold fewer than the majority has.
+        const here = cs.reduce((a, c) => a + c.members.length, 0);
+        let count;
+        if (g === 'mjesovito') {
+            const split = PS_CLUB_ORDER.map(b => [b, cs.reduce((a, c) => a + c.members.filter(m => m.bloc === b).length, 0)]).filter(([, n]) => n);
+            const word = { vecina: 'u većini', neodredeno: 'neodređeno', oporba: 'u oporbi' };
+            count = `${here} zastupnika: ${split.map(([b, n]) => `${n} ${word[b]}`).join(', ')}`;
+        } else {
+            const all = d.members.filter(m => m.bloc === g).length;
+            count = all === here ? `${all} zastupnika` : `${all} zastupnika, od toga ${here} u ovim klubovima i ${all - here} u mješovitim klubovima`;
+        }
+        html += `<div class="ps-group-title">${groupTitle[g]} <span class="text-muted text-none">· ${count}</span></div>`;
         cs.forEach(c => {
             const votes = new Set(c.members.map(m => _sit.votes[m.slug]));
             const one = votes.size === 1 ? [...votes][0] : null;
