@@ -25,6 +25,7 @@ from webapp.models import (
     TurnoutData,
 )
 from webapp.common import (
+    minority_roll,
     any_of,
     LOKALNI_KIND_MAP,
     NUMBER_ONLY_ELECTIONS,
@@ -48,7 +49,7 @@ def station_detail(station_id):
             ElectionRound.id.label('er_id'),
             # A town's or station's turnout counts its minority-ballot voters
             # too (Sabor 2015-2024; TurnoutData.minority_*).
-            db.func.sum(TurnoutData.registered_voters + TurnoutData.minority_registered).label('registered_voters'),
+            db.func.sum(TurnoutData.registered_voters + minority_roll()).label('registered_voters'),
             db.func.sum(TurnoutData.ballots_cast + TurnoutData.minority_cast).label('ballots_cast'),
             db.func.sum(TurnoutData.valid_ballots + TurnoutData.minority_valid).label('valid_ballots'),
             db.func.sum(TurnoutData.invalid_ballots + TurnoutData.minority_invalid).label('invalid_ballots'),
@@ -439,7 +440,7 @@ def _place_profile(muni_id):
     rounds = (
         db.session.query(
             ElectionRound.id.label('er_id'),
-            db.func.sum(TurnoutData.registered_voters + TurnoutData.minority_registered).label('registered'),
+            db.func.sum(TurnoutData.registered_voters + minority_roll()).label('registered'),
             db.func.sum(TurnoutData.ballots_cast + TurnoutData.minority_cast).label('cast'),
             db.func.sum(TurnoutData.valid_ballots + TurnoutData.minority_valid).label('valid'),
             db.func.sum(TurnoutData.minority_cast).label('minority_cast'),
@@ -511,11 +512,10 @@ def _place_profile(muni_id):
         general_valid = valid - int(td.minority_valid or 0)
         share = lambda v: round(int(v or 0) / general_valid * 100, 1) if general_valid else None
         registered, cast = int(td.registered or 0), int(td.cast or 0)
-        # From 2020 DIP prints no electorate for the minority ballot, and in
-        # some towns its voters are not in the printed one (Ervenik 2020: 383
-        # of 412 voters on the minority ballot, 317 registered). More voters
-        # than registered means the electorate is incomplete: no turnout.
-        turnout_unknown = bool(td.minority_cast) and not td.minority_registered and cast > registered
+        # More voters than registered: the printed electorate is wrong or
+        # incomplete, so no turnout (the minority ballot's 2020+ voters are
+        # already added to it, common.minority_roll).
+        turnout_unknown = cast > registered
         exec_race = etype.name in PLACE_EXEC_TYPES
         # A head-to-head race is won by a person; a list race by a list.
         if cands and (exec_race or etype.slug in ('presidential',) or not lists or etype.name in SABOR_1990_TYPE_NAMES):
@@ -686,7 +686,7 @@ def location_results():
             ElectionRound.id.label('er_id'),
             # A town's or station's turnout counts its minority-ballot voters
             # too (Sabor 2015-2024; TurnoutData.minority_*).
-            db.func.sum(TurnoutData.registered_voters + TurnoutData.minority_registered).label('registered_voters'),
+            db.func.sum(TurnoutData.registered_voters + minority_roll()).label('registered_voters'),
             db.func.sum(TurnoutData.ballots_cast + TurnoutData.minority_cast).label('ballots_cast'),
             db.func.sum(TurnoutData.valid_ballots + TurnoutData.minority_valid).label('valid_ballots'),
             db.func.sum(TurnoutData.invalid_ballots + TurnoutData.minority_invalid).label('invalid_ballots'),

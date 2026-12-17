@@ -12,7 +12,7 @@ from webapp.models import (
     PollingStation,
     TurnoutData,
 )
-from webapp.common import INCOMPLETE_COVERAGE
+from webapp.common import INCOMPLETE_COVERAGE, minority_roll
 
 
 # --- Analytics: Izlaznost (turnout) ---
@@ -171,7 +171,7 @@ def analytics_turnout():
     # XII, TurnoutData.minority_*), whom DIP's published turnout leaves out.
     minority = request.args.get('minority') == '1'
     plus = lambda col, extra: col + extra if minority else col
-    reg_col = plus(TurnoutData.registered_voters, TurnoutData.minority_registered)
+    reg_col = plus(TurnoutData.registered_voters, minority_roll())
     cast_col = plus(TurnoutData.ballots_cast, TurnoutData.minority_cast)
     valid_col = plus(TurnoutData.valid_ballots, TurnoutData.minority_valid)
     invalid_col = plus(TurnoutData.invalid_ballots, TurnoutData.minority_invalid)

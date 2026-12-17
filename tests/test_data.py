@@ -838,7 +838,17 @@ class MinorityBallot(unittest.TestCase):
         dip, every = get(url)['groups'][0]['rows'][0], get(url + '&minority=1')['groups'][0]['rows'][0]
         self.assertEqual(dip['valid'], 2120779)                       # DIP's, by default
         self.assertGreater(every['cast'] - dip['cast'], 30000)
-        self.assertEqual(every['registered'], dip['registered'])      # 2024: one roll
+        # From 2020 the general electorate leaves out the minority ballot's
+        # voters; with them added (common.minority_roll) it grows by exactly them.
+        self.assertEqual(every['registered'] - dip['registered'], every['cast'] - dip['cast'])
+
+    def test_minority_voters_complete_the_roll(self):
+        # Ervenik 2020 read 130 % (412 voted, 317 registered); with the 383
+        # minority voters added, 700 registered, as the 690 on its 2021 local roll.
+        mid = db.session.execute(db.text("select id from elections_municipality where name = 'ERVENIK'")).scalar()
+        sabor = {e['year']: e for e in get(f'/api/place/{mid}')['elections'] if e['slug'] == 'sabor'}
+        self.assertEqual((sabor[2020]['registered'], sabor[2020]['cast']), (700, 412))
+        self.assertTrue(all(e['turnout_pct'] is not None and e['turnout_pct'] <= 100 for e in sabor.values()))
 
     def test_town_counts_them(self):
         mid = db.session.execute(db.text("select id from elections_municipality where name = 'MARKUŠICA'")).scalar()

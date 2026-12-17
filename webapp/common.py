@@ -401,3 +401,22 @@ MAP_OWN_NAMES.update({
     'DEMOKRATSKIHPROMJENA': 'SDP - Stranka demokratskih promjena',
     'SOCIJALDEMOKRATSKAPARTIJAHRVATSKESTRANKADEMOKRATSKIH': 'SDP - Stranka demokratskih promjena',
 })
+
+
+# Sabor minority ballot (district XII): the voters it adds to a station's
+# electorate. 2003-2016 DIP printed the minority roll (minority_registered).
+# From 2020 it prints none, and the general file's electorate leaves out
+# those who voted on the minority ballot: adding them back matches each
+# town's roll at the next local election (Borovo 2024: 2,182 + 1,185 voters
+# = 3,367, 3,345 in 2025; Ervenik 2020: 317 + 383 = 700, 690 in 2021).
+# Without it Ervenik read 130 %. So where no roll is printed its voters are
+# the electorate the general figure misses.
+# Raw-SQL readers (municipality_map._map_votes, turnout_change) write the
+# same CASE inline.
+
+
+def minority_roll():
+    """A station's minority-ballot electorate, as a SQLAlchemy expression."""
+    from webapp.models import TurnoutData
+    return db.case((TurnoutData.minority_registered == 0, TurnoutData.minority_cast),
+                   else_=TurnoutData.minority_registered)

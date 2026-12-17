@@ -8,7 +8,7 @@ let _placeInit = false;
 // Sabor 2015-2024: a town's or station's turnout counts its voters on the
 // minority ballot (district XII), which DIP's published turnout leaves out.
 function minorityMark(n) {
-    return n ? ` <span class="text-muted" title="Uključeno ${n.toLocaleString('hr-HR')} birača koji su glasovali na listiću za manjinske zastupnike (XII. izborna jedinica); službena izlaznost DIP-a njih ne broji. Od 2020. DIP ne objavljuje broj birača upisanih za manjinski listić, pa gdje ih je mnogo izlaznost može biti precijenjena.">*</span>` : '';
+    return n ? ` <span class="text-muted" title="Uključeno ${n.toLocaleString('hr-HR')} birača koji su glasovali na listiću za manjinske zastupnike (XII. izborna jedinica); službena izlaznost DIP-a njih ne broji. Od 2020. DIP-ov broj upisanih birača ne sadrži one koji su glasovali na manjinskom listiću, pa su ovdje dodani i broju upisanih.">*</span>` : '';
 }
 function placePath(p) {
     return p ? `/mjesto/${p.id}-${urlSlug(p.name)}` : '/mjesto';
@@ -149,7 +149,7 @@ function renderPlace(d) {
             <td class="small">${escapeHtml(e.election_type)}${e.round > 1 ? ` <span class="badge bg-warning text-dark">${e.round}. krug</span>` : ''}</td>
             <td class="small">${who(e.winner)}</td>
             <td class="text-end small">${e.winner ? pct(e.winner.share) : ''}</td>
-            <td class="text-end small">${e.turnout_unknown ? `<span class="text-muted" title="Glasovalo je ${e.cast.toLocaleString('hr-HR')} birača, od toga ${e.minority_cast.toLocaleString('hr-HR')} na listiću za manjinske zastupnike, a DIP navodi samo ${e.registered.toLocaleString('hr-HR')} upisanih. Od 2020. DIP ne objavljuje koliko je birača upisano za manjinski listić, a ovdje ih većina nije u objavljenom broju, pa se izlaznost ne može izračunati.">nepoznata <i class="bi bi-info-circle"></i></span>` : pct(e.turnout_pct) + minorityMark(e.minority_cast)}</td>
+            <td class="text-end small">${e.turnout_unknown ? `<span class="text-muted" title="Prema objavljenim podacima glasovalo je ${e.cast.toLocaleString('hr-HR')} birača, a upisano ih je samo ${e.registered.toLocaleString('hr-HR')}, pa se izlaznost ne može izračunati.">nepoznata <i class="bi bi-info-circle"></i></span>` : pct(e.turnout_pct) + minorityMark(e.minority_cast)}</td>
         </tr>`).join('');
     const all = `
         <details class="card result-card p-3 mb-3">
