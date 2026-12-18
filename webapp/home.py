@@ -171,10 +171,11 @@ def _home_highlights():
         lists of several candidates count: the Sabor from 2015 and the
         European Parliament from 2013, without the minority seats (one
         candidate per list) and the single-member races of 1990-1995."""
-        rows = sql("""
-            select e.year, p.id, p.first_name || ' ' || p.last_name, el.name, sum(cr.votes) v
-            from elections_candidateresult cr
-            join elections_candidacy c on c.id = cr.candidacy_id
+        # The candidacies first, then their votes by id: joined in one query,
+        # PostgreSQL reads every result row of every election (40 s).
+        cands = sql("""
+            select c.id, e.year, p.id, p.first_name || ' ' || p.last_name, el.name
+            from elections_candidacy c
             join elections_person p on p.id = c.person_id
             join elections_electorallist el on el.id = c.electoral_list_id
             left join elections_electoraldistrict ed on ed.id = el.district_id
@@ -182,8 +183,14 @@ def _home_highlights():
             join elections_election e on e.id = er.election_id
             join elections_electiontype et on et.id = e.election_type_id
             where et.slug = :s and er.round_number = 1 and coalesce(ed.number, 0) < 121
-              and (select count(*) from elections_candidacy c2 where c2.electoral_list_id = el.id) > 1
-            group by 1, 2, 3, 4 order by v desc""", s=slug)
+              and (select count(*) from elections_candidacy c2 where c2.electoral_list_id = el.id) > 1""", s=slug)
+        votes = dict(sql("""select candidacy_id, sum(votes) from elections_candidateresult
+                            where candidacy_id = any(:ids) group by 1""", ids=[c[0] for c in cands]))
+        totals = defaultdict(int)
+        for cid, *who in cands:
+            if cid in votes:
+                totals[tuple(who)] += int(votes[cid])
+        rows = sorted(((*who, v) for who, v in totals.items()), key=lambda r: (-r[4], r[2]))
         def short(lst):     # first party of the list, as its abbreviation where given
             first = (lst or '').split('\n', 1)[0].split(',', 1)[0].strip()
             return first.rsplit(' - ', 1)[-1] if ' - ' in first else first
@@ -400,7 +407,7 @@ WARM_URLS = (
 
 
 def _warm_home_cache():
-    """At server start, in the background: the home page's highlights (~7 s),
+    """At server start, in the background: the home page's highlights (~13 s),
     then the caches the first visitors would otherwise fill — every Sabor
     round's seat winners (politician pages), the party register links
     (Stranke, Snaga stranaka) and the WARM_URLS answers."""
