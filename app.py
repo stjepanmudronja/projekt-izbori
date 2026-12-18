@@ -1,7 +1,7 @@
 """Projekt Izbori analytics site: run with `python app.py` (port 5001).
 
 The code lives in the `webapp/` package, one module per area (see
-webapp/__init__.py and CLAUDE.md). Importing the area modules registers
+webapp/__init__.py and docs/frontend.md). Importing the area modules registers
 their routes on the one Flask app in webapp/core.py; this file only does
 that and starts the server.
 """

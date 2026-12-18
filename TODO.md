@@ -25,7 +25,3 @@ Ideje za nove stranice i proširenja. Kad je nešto gotovo, makni ga odavde (ili
 
 - [ ] **Potvrdi tko čini većinu od 79.** Sigurno je 77 (nakon što je dodan Ante Babić); tri zastupnika DOMiNO-a označena su kao neodređena (`SITUATION` u `webapp/sabor_now.py`). Ažuriraj i događaje kad se nešto promijeni (npr. odluka DP-a o izlasku iz Vlade).
 - [ ] **Glasovanja iz Sabora.** Popis glasovanja po zastupniku (sabor.hr / edoc) pokazao bi tko stvarno glasuje s većinom, umjesto ručne procjene.
-
-## Održavanje
-
-- [ ] **Skratiti CLAUDE.md.** Ima oko 190 KB i svaka sesija ga cijelog učitava. Detalje po područjima premjestiti u `docs/`, a CLAUDE.md ostaviti kao kazalo: sesije bi bile brže i jeftinije.

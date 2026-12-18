@@ -3,7 +3,7 @@
 Read-only: they query the database and the Flask app's own endpoints (through
 Flask's test client, no server needed) and compare the result with figures
 already verified against the published results — the numbers are the ones
-CLAUDE.md records per importer. A failure after an import, a merge/split
+docs/ records per importer. A failure after an import, a merge/split
 command or a code change means something moved that should not have.
 
 Run from the project root, with the virtualenv active:
