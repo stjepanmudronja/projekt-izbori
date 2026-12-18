@@ -24,6 +24,7 @@ SPA_ROUTES = {
     'politicar', 'prema-lokaciji', 'usporedba', 'stranke',
     'predsjednicki-izbori', 'eu-parlamentarni-izbori', 'lokalni-izbori',
     'rezultati-koalicije-sabor', 'zupanijski-dom', 'izlaznost', 'karta', 'mjesto', 'snaga-stranaka', 'zene-u-politici', 'ponovni-izbor', 'prelasci', 'najvjerniji', 'koalicije', 'promjena-izlaznosti', 'manjinski-zastupnici', 'pokrivenost-podataka', 'politicka-situacija', 'sabor-danas', 'bez-protukandidata',
+    'korisne-poveznice',
 }
 
 

@@ -112,6 +112,7 @@ class EveryPage(BrowserTestCase):
         '/koalicije': 'module-analytics-coalitions',
         '/promjena-izlaznosti': 'module-analytics-turnout-change',
         '/manjinski-zastupnici': 'module-analytics-minorities',
+        '/korisne-poveznice': 'module-links',
     }
 
     def test_every_page_opens_without_errors(self):
@@ -484,7 +485,7 @@ class Interactions(BrowserTestCase):
     def test_phone_width(self):
         """At phone width the sidebar is a drawer and no page is wider than the screen."""
         phone = {'width': 390, 'height': 844}
-        for path in ('/', '/prelasci', '/ponovni-izbor', '/pokrivenost-podataka', '/izlaznost', '/prema-lokaciji', '/stranke/88-sdp'):
+        for path in ('/', '/prelasci', '/ponovni-izbor', '/pokrivenost-podataka', '/izlaznost', '/prema-lokaciji', '/stranke/88-sdp', '/korisne-poveznice'):
             with self.subTest(path=path):
                 p = self.open(path, wait_ms=1500, viewport=phone)
                 self.assertLessEqual(p.js("document.documentElement.scrollWidth"), 390)
