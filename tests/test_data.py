@@ -965,6 +965,8 @@ class SaborToday(unittest.TestCase):
             for key in sc['set']:
                 if key.startswith('club:'):
                     self.assertIn(key[5:], clubs)
+                else:
+                    self.assertIn(key, slugs)
         self.assertEqual(sum(d['blocs'].values()), d['active'])
         self.assertGreaterEqual(d['blocs']['vecina'] + d['blocs'].get('neodredeno', 0), d['majority'])
 

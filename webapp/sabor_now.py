@@ -36,44 +36,77 @@ MINORITY_CLUB = 'Klub zastupnika nacionalnih manjina'
 # 'vecina' (votes with the government), 'oporba', 'neodredeno' (not known).
 # ---------------------------------------------------------------------------
 SITUATION = {
-    'as_of': '2026-12-11',
-    'government': 'Vlada Andreja Plenkovića (HDZ i DP)',
+    'as_of': '2026-12-18',
+    'government': 'Vlada Andreja Plenkovića',
     'club_bloc': {
         'Klub zastupnika Hrvatske demokratske zajednice': 'vecina',
-        'Klub zastupnika Domovinskog pokreta': 'vecina',
         'Klub zastupnika Hrvatske socijalno-liberalne stranke i nezavisnog zastupnika Vladimira Bileka': 'vecina',
         'Klub zastupnika Nezavisni i HSU': 'vecina',
+        # All three voted for the 2027 budget; HDZ confirms talks with them.
+        'Klub zastupnika Nezavisne platforme Sjevera i nezavisnog zastupnika Branka Kolarića': 'neodredeno',
     },
-    # MPs whose bloc is not their club's.
+    # MPs whose bloc is not their club's. The press's 79 before DP left was
+    # these 71 and DP's club of eight; DOMiNO left the majority in Nov 2024.
     'member_bloc': {
         'stromar-predrag-11-saziv': 'vecina',      # HNS, elected on HDZ's list
         'corva-marin-11-saziv': 'vecina',          # minority MPs outside SDSS
         'jankovics-robert-11-saziv': 'vecina',
         'hodzic-armin-11-saziv': 'vecina',
         'kajtazi-veljko-11-saziv': 'vecina',
-        # Index (11 Dec 2026) puts the majority at 79; the 76 above are
-        # certain from the clubs. The other three are not identified in
-        # the reports read; DOMiNO's ex-DP MPs are the likeliest group.
-        'peternel-igor-11-saziv': 'neodredeno',
-        'cabaj-kresimir-11-saziv': 'neodredeno',
-        'biloglav-damir-11-saziv': 'neodredeno',
+        'zurovec-dario-11-saziv': 'vecina',        # named in the 79 (Glas Istre, 18 Dec 2026)
+        'vuletic-darko-11-saziv': 'vecina',
+        # DP's club: the other five stay with Penava, in opposition.
+        'dabro-josip-11-saziv': 'neodredeno',
+        'mesic-ivica-11-saziv': 'neodredeno',
+        'kukavica-ivica-11-saziv': 'neodredeno',
     },
-    'reported_majority': 79,
+    # How the count stands, for the method note under the page.
+    'basis': 'Do izlaska DP-a mediji su navodili većinu od 79 zastupnika: današnjih 71 i osam iz Kluba DP-a. '
+             'Neodređeno je šest zastupnika: Dabro, Mesić i Kukavica iz Kluba DP-a te Kolarić, Baksa i Bilić, '
+             'koji su glasovali za proračun, a potporu novoj većini nisu javno potvrdili. Popis nove većine '
+             'nije objavljen.',
     # MPs the news names as deciding a close vote; shown as "ključni".
     'key_members': {
-        'kolaric-branko-11-saziv': 'Glasovao za proračun 2027. (oporba)',
+        'dabro-josip-11-saziv': 'Kaže da nije izašao iz Kluba DP-a; HDZ računa na njega',
+        'mesic-ivica-11-saziv': 'Ne prihvaća pristup dijela stranačkih kolega; HDZ računa na njega',
+        'kukavica-ivica-11-saziv': 'Predsjednik Kluba DP-a; odluku najavio za 19. prosinca',
+        'misic-predrag-11-saziv': 'Uz Penavu; gubi mandat ako se Ivan Šipić vrati u Sabor',
+        'penava-ivan-11-saziv': 'Predsjednik DP-a; odveo stranku u oporbu',
+        'kolaric-branko-11-saziv': 'Glasovao za proračun 2027.; HDZ s njim razgovara',
         'baksa-ivica-11-saziv': 'Glasovao za proračun 2027.; NPS traži da vrati mandat',
-        'bilic-dubravko-11-saziv': 'Glasovao za proračun 2027.; najavio da nastavlja kao nezavisni',
-        'pupovac-milorad-11-saziv': 'SDSS suzdržan pri proračunu',
-        'jeckov-dragana-11-saziv': 'SDSS suzdržan pri proračunu',
-        'simpraga-anja-11-saziv': 'SDSS suzdržan pri proračunu',
-        'jurcevic-josip-11-saziv': 'Suzdržan pri proračunu',
-        'misic-predrag-11-saziv': 'Nezavisni u Klubu DP-a',
-        'mlinaric-stipo-11-saziv': 'Ne vidi razlog za izlazak DP-a iz koalicije',
-        'penava-ivan-11-saziv': 'Predsjednik DP-a; pita članstvo o izlasku iz Vlade',
+        'bilic-dubravko-11-saziv': 'Glasovao za proračun 2027.; izašao iz NPS-a, ističe stabilnost Vlade',
+        'pupovac-milorad-11-saziv': 'SDSS: HDZ ne isključuje suradnju, dogovora nema',
+        'jeckov-dragana-11-saziv': 'SDSS: HDZ ne isključuje suradnju, dogovora nema',
+        'simpraga-anja-11-saziv': 'SDSS: HDZ ne isključuje suradnju, dogovora nema',
+        'vucemilovic-vesna-11-saziv': 'Ne bi u većinu sa SDSS-om',
     },
     # Dated events, newest first. Short, in our own words, with the source.
     'events': [
+        {
+            'date': '2026-12-18',
+            'title': 'HDZ najavljuje novu većinu, popis još nije objavljen',
+            'text': 'Prema neslužbenim informacijama ministar Ivan Šipić vraća se u Sabor umjesto Predraga Mišića. '
+                    'HDZ računa i na Josipa Dabru i Ivicu Mesića te na Kolarića, Baksu i Bilića. Većina bi se '
+                    'mogla potvrditi 18. siječnja, kada se očekuje glasovanje o novom ministru poljoprivrede.',
+            'source': 'Index.hr',
+            'url': 'https://www.index.hr/vijesti/clanak/napokon-poznato-sto-je-odlucio-najmisteriozniji-dpovac/2870497.aspx',
+        },
+        {
+            'date': '2026-12-17',
+            'title': 'Plenković: Šušnjar i Šipić ostaju ministri',
+            'text': 'Bačić je potvrdio razgovore s Kolarićem, Baksom i Bilićem. Dabro je zanijekao da su on i '
+                    'Mesić izašli iz Kluba DP-a.',
+            'source': 'tportal.hr',
+            'url': 'https://www.tportal.hr/vijesti/clanak/dan-raspleta-u-domovinskom-pokretu-penava-pred-novinarima-plenkovic-slaze-novu-vecinu-20261218',
+        },
+        {
+            'date': '2026-12-16',
+            'title': 'DP izlazi iz Vlade i prelazi u oporbu',
+            'text': 'Nakon smjene ministra poljoprivrede Davida Vlajčića Penava je pozvao dužnosnike DP-a da do '
+                    '18. prosinca podnesu ostavke i najavio da odlazi s mjesta potpredsjednika Sabora.',
+            'source': 'Index.hr',
+            'url': 'https://www.index.hr/vijesti/clanak/video-penava-susnjar-i-sipic-se-nisu-pojavili-sve-mi-je-kristalno-jasno/2869393.aspx',
+        },
         {
             'date': '2026-12-11',
             'title': 'Penava pita članstvo DP-a hoće li stranka izaći iz Vlade',
@@ -94,14 +127,16 @@ SITUATION = {
         },
     ],
     # Scenario presets for the calculator: per club or slug, the vote.
+    # Mišić holds Šipić's seat, so Šipić's return is Mišić's seat voting "za".
     'scenarios': [
-        {'key': 'sada', 'label': 'Sadašnja većina', 'set': {}},
-        {'key': 'dp-van', 'label': 'DP izlazi iz većine',
-         'set': {'club:Klub zastupnika Domovinskog pokreta': 'protiv'}},
-        {'key': 'dp-van-trojica', 'label': 'DP van, Kolarić, Baksa i Bilić za Vladu',
-         'set': {'club:Klub zastupnika Domovinskog pokreta': 'protiv',
+        {'key': 'sada', 'label': 'Samo potvrđeni glasovi', 'set': {}},
+        {'key': 'nova-vecina', 'label': 'Većina na koju računa HDZ',
+         'set': {'dabro-josip-11-saziv': 'za', 'mesic-ivica-11-saziv': 'za', 'misic-predrag-11-saziv': 'za',
                  'club:Klub zastupnika Nezavisne platforme Sjevera i nezavisnog zastupnika Branka Kolarića': 'za'}},
-        {'key': 'dp-van-sdss', 'label': 'DP van, SDSS i trojica oporbenih za Vladu',
+        {'key': 'bez-sipica', 'label': 'Isto, ali Šipić ostaje ministar',
+         'set': {'dabro-josip-11-saziv': 'za', 'mesic-ivica-11-saziv': 'za',
+                 'club:Klub zastupnika Nezavisne platforme Sjevera i nezavisnog zastupnika Branka Kolarića': 'za'}},
+        {'key': 'sdss', 'label': 'Bez DP-a, uz SDSS i trojicu oporbenih',
          'set': {'club:Klub zastupnika Domovinskog pokreta': 'protiv',
                  'club:Klub zastupnika Samostalne demokratske srpske stranke': 'za',
                  'club:Klub zastupnika Nezavisne platforme Sjevera i nezavisnog zastupnika Branka Kolarića': 'za'}},
@@ -298,7 +333,7 @@ def political_situation():
         'as_of': s['as_of'], 'government': s['government'],
         'seats': SABOR_SEATS, 'active': len(members), 'majority': MAJORITY,
         'no_confidence_proposers': NO_CONFIDENCE_PROPOSERS,
-        'reported_majority': s['reported_majority'],
+        'basis': s['basis'],
         'blocs': dict(blocs),
         'unfilled': unfilled,
         'members': members,

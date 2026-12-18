@@ -23,5 +23,5 @@ Ideje za nove stranice i proširenja. Kad je nešto gotovo, makni ga odavde (ili
 
 ## Aktualno
 
-- [ ] **Potvrdi tko čini većinu od 79.** Sigurno je 77 (nakon što je dodan Ante Babić); tri zastupnika DOMiNO-a označena su kao neodređena (`SITUATION` u `webapp/sabor_now.py`). Ažuriraj i događaje kad se nešto promijeni (npr. odluka DP-a o izlasku iz Vlade).
+- [ ] **Potvrdi novu većinu nakon izlaska DP-a (16. 12. 2026.).** Sigurnih je 71, neodređenih šest (`SITUATION` u `webapp/sabor_now.py`). Prati: odluku Kukavice (19. 12.), povratak Šipića umjesto Mišića, izjave Dabre i Mesića, objavu popisa nove većine i glasovanje u Saboru (očekuje se 18. 1. 2027.).
 - [ ] **Glasovanja iz Sabora.** Popis glasovanja po zastupniku (sabor.hr / edoc) pokazao bi tko stvarno glasuje s većinom, umjesto ručne procjene.

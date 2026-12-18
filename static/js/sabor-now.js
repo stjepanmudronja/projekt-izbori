@@ -137,7 +137,7 @@ async function initSituation() {
     document.getElementById('psEvents').innerHTML = ev;
     document.getElementById('psMethod').innerHTML =
         `<b>Kako se čita.</b> Sastav Sabora i klubovi zastupnika: ${snSyncNote(d.sync)} Tko pripada vladajućoj većini nije objavljen kao podatak; procjena je stanje na dan ${snDate(d.as_of)}, iz klubova zastupnika, glasovanja o proračunu i vijesti navedenih gore. `
-        + `Mediji navode većinu od ${d.reported_majority} zastupnika; iz klubova je sigurno ${d.blocs.vecina || 0}, a ${d.blocs.neodredeno || 0} zastupnika (DOMiNO) označeno je kao neodređeno dok se ne potvrdi kako glasuju. `
+        + `${escapeHtml(d.basis)} `
         + `Za povjerenje Vladi, nepovjerenje i proračun potrebna je većina svih zastupnika (${d.majority} od ${d.seats}), bez obzira na to koliko ih je prisutno; prijedlog nepovjerenja mora potpisati najmanje ${d.no_confidence_proposers} zastupnik. Mandat u mirovanju bez zamjenika i dalje se broji u 151 (Ustavni sud, ožujak 2025.), pa granica ostaje ${d.majority}. Zastupnici nemaju obvezujući mandat: odluka stranke ne obvezuje njezine zastupnike.`;
     psApplyScenario('sada');
 }
