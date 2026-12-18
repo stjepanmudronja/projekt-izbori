@@ -466,7 +466,8 @@ class Command(BaseCommand):
         for person in Person.objects.filter(normalized_name=normalized):
             if (not person.candidacies.exists()
                     and not person.parliament_memberships.exists()
-                    and not person.held_lists.exists()):
+                    and not person.held_lists.exists()
+                    and not person.list_candidacies.exists()):
                 person.delete()
 
     # ---- --suggest -----------------------------------------------------

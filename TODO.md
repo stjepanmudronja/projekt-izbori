@@ -4,7 +4,7 @@ Ideje za nove stranice i proširenja. Kad je nešto gotovo, makni ga odavde (ili
 
 ## Podaci koji nedostaju (najvrjednije)
 
-- [ ] **Kandidati na listama za vijeća i skupštine 2013.-2025.** Sada su spremljene samo liste. Ako DIP-ove datoteke imaju kandidate, tisuće lokalnih političara ušle bi u pretragu, Prelaske, Žene u politici i Najvjernije. Vjerojatno najveći pojedinačni dobitak.
+- [ ] **Kandidati za vijeća i skupštine 2013. i 2017.** Za 2021. i 2025. su uvezeni (`import_local_candidates`). Za 2013. i 2017. DIP-ova arhiva (`k_<vrsta>_<županija>_<grad>.pdf`) ima samo liste i nositelje. Kandidati bi se mogli naći samo u službenim glasnicima županija i gradova.
 - [ ] **Sabor 2000.: izborne jedinice XI. i XII. i izabrani zastupnici.** Sada je 140 od 151 mandata, bez imena. Popis zastupnika tog saziva (`set_sabor_members --year 2000`, kao 2003./2007./2011.) popunio bi mandate i stranke na stranicama političara.
 - [ ] **Kandidati na saborskim listama 2003.-2011.** Sada ih ima samo XII. jedinica. Izvor bi mogle biti Narodne novine ili PDF-ovi iz DIP-ove arhive.
 - [ ] **Predsjednički 1992. i 1997. ispod državne razine.** Rezultati po županiji ili općini stavili bi ih na karte i stranice izlaznosti.

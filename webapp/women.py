@@ -294,6 +294,26 @@ def women_in_politics():
 
     depth = _depth(cand_by_id, position, elected_cands, race_cands, race_winner, holders, gender)
 
+    # Council and county assembly candidates, 2021 and 2025 (ListCandidate):
+    # every candidate, by place on the list. Elected members are not known.
+    lc_rows = _rows("""
+        select e.year, et.slug, lc.person_id, lc.position, p.first_name
+        from elections_listcandidate lc
+        join elections_person p on p.id = lc.person_id
+        join elections_electorallist el on el.id = lc.electoral_list_id
+        join elections_electionround er on er.id = el.election_round_id
+        join elections_election e on e.id = er.election_id
+        join elections_electiontype et on et.id = e.election_type_id""")
+    lc = defaultdict(lambda: defaultdict(set))
+    for year, slug, pid, pos, fn in lc_rows:
+        gender.setdefault(pid, name_gender(fn))
+        body = 'skupstine' if slug == 'local_county_assembly' else 'vijeca'
+        bucket = '1' if pos == 1 else '2-3' if pos <= 3 else '4+'
+        for b in ('all', bucket):
+            lc[(year, body)][b].add(pid)
+    list_candidates = [{'year': y, 'body': body, **{b: _count(ids, gender) for b, ids in g.items()}}
+                       for (y, body), g in sorted(lc.items())]
+
     unknown = defaultdict(int)
     for pid in persons:
         if gender.get(pid) is None:
@@ -303,6 +323,7 @@ def women_in_politics():
         'elections': elections,
         'parties': parties,
         **depth,
+        'list_candidates': list_candidates,
         'people': {'total': len(persons), 'unknown': sum(unknown.values()),
                    'unknown_names': sorted(unknown.items(), key=lambda x: -x[1])[:30]},
     })

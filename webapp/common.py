@@ -53,8 +53,29 @@ def person_labels(persons):
             .join(Candidacy, Candidacy.electoral_list_id == ElectoralList.id)
             .filter(Candidacy.person_id == p.id).distinct())})
         if years:
+            years = sorted(set(years) | {y for (y,) in db.session.execute(db.text("""
+                select distinct e.year from elections_listcandidate lc
+                join elections_electorallist el on el.id = lc.electoral_list_id
+                join elections_electionround er on er.id = el.election_round_id
+                join elections_election e on e.id = er.election_id
+                where lc.person_id = :pid"""), {'pid': p.id})})
             labels[p.id] = (f'{years[0]}.' if years[0] == years[-1]
                             else f'{years[0]}.–{years[-1]}.')
+            continue
+        # Only on council or assembly lists (2021, 2025): the place says more.
+        listed = db.session.execute(db.text("""
+            select coalesce(m.name, c.name), e.year from elections_listcandidate lc
+            join elections_electorallist el on el.id = lc.electoral_list_id
+            join elections_electionround er on er.id = el.election_round_id
+            join elections_election e on e.id = er.election_id
+            join elections_county c on c.id = lc.county_id
+            left join elections_municipality m on m.id = lc.municipality_id
+            where lc.person_id = :pid order by 2"""), {'pid': p.id}).fetchall()
+        if listed:
+            place = listed[-1][0]
+            place = place[:1] + place[1:].lower() if 'ŽUPANIJA' in place else place.title()
+            ys = sorted({y for _, y in listed})
+            labels[p.id] = f'{place}, ' + ', '.join(f'{y}.' for y in ys)
     return labels
 
 

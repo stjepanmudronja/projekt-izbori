@@ -17,6 +17,7 @@ from webapp.models import (
     ElectionType,
     ElectoralDistrict,
     ElectoralList,
+    ListCandidate,
     ListHolder,
     ListResult,
     Municipality,
@@ -436,7 +437,7 @@ def person_detail(person_id):
             'year': election.year,
             'date': round_date_iso(er, election),
             'round': er.round_number,
-            'list_name': el.name,
+            'list_name': (el.name or '').replace('\n', ', '),
             'position': None,
             'district': muni.name.replace(' (SAŽETAK)', '') if county_level else muni.name,
             'candidate_votes': 0,
@@ -455,6 +456,61 @@ def person_detail(person_id):
             'lokalni_kind': LOKALNI_KIND_MAP.get(etype.name),
             'county_id': muni.county_id,
             'municipality_id': None if county_level else muni.id,
+        })
+
+    # Council and county assembly candidates (2021, 2025; ListCandidate):
+    # no personal vote either, so the row carries the list's result in that
+    # town (an assembly's: its county), its place and the candidate's.
+    listed = (db.session.query(ListCandidate, ElectoralList)
+              .join(ElectoralList, ElectoralList.id == ListCandidate.electoral_list_id)
+              .filter(ListCandidate.person_id == person_id).all())
+    for lc, el in listed:
+        er = el.election_round
+        election = er.election
+        etype = election.election_type
+        if lc.municipality_id:
+            stations = db.session.query(PollingStation.id).filter(PollingStation.municipality_id == lc.municipality_id)
+            place = db.session.get(Municipality, lc.municipality_id).name
+        else:
+            stations = (db.session.query(PollingStation.id)
+                        .join(Municipality, Municipality.id == PollingStation.municipality_id)
+                        .filter(Municipality.county_id == lc.county_id))
+            place = db.session.get(County, lc.county_id).name
+        by_list = dict(
+            db.session.query(ListResult.electoral_list_id, db.func.sum(ListResult.votes))
+            .join(ElectoralList, ElectoralList.id == ListResult.electoral_list_id)
+            .filter(ElectoralList.election_round_id == er.id,
+                    ListResult.polling_station_id.in_(stations))
+            .group_by(ListResult.electoral_list_id).all())
+        list_votes = int(by_list.get(el.id) or 0)
+        valid = sum(int(v or 0) for v in by_list.values())
+        ordered = sorted(by_list, key=lambda k: -int(by_list[k] or 0))
+        results.append({
+            'election': election.name or f'{etype.name} {election.year}',
+            'election_type': etype.name,
+            'year': election.year,
+            'date': round_date_iso(er, election),
+            'round': er.round_number,
+            'list_name': (el.name or '').replace('\n', ', '),
+            'position': lc.position,
+            'district': place,
+            'candidate_votes': 0,
+            'list_votes': list_votes,
+            'total_valid_ballots': valid,
+            'vote_share': 0,
+            'rank': None,
+            'total_candidates_in_round': None,
+            'won_seat': False,
+            'list_holder': bool(lc.holder),
+            'list_candidate': True,
+            'list_share': round(list_votes / valid * 100, 1) if valid else 0,
+            'list_place': ordered.index(el.id) + 1 if el.id in ordered else None,
+            'lists_in_race': len(ordered),
+            'eu_mep': False,
+            'eu_group': None,
+            'lokalni_kind': LOKALNI_KIND_MAP.get(etype.name),
+            'county_id': lc.county_id,
+            'municipality_id': lc.municipality_id,
         })
 
     # Newest first by the round's own polling day, so a runoff sits above its

@@ -686,7 +686,10 @@ class MostLoyal(unittest.TestCase):
             pid = db.session.execute(db.text(
                 "select id from elections_person where normalized_name = 'IVAN HANZEK' and disambiguation = ''")).scalar()
         r = get(f'/api/person/{pid}/loyalty')['medal']['rank']
-        self.assertEqual((r['rank'], r['rank_all']), (1, 1))
+        # First in HDZ; overall Ivan Babić and Ivan Hren now run longer (1990 to
+        # their 2025 council lists).
+        self.assertEqual(r['rank'], 1)
+        self.assertLessEqual(r['rank_all'], 3)
         nv = get('/api/analytics/najvjerniji')
         self.assertEqual(r['of'], sum(1 for p in nv['people'] if p['ever'] and str(p['party']) == r['party']))
 
@@ -988,6 +991,72 @@ class Unopposed(unittest.TestCase):
         w = {(x['year'], x['kind']): x for x in d['wards']}
         self.assertEqual((w[(1997, 'vijece')]['wards'], w[(1997, 'vijece')]['unopposed']), (2463, 204))
         self.assertEqual(len(d['ward_rows']), sum(x['unopposed'] for x in d['wards']))
+
+
+class ListCandidates(unittest.TestCase):
+    """Council and county assembly candidates 2021 and 2025 (import_local_candidates)."""
+
+    def q(self, sql, **kw):
+        return db.session.execute(db.text(sql), kw).fetchall()
+
+    def test_counts(self):
+        got = {y: (n, lists) for y, n, lists in self.q("""
+            select e.year, count(*), count(distinct (lc.electoral_list_id, lc.county_id, lc.municipality_id))
+            from elections_listcandidate lc
+            join elections_electorallist el on el.id = lc.electoral_list_id
+            join elections_electionround er on er.id = el.election_round_id
+            join elections_election e on e.id = er.election_id group by 1""")}
+        self.assertEqual(got, {2021: (36456, 2462), 2025: (29112, 2060)})
+
+    def test_lists_numbered_and_led(self):
+        bad = self.q("""
+            select electoral_list_id, county_id, municipality_id from elections_listcandidate
+            group by 1, 2, 3 having min(position) <> 1 or max(position) <> count(*)""")
+        self.assertEqual(bad, [])
+        lists, led = self.q("""
+            select count(*), count(*) filter (where h) from (
+                select bool_or(holder) h from elections_listcandidate group by electoral_list_id, county_id, municipality_id) x""")[0]
+        self.assertGreater(led / lists, 0.99)              # a leader printed a little differently is not flagged
+
+    def test_people_linked(self):
+        # Tomašević led Zagreb's Gradska skupština list in 2021 and 2025: the same
+        # Person as his Sabor and mayoral candidacies.
+        rows = self.q("""
+            select lc.person_id, lc.position from elections_listcandidate lc
+            join elections_person p on p.id = lc.person_id
+            join elections_municipality m on m.id = lc.municipality_id
+            where p.normalized_name = 'TOMISLAV TOMASEVIC' and p.disambiguation = '' and m.name = 'GRAD ZAGREB'""")
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({pos for _, pos in rows}, {1})
+        pid = rows[0][0]
+        self.assertTrue(self.q("select 1 from elections_candidacy where person_id = :p", p=pid))
+        res = [r for r in get(f'/api/person/{pid}')['results'] if r.get('list_candidate')]
+        self.assertEqual(len(res), 2)
+        self.assertTrue(all(r['list_holder'] and r['position'] == 1 and r['list_votes'] > 0 for r in res))
+        # A namesake 46th on Bernardić's 2025 list is someone else: one list per body and year.
+        self.assertEqual(self.q("""
+            select p.disambiguation from elections_listcandidate lc join elections_person p on p.id = lc.person_id
+            join elections_municipality m on m.id = lc.municipality_id
+            where p.normalized_name = 'TOMISLAV TOMASEVIC' and m.name = 'GRAD ZAGREB' and lc.position = 46"""),
+            [('Grad Zagreb',)])
+
+    def test_one_list_per_body_and_year(self):
+        bad = self.q("""
+            select lc.person_id, e.year, et.slug = 'local_county_assembly' from elections_listcandidate lc
+            join elections_electorallist el on el.id = lc.electoral_list_id
+            join elections_electionround er on er.id = el.election_round_id
+            join elections_election e on e.id = er.election_id
+            join elections_electiontype et on et.id = e.election_type_id
+            group by 1, 2, 3 having count(*) > 1""")
+        self.assertEqual(bad, [])
+
+    def test_women_table(self):
+        rows = get('/api/analytics/women')['list_candidates']
+        self.assertEqual({(r['year'], r['body']) for r in rows},
+                         {(y, b) for y in (2021, 2025) for b in ('vijeca', 'skupstine')})
+        for r in rows:
+            parts = [r[b] for b in ('1', '2-3', '4+')]
+            self.assertEqual(sum(sum(c.values()) for c in parts), sum(r["all"].values()))
 
 
 class IncumbencyParliament(unittest.TestCase):

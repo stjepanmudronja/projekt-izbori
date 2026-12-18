@@ -251,6 +251,7 @@ function renderWomenPositions(key) {
 
 // ---- List leaders for councils and assemblies, 2001-2009 ----
 function renderWomenLeaders() {
+    renderWomenListCandidates();
     const by = {};
     _w.data.leaders.forEach(l => { (by[l.year] = by[l.year] || {})[l.body] = l; });
     const cell = c => c && wTotal(c) ? `<b>${wPct(wShare(c))}</b><div class="small text-muted">${wNum(c.f)} od ${wNum(c.f + c.m)}</div>` : '<span class="text-muted">–</span>';
@@ -258,6 +259,16 @@ function renderWomenLeaders() {
         const v = by[y].vijeca || {}, a = by[y].skupstine || {};
         return `<tr><td>${y}.</td><td class="text-end">${cell(v.all)}</td><td class="text-end">${cell(v.first)}</td><td class="text-end">${cell(a.all)}</td><td class="text-end">${cell(a.first)}</td></tr>`;
     }).join('');
+}
+
+// ---- Council and assembly candidates, 2021 and 2025 ----
+function renderWomenListCandidates() {
+    const el = document.getElementById('wListCands');
+    if (!el) return;
+    const cell = c => c && wTotal(c) ? `<b>${wPct(wShare(c))}</b><div class="small text-muted">${wNum(c.f)} od ${wNum(c.f + c.m)}</div>` : '<span class="text-muted">–</span>';
+    const body = { vijeca: 'Gradska i općinska vijeća', skupstine: 'Županijske skupštine' };
+    el.innerHTML = (_w.data.list_candidates || []).slice().sort((a, b) => b.year - a.year || a.body.localeCompare(b.body, 'hr'))
+        .map(r => `<tr><td>${r.year}.</td><td>${body[r.body]}</td><td class="text-end">${cell(r.all)}</td><td class="text-end">${cell(r['1'])}</td><td class="text-end">${cell(r['2-3'])}</td><td class="text-end">${cell(r['4+'])}</td></tr>`).join('');
 }
 
 // ---- By county: map + table ----

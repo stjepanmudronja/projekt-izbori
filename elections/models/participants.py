@@ -90,6 +90,35 @@ class ListHolder(models.Model):
         return f"{self.person} - nositelj {self.electoral_list} ({self.municipality})"
 
 
+class ListCandidate(models.Model):
+    """A candidate on a council or county assembly list, 2021 and 2025.
+
+    The results files name only the lists; DIP's archive publishes each
+    body's "Zbirna lista pravovaljanih kandidacijskih lista" with every
+    list's candidates in order (`tools/fetch_local_candidates.py`,
+    `import_local_candidates`). Like ListHolder, a row is scoped to its place,
+    because council lists are shared by name across municipalities: a town
+    council's candidate has its `municipality`; a county assembly's has only
+    its `county`. Candidates have no personal vote. `person` is protected:
+    merging or deleting people must move these rows as it moves candidacies.
+    """
+    electoral_list = models.ForeignKey(ElectoralList, on_delete=models.CASCADE, related_name='list_candidates')
+    municipality = models.ForeignKey('Municipality', on_delete=models.CASCADE, null=True, blank=True,
+                                     related_name='list_candidates')
+    county = models.ForeignKey('County', on_delete=models.CASCADE, related_name='list_candidates')
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name='list_candidacies')
+    position = models.IntegerField()
+    holder = models.BooleanField(default=False)
+    printed_name = models.CharField(max_length=300)
+
+    class Meta:
+        unique_together = ['electoral_list', 'county', 'municipality', 'position']
+        indexes = [models.Index(fields=['person'])]
+
+    def __str__(self):
+        return f"{self.position}. {self.person} ({self.electoral_list})"
+
+
 class RegisteredParty(models.Model):
     """A party in the official Registar političkih stranaka (Ministarstvo
     pravosuđa, uprave i digitalne transformacije), published daily as open

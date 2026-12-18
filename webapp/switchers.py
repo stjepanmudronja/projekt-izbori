@@ -50,7 +50,8 @@ SWITCH_SLUGS = ('sabor', 'sabor_dpv', 'sabor_vo', 'sabor_vur', 'sabor_zupanijski
 EXEC_SLUGS = ('local_mayor', 'local_city_mayor', 'local_county_prefect')
 KIND_OF = {'sabor': 'sabor', 'sabor_dpv': 'sabor', 'sabor_vo': 'sabor', 'sabor_vur': 'sabor',
            'sabor_zupanijski': 'zd', 'eu_parliament': 'eu',
-           'local_mayor': 'lokalni', 'local_city_mayor': 'lokalni', 'local_county_prefect': 'lokalni'}
+           'local_mayor': 'lokalni', 'local_city_mayor': 'lokalni', 'local_county_prefect': 'lokalni',
+           'local_city_council': 'lokalni', 'local_municipal_council': 'lokalni', 'local_county_assembly': 'lokalni'}
 KIND_LABEL = {'sabor': 'Sabor', 'zd': 'Županijski dom', 'eu': 'Europski parlament',
               'lokalni': 'Lokalni izbori'}
 OFFICE = {'local_mayor': 'načelnik', 'local_city_mayor': 'gradonačelnik', 'local_county_prefect': 'župan'}
@@ -270,6 +271,24 @@ def party_paths():
         label = f"{OFFICE[slug]}, {party_case(place) if prefect else name_case(place)}: {names.replace(chr(10), ', ')}"
         add(pid, date, year, slug, list(parties), label, winners.get((('c' if prefect else 'm', num), year)) == pid, 'local',
             county_code.get(num) if prefect else muni_county.get(num))
+
+    # Council and county assembly candidates, 2021 and 2025 (ListCandidate):
+    # the list's parties, in that town or county. Not known to be elected.
+    # Joined with a mayoral race of the same day into one local event.
+    for pid, slug, year, date, list_name, place, code in _rows("""
+            select lc.person_id, et.slug, e.year, coalesce(e.date, make_date(e.year, 1, 1)), el.name,
+                   coalesce(m.name, co.name), co.code
+            from elections_listcandidate lc
+            join elections_electorallist el on el.id = lc.electoral_list_id
+            join elections_electionround er on er.id = el.election_round_id
+            join elections_election e on e.id = er.election_id
+            join elections_electiontype et on et.id = e.election_type_id
+            join elections_county co on co.id = lc.county_id
+            left join elections_municipality m on m.id = lc.municipality_id"""):
+        parties = list(local_parties(list_name or '', year))
+        body = 'skupština' if slug == 'local_county_assembly' else 'vijeće'
+        where = party_case(place) if slug == 'local_county_assembly' else name_case(place)
+        add(pid, date, year, slug, parties, f"{body}, {where}: {(list_name or '').replace(chr(10), ', ')}", False, 'local', code)
 
     def reg_label(p):
         return p.short_name if p.short_name and len(p.short_name) <= 14 else party_case(p.name)

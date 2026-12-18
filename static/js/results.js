@@ -560,7 +560,7 @@ function renderPersonResultsHTML(results) {
                       result, so this row would otherwise be an empty strip
                       under a divider. Say why instead. */ ''}
                 ${r.mandate_only ? `<small class="text-muted fst-italic"><i class="bi bi-info-circle me-1"></i>${mandateReasonText(r)}</small>` : ''}
-                ${r.list_holder ? listHolderHtml(r) : ''}
+                ${r.list_holder || r.list_candidate ? listHolderHtml(r) : ''}
                 ${r.candidate_votes ? `<small class="text-muted"><i class="bi bi-person-check me-1"></i>Glasovi: <strong>${formatNumber(r.candidate_votes)}</strong></small>` : ''}
                 ${r.total_valid_ballots ? `<small class="text-muted"><i class="bi bi-people me-1"></i>Ukupno glasača: <strong>${formatNumber(r.total_valid_ballots)}</strong></small>` : ''}
             </div>
@@ -763,10 +763,10 @@ function renderPersonResults(container, results) {
                       result, so this row would otherwise be an empty strip
                       under a divider. Say why instead. */ ''}
                 ${r.mandate_only ? `<small class="text-muted fst-italic"><i class="bi bi-info-circle me-1"></i>${mandateReasonText(r)}</small>` : ''}
-                ${r.list_holder ? listHolderHtml(r) : ''}
+                ${r.list_holder || r.list_candidate ? listHolderHtml(r) : ''}
                 ${r.candidate_votes ? `<small class="text-muted"><i class="bi bi-person-check me-1"></i>Glasovi: <strong>${formatNumber(r.candidate_votes)}</strong></small>` : ''}
                 ${r.total_valid_ballots ? `<small class="text-muted"><i class="bi bi-people me-1"></i>Ukupno glasača: <strong>${formatNumber(r.total_valid_ballots)}</strong></small>` : ''}
-                ${r.list_votes && r.list_votes !== r.candidate_votes && !r.list_holder ? `<small class="text-muted"><i class="bi bi-list-ul me-1"></i>Glasovi za listu: <strong>${formatNumber(r.list_votes)}</strong></small>` : ''}
+                ${r.list_votes && r.list_votes !== r.candidate_votes && !r.list_holder && !r.list_candidate ? `<small class="text-muted"><i class="bi bi-list-ul me-1"></i>Glasovi za listu: <strong>${formatNumber(r.list_votes)}</strong></small>` : ''}
             </div>
         </div>`;
     }).join('');

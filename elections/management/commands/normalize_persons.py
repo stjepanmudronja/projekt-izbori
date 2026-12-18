@@ -41,6 +41,7 @@ class Command(BaseCommand):
                         # Re-point candidacies
                         dupe.candidacies.update(person=canonical)
                         dupe.held_lists.update(person=canonical)
+                        dupe.list_candidacies.update(person=canonical)
                         dupe.delete()
 
             merged_count += len(dupes)

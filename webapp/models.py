@@ -57,6 +57,20 @@ class ListHolder(db.Model):
     printed_name = db.Column(db.String)
 
 
+class ListCandidate(db.Model):
+    """A council or county assembly list's candidate (2021, 2025); mirrors
+    the Django model, see participants.py."""
+    __tablename__ = 'elections_listcandidate'
+    id = db.Column(db.Integer, primary_key=True)
+    electoral_list_id = db.Column(db.Integer, db.ForeignKey('elections_electorallist.id'))
+    municipality_id = db.Column(db.Integer, db.ForeignKey('elections_municipality.id'))
+    county_id = db.Column(db.Integer, db.ForeignKey('elections_county.id'))
+    person_id = db.Column(db.Integer, db.ForeignKey('elections_person.id'))
+    position = db.Column(db.Integer)
+    holder = db.Column(db.Boolean)
+    printed_name = db.Column(db.String)
+
+
 class RegisteredParty(db.Model):
     """A party in the official register; mirrors the Django model, see
     participants.py."""
