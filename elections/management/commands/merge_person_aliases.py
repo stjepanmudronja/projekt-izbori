@@ -19,6 +19,8 @@ from django.db import transaction
 from elections.importers.name_utils import normalize_person_name, parse_person_name
 from elections.models import Candidacy, County, Municipality, ParliamentMember, Person
 
+from .split_persons import LIST_BODIES, list_place, list_rows
+
 
 # (canonical name, variant name, evidence). The canonical is the fuller name —
 # it's the better display label and matches the more recent records.
@@ -276,7 +278,7 @@ class Command(BaseCommand):
 
     def _suggest(self):
         rows = self.candidate_pairs()
-        for short, long, overlap, same_race, races in rows:
+        for short, long, overlap, same_race, races, same_place in rows:
             self.stdout.write(
                 f"\n  {self._name(short)} {sorted(self._elections(short))}"
                 f"\n  {self._name(long)} {sorted(self._elections(long))}"
@@ -284,6 +286,7 @@ class Command(BaseCommand):
                 f"{'  <- likely DIFFERENT people' if overlap else ''}"
                 + (f"\n     same local executive race: {', '.join(races[k] for k in same_race)}"
                    f"{'  <- likely the SAME person' if not overlap else ''}" if same_race else '')
+                + (f"\n     same council or assembly place: {', '.join(same_place)}" if same_place else '')
             )
         self.stdout.write(f"\n{len(rows)} candidate pair(s) needing review "
                           f"(decide them on the review page: manage.py review_persons)")
@@ -303,7 +306,9 @@ class Command(BaseCommand):
 
         A pair appearing in the same election type and year is almost certainly
         two different people — nobody stands twice in one election — so that is
-        flagged as the strongest disqualifier.
+        flagged as the strongest disqualifier. Council and assembly lists count
+        there too, and one town's or county's lists and executive races holding
+        both names is evidence for one person, weaker than the same race.
         """
         decided = reviewed()['merges']
         known = {v for _, v, _ in KNOWN_ALIASES} | {c for c, _, _ in KNOWN_ALIASES}
@@ -338,8 +343,14 @@ class Command(BaseCommand):
             overlap = sorted(cls._elections(short) & cls._elections(long))
             races = cls._exec_races(short) | cls._exec_races(long)
             same_race = sorted(set(cls._exec_races(short)) & set(cls._exec_races(long)))
-            rows.append((short, long, overlap, same_race, races))
-        rows.sort(key=lambda r: (not (r[3] and not r[2]), bool(r[2]), r[0].normalized_name))
+            places, others = cls._list_places(short), cls._list_places(long)
+            # At least one side of a shared place is a list; two executive
+            # races there are `same_race` already.
+            shared = ((set(places) & (set(others) | set(cls._exec_races(long))))
+                      | (set(others) & set(cls._exec_races(short))))
+            same_place = sorted({**places, **others}[k] for k in shared)
+            rows.append((short, long, overlap, same_race, races, same_place))
+        rows.sort(key=lambda r: (bool(r[2]), not r[3], not r[5], r[0].normalized_name))
         return rows
 
     @staticmethod
@@ -368,8 +379,21 @@ class Command(BaseCommand):
         return out
 
     @staticmethod
+    def _list_places(person):
+        """{(kind, place pk): label} of the towns and counties whose council or
+        assembly lists hold the person, keyed as `_exec_races` keys a race."""
+        out = {}
+        for row in list_rows(person=person):
+            place = list_place(row)
+            county = isinstance(place, County)
+            out[('c' if county else 'm', place.pk)] = f"{place.name} ({'assembly' if county else 'council'})"
+        return out
+
+    @staticmethod
     def _elections(person):
-        """Every election this person appears in, candidacy or Sabor roster.
+        """Every election this person appears in: candidacy, Sabor roster, or
+        council or assembly list (a city's and a municipality's council are one
+        kind: nobody stands for two).
 
         Rosters count: a pre-2015 Sabor member has no candidacy at all, so
         without them two roster-only names would both look election-less and
@@ -381,7 +405,12 @@ class Command(BaseCommand):
             for m in ParliamentMember.objects.filter(person=person).select_related(
                 'election__election_type')
         }
-        return rosters | {
+        lists = {
+            (LIST_BODIES[row.electoral_list.election_round.election.election_type.slug],
+             row.electoral_list.election_round.election.year)
+            for row in list_rows(person=person)
+        }
+        return rosters | lists | {
             (c.electoral_list.election_round.election.election_type.slug,
              c.electoral_list.election_round.election.year)
             for c in Candidacy.objects.filter(person=person).select_related(

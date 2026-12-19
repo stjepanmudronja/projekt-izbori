@@ -36,6 +36,8 @@ SECTION_TITLES = {
     'gap': 'Razmak od 15 i više godina',
 }
 
+BODY_NAMES = {'council': 'općinsko/gradsko vijeće', 'assembly': 'županijska skupština'}
+
 
 def _candidacy(c):
     el = c.electoral_list
@@ -90,13 +92,14 @@ def _records(person):
 
 def build():
     merges = []
-    for short, long, overlap, same_race, races in Merge.candidate_pairs():
+    for short, long, overlap, same_race, races, same_place in Merge.candidate_pairs():
         merges.append({
             'key': pair_key(Merge._name(short), Merge._name(long)),
             'short': {'id': short.pk, 'name': Merge._name(short), 'records': _records(short)},
             'long': {'id': long.pk, 'name': Merge._name(long), 'records': _records(long)},
-            'overlap': [f'{s} {y}' for s, y in overlap],
+            'overlap': [f'{BODY_NAMES.get(s, s)} {y}' for s, y in overlap],
             'same_race': [races[k] for k in same_race],
+            'same_place': [p.replace('(council)', '(vijeće)').replace('(assembly)', '(skupština)') for p in same_place],
         })
     sections, by_person = Split.cases()
     splits = []
@@ -257,7 +260,8 @@ function tabs() {
 function mergeCard(c) {
   const d = S.decided.merges[c.key];
   const flags = c.overlap.map(o => `<span class="flag bad">oboje na istim izborima: ${esc(o)}</span>`).join('')
-    + c.same_race.map(o => `<span class="flag good">ista lokalna utrka: ${esc(o)}</span>`).join('');
+    + c.same_race.map(o => `<span class="flag good">ista lokalna utrka: ${esc(o)}</span>`).join('')
+    + c.same_place.map(o => `<span class="flag good">isto mjesto: ${esc(o)}</span>`).join('');
   const side = p => `<div class="col-md-6"><div class="fw-bold">${esc(p.name)} <span class="text-muted small">id ${p.id}</span></div>${p.records.map(recHtml).join('') || '<div class="rec text-muted">bez zapisa</div>'}</div>`;
   return `<div class="case${d ? ' done' : ''}" data-kind="merges" data-key="${esc(c.key)}">
     <div class="mb-1">${flags}</div>

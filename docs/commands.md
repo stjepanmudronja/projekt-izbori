@@ -47,7 +47,7 @@ python manage.py set_election_dates [--dry-run]         # polling dates on elect
 python manage.py set_sabor_members --year 2011 [--dry-run]  # roster of a Sabor saziv (pre-2015 years; 2003 + 2007 + 2011 defined)
 python manage.py normalize_persons [--dry-run]
 python manage.py merge_person_aliases [--dry-run]      # curated same-person name variants + automatic hyphen-spelling merges
-python manage.py merge_person_aliases --suggest        # list new middle-name splits for review; pairs in the same načelnik/gradonačelnik/župan race (never both in one election) come first, "likely the SAME person"; labelled (split) rows are never offered
+python manage.py merge_person_aliases --suggest        # list new middle-name splits for review; pairs in the same načelnik/gradonačelnik/župan race (never both in one election) come first, "likely the SAME person", then pairs on one town's council or one county's assembly lists; labelled (split) rows are never offered
 python manage.py fix_sabor_minority_turnout [--year Y] [--apply]  # fill TurnoutData.minority_* (district XII voters) for Sabor 2015-2024 from the local files, turnout only; checks the general figures match DIP's stored ones; idempotent
 python manage.py split_persons [--dry-run]             # curated namesake splits (KNOWN_DISTINCT); re-run after imports, like merge_person_aliases
 python manage.py split_persons --suggest               # Persons that look like 2+ people: same-round clashes, 1990 residences, different towns, 15+ year gaps, council and assembly lists included; executive races print their nominating parties

@@ -1217,6 +1217,19 @@ class SplitSuggestions(unittest.TestCase):
         self.assertTrue(Command._has_gap([at(1990), at(2005)]))
         self.assertFalse(Command._has_gap([at(1990), at(2001), at(2005)]))
 
+    def test_merge_pairs_read_council_lists(self):
+        import django
+        import os
+        os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'projekt_izbori.settings')
+        django.setup()
+        from elections.management.commands.merge_person_aliases import Command
+        from elections.management.commands.split_persons import list_rows
+        # Any council-list person will do: a merge may remove a named one.
+        row = next(r for r in list_rows(electoral_list__election_round__election__year=2025)
+                   if r.municipality_id)
+        self.assertIn(('council', 2025), Command._elections(row.person))
+        self.assertIn(('m', row.municipality_id), Command._list_places(row.person))
+
 
 class Coverage(unittest.TestCase):
     """Pokrivenost podataka: what is stored per election, read off the data."""
