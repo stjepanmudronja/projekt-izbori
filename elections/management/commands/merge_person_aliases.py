@@ -84,6 +84,9 @@ KNOWN_ALIASES = [
     ('IVANA SALOPEK', 'IVANA SALOPEK ŠUMONJA',
      "confirmed by the data's owner; SDP in Ogulin and the Karlovac county "
      'assembly, 2021 as Salopek Šumonja and 2025 as Salopek'),
+    ('IVANA CVEK', 'IVANA CVEK VIDIĆ',
+     "confirmed by the data's owner; HDZ in Gornji Kneginec, 2021 as Cvek "
+     'Vidić and 2025 as Cvek'),
 ]
 
 
