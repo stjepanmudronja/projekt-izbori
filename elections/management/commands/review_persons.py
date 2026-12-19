@@ -22,7 +22,7 @@ from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 
 from elections.models import Candidacy, ListHolder, ParliamentMember
-from elections.person_review import reviewed, save
+from elections.person_review import gemini_hints, reviewed, save
 
 from .merge_person_aliases import Command as Merge, pair_key
 from .split_persons import Command as Split, case_key, list_place, list_rows
@@ -102,14 +102,18 @@ def build():
             'same_place': [p.replace('(council)', '(vijeće)').replace('(assembly)', '(skupština)') for p in same_place],
         })
     sections, by_person = Split.cases()
-    splits = []
+    splits, hints = [], gemini_hints()
     for (title, persons), key in zip(sections, SECTION_KEYS):
         for person in persons:
             splits.append({
                 'key': case_key(person), 'section': key, 'id': person.pk,
                 'name': Split._name(person), 'label': person.disambiguation,
+                'gemini': hints.get(case_key(person)),
                 'candidacies': [_record(c) for c in by_person[person]],
             })
+    # Within a section, the cases Gemini found something about come first.
+    rank = {'RAZLIČITE': 0, 'ISTA': 0, 'DJELOMIČNO': 1}
+    splits.sort(key=lambda c: rank.get((c['gemini'] or {}).get('verdict'), 2))
     return {'merges': merges, 'splits': splits, 'sections': [[k, SECTION_TITLES[k]] for k in SECTION_KEYS]}
 
 
@@ -208,6 +212,7 @@ body { background: #f0f2f5; }
 .grp-1 { border-left: 4px solid #2b6cb0; } .grp-2 { border-left: 4px solid #d97706; } .grp-3 { border-left: 4px solid #7c3aed; }
 .cand { font-size: .8rem; padding: .15rem .4rem; margin-bottom: 2px; background: #fafbfc; }
 .cand select { width: auto; display: inline-block; font-size: .75rem; padding: 0 1.6rem 0 .4rem; }
+.gemini { font-size: .8rem; background: #eef4ff; border-radius: 6px; padding: .35rem .6rem; margin-bottom: .4rem; overflow-wrap: anywhere; }
 .sticky-top { background: #f0f2f5; }
 </style></head><body>
 <div class="container py-3" style="max-width: 1100px;">
@@ -270,6 +275,15 @@ function mergeCard(c) {
   </div>`;
 }
 
+// Gemini's answer: a hint with its sources, never a decision.
+const GEMINI_CHECK = { pdf: ' (PDF, nije otvoren)', noname: ' (ime nije nađeno na stranici)', closed: ' (izvor se nije dao otvoriti)' };
+function geminiHtml(g) {
+  if (!g) return '';
+  const links = g.sources.filter(s => /^https?:\/\//.test(s.url)).map(s =>
+    `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(new URL(s.url).hostname.replace(/^www\./, ''))}</a>${GEMINI_CHECK[s.check] || ''}`).join(', ');
+  return `<div class="gemini"><b>Gemini: ${esc(g.verdict.toLowerCase())}</b>${g.note ? ` · ${esc(g.note)}` : ''}${links ? `<br>Izvori: ${links}` : ''}</div>`;
+}
+
 function splitCard(c) {
   const d = S.decided.splits[c.key];
   const rows = c.candidacies.map((r, i) => `<div class="cand grp-1" data-i="${i}">
@@ -277,6 +291,7 @@ function splitCard(c) {
       ${recHtml(r).replace(/^<div class="rec">|<\/div>$/g, '')}</div>`).join('');
   return `<div class="case${d ? ' done' : ''}" data-kind="splits" data-key="${esc(c.key)}">
     <div class="fw-bold mb-1">${esc(c.name)}${c.label ? ` <span class="text-muted">(${esc(c.label)})</span>` : ''} <span class="text-muted small">id ${c.id}</span></div>
+    ${geminiHtml(c.gemini)}
     <div class="small text-muted mb-1">Razvrstaj nastupe po osobama: osoba 1 ostaje pod ovim imenom, ostale dobivaju oznaku (mjesto i godina).</div>
     ${rows}
     <div class="row g-2 mt-1 labels"></div>

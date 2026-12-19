@@ -1217,6 +1217,17 @@ class SplitSuggestions(unittest.TestCase):
         self.assertTrue(Command._has_gap([at(1990), at(2005)]))
         self.assertFalse(Command._has_gap([at(1990), at(2001), at(2005)]))
 
+    def test_gemini_hints_are_well_formed(self):
+        from elections.person_review import gemini_hints
+        hints = gemini_hints()
+        self.assertGreaterEqual(len(hints), 246)
+        for key, h in hints.items():
+            self.assertIn('|', key)
+            self.assertIn(h['verdict'], {'ISTA', 'RAZLIČITE', 'DJELOMIČNO', 'NEPOZNATO'})
+            for s in h['sources']:
+                self.assertRegex(s['url'], r'^https?://')
+                self.assertIn(s['check'], {'ok', 'pdf', 'noname', 'closed'})
+
     def test_merge_pairs_read_council_lists(self):
         import django
         import os

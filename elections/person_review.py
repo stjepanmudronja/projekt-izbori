@@ -20,6 +20,9 @@ import json
 from pathlib import Path
 
 PATH = Path(__file__).with_name('person_review.json')
+# What Gemini answered about the strongest split cases: a hint on the review
+# page, read by nothing that merges or splits.
+GEMINI_PATH = Path(__file__).with_name('person_gemini.json')
 
 
 def reviewed():
@@ -28,6 +31,16 @@ def reviewed():
     except FileNotFoundError:
         data = {}
     return {'merges': data.get('merges', {}), 'splits': data.get('splits', {})}
+
+
+def gemini_hints():
+    """{split case key: {"verdict", "note", "sources": [{"url", "check"}]}}. `check`
+    is ok (the page opens and prints the surname), pdf (not opened), noname or
+    closed (did not open)."""
+    try:
+        return json.loads(GEMINI_PATH.read_text(encoding='utf-8'))['cases']
+    except FileNotFoundError:
+        return {}
 
 
 def save(data):

@@ -1,0 +1,1655 @@
+{
+ "cases": {
+  "ALEKSIJ SKUNCA|": {
+   "note": "Rođ. 1959. u Novalji, profesor povijesti i arheologije; u intervjuu kaže da je u politici od 1990. i u HDZ-u od početaka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://direktno.hr/domovina/u-novalji-se-vodila-nedosljedna-i-bezidejna-politika-mijenjat-cu-to-42173/"
+    }
+   ],
+   "verdict": "ISTA"
+  },
+  "ANTE BILIC|": {
+   "note": "Trogir: dipl. ing. građevine, rođ. 1980., gradonačelnik od 2017.; Makarska: dipl. ing. pomorskog prometa. Za Valpovo i Unešić 1993. nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://trogir.hr/gradonacelnik/"
+    },
+    {
+     "check": "ok",
+     "url": "https://makarska.hr/novosti/iskusni-ante-bilic-dobio-zadatak-modernizirati-makarsku-luku"
+    }
+   ],
+   "verdict": "RAZLIČITE"
+  },
+  "ANTE HULJEV|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ANTE JUKIC|": {
+   "note": "Potvrđeno samo: Sinj 2021./2025. je predsjednik Kluba vijećnika HDZ-a.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.ferata.hr/odrzane-dvije-izvanredne-sjednice-gradskog-vijeca-grada-sinja/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "ANTE JURJEVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ANTE KARIN|": {
+   "note": "Kandidat u Podbablju 2025. rođen je 1975. (Grubine); po dobi bi mogao biti i onaj iz 1997./2001.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "http://www.podbablje.hr/wp-content/uploads/2025/04/OV.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "ANTE MANDIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ANTE MIHALJEVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ANTE SUSIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ANTE TESIJA|": {
+   "note": "Samo iz istodobnih kandidatura 2005.; Medulin: prof. Ante Tešija.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://www.izbori.hr/arhiva-izbora/data/lokalni/2005/izabrani/i_06_18_0000.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "ANTE VOJKOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ANTE VUCEMILOVIC|": {
+   "note": "Samo iz istodobnih kandidatura 1997.; Bakar: dr. med.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://www.izbori.hr/arhiva-izbora/data/lokalni/1997/rezultati/1997_1_Rezultati_gradska_opcinska_vijeca_08_Primorsko-goranska.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "ANTE VUKASOVIC|": {
+   "note": "a: prof. Ante Vukasović, pedagog na Filozofskom fakultetu u Zagrebu, 1929.-2021.; b: kandidat iz Slavonskog Broda.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://radio.hrt.hr/radio-split/kultura/preminuo-pedagog-ante-vukasovic-1929-2021-3694414"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "ANTON ZUZIC|": {
+   "note": "Gemini: vjerojatno različite, samo iz istodobnih kandidatura.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ANTUN BRANKOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ANTUN JANKOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ANTUN KAPRALJEVIC|": {
+   "note": "Rođen 1960. u Feričancima, dipl. ing. prometa; zastupnik HNS-a, predsjednik Županijske skupštine, kandidat Laburista 2014.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "http://www.sabor.hr/en/members-parliament/kapraljevic-antun-5-term"
+    },
+    {
+     "check": "ok",
+     "url": "https://radio.hrt.hr/radio-osijek/vijesti/antun-kapraljevic-predsjednik-skupstine-3766048"
+    }
+   ],
+   "verdict": "ISTA"
+  },
+  "ANTUN LOVRIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ANTUN MATIC|": {
+   "note": "Dubrovnik: mr. sc., predsjednik županijskog HKDU-a. Za 1993. nema podataka.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://www.izbori.hr/arhiva-izbora/data/lokalni/1997/rezultati/1997_1_Rezultati_gradska_opcinska_vijeca_19_Dubrovacko-neretvanska.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "ANTUN SKVORC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ANTUN VARGA|": {
+   "note": "Dežanovac: pripadnik češke manjine, predsjednik/član Općinskog vijeća. Za Jarminu i Čakovec nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.dezanovac.hr/konstituirajuca-sjednica-opcinskog-vijeca-opcine-dezanovac/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "BORIS MARKOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "BOZIDAR KOVACIC|": {
+   "note": "Kalnik i Koprivničko-križevačka ista osoba: rođ. 1960., Šopron (općina Kalnik). Ostali nepovezani.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://prigorski.hr/kalnik-odrzana-18-sjednica-opcinskog-vijeca-bozidar-kovacic-ostao-predsjednik/"
+    },
+    {
+     "check": "pdf",
+     "url": "https://kckzz.hr/images/2025/04_travanj/30/Izbori_2025_-_kandidacijske_liste/kandidacijske_liste_i_zbirna_lista.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "BRANKO ANIC|": {
+   "note": "Gemini: različite, samo iz istodobnih kandidatura.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "BRANKO BOZIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "BRANKO HORVAT|": {
+   "note": "Đurmanec: član SDP-a, načelnik u tri mandata, preminuo 2022. u 73. godini. Za Pregradu nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://zagorje-international.hr/2022/05/07/u-73-godini-preminuo-bivsi-nacelnik-durmanca-branko-horvat/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "BRANKO ILIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "BRANKO KLOBUCARIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "BRANKO KOVACIC|": {
+   "note": "Višnjan: poduzetnik (Markovac). Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.istra24.hr/komunal/nakon-sto-je-zatrpao-lokve-u-svom-selu-branko-kovacic-prekopao-parenzanu"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "BRANKO KRNJAK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "BRANKO NOVAK|": {
+   "note": "Drnje: lokalni dužnosnik iz Drnja. Za Ludbreg i Plaški nema podataka.",
+   "sources": [],
+   "verdict": "DJELOMIČNO"
+  },
+  "DAMIR KLASICEK|": {
+   "note": "Prof. dr. sc., pravnik na Pravnom fakultetu u Osijeku, dogradonačelnik Osijeka 1997.-2001. s liste HSS-a.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://hbl.lzmk.hr/clanak/klasicek-damir"
+    }
+   ],
+   "verdict": "ISTA"
+  },
+  "DAMIR TALAJA|": {
+   "note": "Osijek: HŽ Cargo, predsjednik udruge branitelja; Sinj: predsjednik Gradskog odbora HDZ-a (2006.).",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.jutarnji.hr/naslovnica/hdz-sinja-vlast-sve-smjenjuje-3368861"
+    },
+    {
+     "check": "ok",
+     "url": "https://www.ubidrhzos.com/tijela2011.php"
+    }
+   ],
+   "verdict": "RAZLIČITE"
+  },
+  "DARKO HORVAT|": {
+   "note": "Donja Dubrava, Međimurska i Sabor ista osoba: rođ. 1970. u Donjoj Dubravi, dipl. ing., bivši ministar. Osijek, Gornji Mihaljevec i Breznica odvojeno.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://hr.wikipedia.org/wiki/Darko_Horvat"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "DENIS JERCINOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "DRAGAN LONCAR|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "DRAGUTIN GLAVINA|": {
+   "note": "Prelog i Međimurska 1997.-2013. ista osoba: rođ. 1945., zastupnik HNS-a. U Prelogu postoji i Dragutin Glavina ml., pa su 2021. i 2025. otvoreni.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "http://www.sabor.hr/hr/zastupnici/glavina-dragutin-7-saziv"
+    },
+    {
+     "check": "ok",
+     "url": "http://www.prelog.hr/mmk/prilocki_list_13/files/basic-html/page5.html"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "DRAGUTIN NOVAK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "DRAGUTIN TOMASIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "DURO HORVAT|": {
+   "note": "Gemini spominje poduzetnika Đuru Horvata (Tehnix, 1943.-2023.), ali ga ne povezuje izravno s kandidaturama.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.tportal.hr/biznis/clanak/inovator-kralj-eko-otpada-a-na-kraju-i-uskok-ov-osumnjicenik-tko-je-bio-duro-horvat-foto-20230705"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "FRANJO BUKAL|": {
+   "note": "Orehovica: rođ. 1954. u Podbrestu, preminuo 2022., dugogodišnji načelnik. Za Farkaševac nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://medjimurski.hr/preminuo-franjo-bukal-68-dugogodisnji-nacelnik-opcine-orehovica/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "FRANJO DROZDEK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "FRANJO IVANCIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "FRANJO JALSIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "FRANJO LESIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "FRANJO NOVAK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "FRANJO SMODILA|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ILIJA KNEZEVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN BABIC|": {
+   "note": "Rešetari 2025.: rođ. 1980. (Adžamovci), pa nije kandidat iz 1990. Nova Gradiška 1990. i 2001. možda ista osoba (nepotvrđeno).",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://resetari.hr/v2/wp-content/uploads/2025/04/Pravovaljana-kandidacijska-lista-za-izbor-clanova-opcinskog-vijeca-Opcine-Resetari_HZD.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN BACIC|": {
+   "note": "Blato 2021./2025.: obrtnik, dugogodišnji vijećnik HDZ-a. Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://juginfo.hr/najnovije/2025/05/14/evo-tko-su-kandidati-lista-mladih-i-ambicioznih-koji-vjeruju-u-blato-koje-zivi/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN BANIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN BARIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN BASIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN BLAZEKA|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN BUJAN|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN BURIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN CAR|": {
+   "note": "Bedekovčina 2009.: rođ. 1953. Koprivnica: HDZ, županijska skupština. Crikvenica 1993.-2005. možda ista osoba (nepotvrđeno).",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://www.izbori.hr/arhiva-izbora/data/lokalni/2009/izabrani/i_06_02_0000.pdf"
+    },
+    {
+     "check": "ok",
+     "url": "https://podravski.hr/ivan-car-zavrsilo-je-vrijeme-prodavaca-magle-ispred-nas-su-veliki-izazovi/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN CURIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN CVEK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN DELAC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN FABIJANIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN GALIC|": {
+   "note": "Sveta Nedelja: vijećnik HDZ-a 2005.; Klenovnik: nositelj liste HSP-a 2005./2009., kasnije na listi HDZ-a 2013.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://glasila.hr/documents/svvz3513.pdf"
+    }
+   ],
+   "verdict": "RAZLIČITE"
+  },
+  "IVAN GALOVIC|": {
+   "note": "Mošćenička Draga: Ivan Galović Johan, nositelj liste HSS-a deset puta; Satnica Đakovačka: rođ. 1969. Za Jastrebarsko i Semeljce nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.novilist.hr/rijeka-regija/opatija/ivan-galovic-johan-vec-deseti-put-izlazi-na-lokalne-izbore-predvodi-listu-u-moscenickoj-dragi/"
+    }
+   ],
+   "verdict": "RAZLIČITE"
+  },
+  "IVAN GASPARIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN GLAVAN|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN HORVAT|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN HUDOLETNJAK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN JELIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN KNEZEVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN KNEZ|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN KOSIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN KOVACIC|": {
+   "note": "Omiš i Sabor (Most): doktor stomatologije, gradonačelnik i ministar uprave; Veliko Trojstvo: lokalni čelnik HSS-a. Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.biografija.com/ivan-kovacic/"
+    }
+   ],
+   "verdict": "RAZLIČITE"
+  },
+  "IVAN KOVAC|": {
+   "note": "Novigrad Podravski 2021.: kandidat za načelnika i vijećnik. Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.klikaj.hr/hdz-hsu-i-bandiceva-stranka-zajedno-idu-na-izbore-za-opcinsko-vijece-novigrad-podravski-ivan-kovac-kandidat-je-za-nacelnika/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN LOVRIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN MARKOVIC|": {
+   "note": "Velika Trnovitica: rođ. 1956. u Bjelovaru, u HDZ-u od 1990., načelnik od 2009. Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "noname",
+     "url": "https://www.velika-trnovitica.hr/"
+    },
+    {
+     "check": "ok",
+     "url": "https://bjelovar.live/jedna-gradonacelnik-i-cak-sest-nacelnika-opcina-iz-bbz-nisu-imali-protukandidate/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN MARTINIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN MIJIC|": {
+   "note": "Sinj: rođ. 1965., dipl. ing. strojarstva, predsjednik Gradskog vijeća. Za Skradin nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.ferata.hr/ivan-mijic-i-andelko-bilandzic-kandidati-za-predsjednika-sinjskog-hdz-a/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN MILAS|": {
+   "note": "HDZ, Zagreb: pravnik (1939.-2011.), zastupnik i ministar; Slavonski Brod: druga osoba; Zmijavci 2009.: mlađi pravnik, bivši predsjednik Općinskog vijeća.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://hr.wikipedia.org/wiki/Ivan_Milas"
+    },
+    {
+     "check": "closed",
+     "url": "https://slobodnadalmacija.hr/dalmacija/tko-su-kandidati-u-zmijavcima-zadvarju-i-starom-gradu-44946"
+    }
+   ],
+   "verdict": "RAZLIČITE"
+  },
+  "IVAN MILICEVIC|": {
+   "note": "Zadarska: rođ. 1960., HSP, potpredsjednik skupštine. Za Valpovo nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://zadarskilist.novilist.hr/novosti/vladimir-kovacevic-predsjednik-zupanijske-skupstine/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN MOLNAR|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN NEKIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN NOVAK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN NOVOSEL|": {
+   "note": "Brdovec 2025.: povjerenik Fokusa. Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://zapadno.hr/politika/ivan-novosel-imenovan-za-povjerenika-opcine-brdovec-ispred-stranke-fokus"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN PANIZIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN PASINI|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN PATRCEVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN PAVLOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN PERKOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN PINTARIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN SANTEK|": {
+   "note": "Zlatar Bistrica i Krapinsko-zagorska: dr. Ivan Šantek, predsjednik HSS-a Zlatar Bistrica (2021., 2025.). Za Sisačko-moslavačku nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://kzz.hr/novosti/konacni-rezultati-izbora-za-zupana-i-zupanijsku-skupstinu/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN SARIC|": {
+   "note": "Vrgorac: čelnik HSP-a, vijećnik. Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.vecernji.hr/vijesti/zelimo-da-se-ujedine-sve-nezavisne-liste-u-drzavi-980978"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN SKLEPIC|": {
+   "note": "Selnica: rođ. 1960.; u Maloj Subotici liječnik istog imena.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://selnica.hr/Zbirne%20i%20pravovaljane%20kandidacijske%20liste%20-%20VMO_OK.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN SOSTARIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN STIMAC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN SUCIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN SVALJEK|": {
+   "note": "Radoboj 2009.: nositelj liste A-HSS-a. Veza s 1990. nije potvrđena.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://radoboj.hr/wp-content/uploads/2023/08/Radobojski-list-150.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN TABAK|": {
+   "note": "Podstrana: potpredsjednik vijeća; Ferdinandovac: rođ. 1956.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://sh.wikipedia.org/wiki/Podstrana"
+    }
+   ],
+   "verdict": "RAZLIČITE"
+  },
+  "IVAN TOMIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN VRKIC|": {
+   "note": "Osijek: Ivan (Ivica) Vrkić, rođ. 1947., gradonačelnik. Veza s Obrovcem nije potvrđena.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.enciklopedija.hr/clanak/vrkic-ivan"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN VUKOVIC|": {
+   "note": "Ogulin i Karlovačka: županijski vijećnik SDP-a. Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://kaportal.net.hr/zoom-politikon/179991/razgovor-ivan-vukovic-zupanijski-vijecnik-iz-ogulina-ovo-je-definitivno-kraj-sdp-a-kao-ozbiljne-opozicijske-stranke/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVAN ZELIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVAN ZUBCIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVICA BULIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVICA GLAVAN|": {
+   "note": "Gemini povezuje Nin i Sinj, ali bez izvora.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVICA HODAK|": {
+   "note": "Saborsko: vijećnik HSS-a. Za Andrijaševce nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.vecernji.hr/vijesti/l-hodaku-manjkala-jedna-ruka-da-srusi-hss-ovu-vlast-u-saborskom-227220"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVICA MAJSTOROVIC|": {
+   "note": "Bošnjaci: vijećnik i kandidat HDZ-a. Za Vladislavce nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.bosnjaci.hr/opcinsko-vijece/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVICA MANDIC|": {
+   "note": "Gemini: Đakovo 2013., Sabor 2015. i župan 2021. (HNS) vjerojatno ista osoba; bez izravnog izvora.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVICA PERKOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVICA PRIBILOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVICA TOMIC|": {
+   "note": "Feričanci: rođ. 1952., načelnik (HDZ). Za Veliku i Pleternicu nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://opcina-fericanci.hr/primopredaja-duznosti-nacelnika/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "IVO GRIGIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVO LOVRIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVO MARTINOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "IVO RADIC|": {
+   "note": "Gemini je za Vis pogrešno naveo Ivu Radicu.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JAKSA SESTIC|": {
+   "note": "Predsjednik Vijeća i načelnik Drenovaca, u vodstvu HDZ-a Vukovarsko-srijemske. Vlastita procjena Geminija.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.vecernji.hr/vijesti/mladi-mjestani-nadjacali-prekaljenog-hdz-ovca-kako-smo-srusili-vlast-koja-je-trajala-20-godina-1497536"
+    },
+    {
+     "check": "ok",
+     "url": "http://vszhdz.com/111-mi-smo/vodstvo.html"
+    }
+   ],
+   "verdict": "ISTA"
+  },
+  "JANKO STIPANICIC|": {
+   "note": "U Delnicama se spominje dr. Janko Stipaničić; kandidature nisu izravno povezane.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://delnice.hr/DOKUMENTI_ODLUKE/nagrade%20grada%202012.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "JOSIP ANTOLIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP BABIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP BARISIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP BORKO|": {
+   "note": "Rakovec: rođ. 1959. (Hruškovec). Za Nedelišće nema podataka.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://www.rakovec.hr/wp-content/uploads/2025/04/Zbirna-lista-i-pravovaljane-kandidacijske-liste-za-izbor-clanova-opcinskog-vijeca-Opcine-Rakovec.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "JOSIP CALETA CAR|": {
+   "note": "Bilice: načelnik od 2013. Veza s HSP-om 2005. i Klisom nije potvrđena.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP DEVCIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP FILIPOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP GOLUBIC|": {
+   "note": "Štefanje: rođ. 1945. u Starom Štefanju, poljoprivrednik, zastupnik HSS-a. Za ostale nema podataka.",
+   "sources": [],
+   "verdict": "DJELOMIČNO"
+  },
+  "JOSIP HORVAT|": {
+   "note": "Krapina: gradonačelnik. Za ostale nema podataka.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP IVANCIC|": {
+   "note": "Pula i Sabor: Josip Pino Ivančić, umjetnik, Radnička fronta. Za Lobor i Križ nema podataka.",
+   "sources": [],
+   "verdict": "DJELOMIČNO"
+  },
+  "JOSIP JAJTIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP JOVIC|": {
+   "note": "Domovinski pokret 2020.: novinar, bivši glavni urednik Slobodne Dalmacije. Za Zadar i Ražanac nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.index.hr/vijesti/clanak/josip-jovic-napustio-domovinski-pokret-skoro-mi-nije-rekao-niti-hvala/2201803.aspx"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "JOSIP JURKOVIC|": {
+   "note": "Crnac: predsjednik HSP-a. Za Skrad i Gornju Vrbu nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.virovitica.net/novi-predsjednici-hsp-a-u-orahovici-i-crncu/15081/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "JOSIP KANESIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP KIS|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP KONTREC|": {
+   "note": "Dekanovec: kandidat za načelnika 2025. Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://medjimurski.hr/ima-volju-plan-i-podrsku-josip-kontrec-protukandidat-hajdarovicu-za-nacelnika-dekanovca/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "JOSIP KOVACIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP KUZMANIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP LUKACEVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP MIKEC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP NOVAK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP PAVIC|": {
+   "note": "Sibinj: načelnik. Za ostale nema podataka.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP PAVLEKOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP PETRIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP PINTARIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP TOMASIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP TURKOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP VADLJA|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP VITASOVIC|": {
+   "note": "Gemini: vjerojatno ista (ista stranka HSZ i županija), bez izvora.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP ZUVELA|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "JOSIP ZUZIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "KRESIMIR IVKOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "KRESIMIR PETROKOV|": {
+   "note": "Izabran 1993. (HDZ), 1997. nezavisni u Samoboru i Zagrebačkoj; predsjednik Odbora za financije Samobora. Procjena Geminija.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://www.izbori.hr/arhiva-izbora/data/lokalni/1993/rezultati/1993_1_Rezultati_01_Zagrebacka.pdf"
+    }
+   ],
+   "verdict": "ISTA"
+  },
+  "LUCIJAN MARTINCIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "LUKA BRKIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "LUKA LESIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MARIJAN HORVAT|": {
+   "note": "Đurmanec: predsjednik Općinskog vijeća (HSU, 2009.); Martijanec: načelnik (HNS, 2016.).",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://rhzk.hr/marijan-horvat-presjednik-vijeca-u-durmancu/"
+    },
+    {
+     "check": "ok",
+     "url": "https://evarazdin.hr/nasim-krajem/marijan-horvat-s-clanicama-opcinskogkud-a-u-narodnoj-se-nosnji-prosetao-spancirfestom-358211/"
+    }
+   ],
+   "verdict": "RAZLIČITE"
+  },
+  "MARIJAN IVANCAN|": {
+   "note": "Molve: dipl. iur., kandidat HSR-a 2016. Veza s nastupima iz 1990-ih je procjena Geminija.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://prigorski.hr/kandidati-sabor-iz-koprivnicko-krizevacke-zupanije/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "MARIJAN KOVACIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MARIJAN PUSKAS|": {
+   "note": "Gemini: ista, samo prema mjestu i strankama, bez izvora. U bazi 2001. stoje dvije liste u Virju.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MARIJAN STEFANIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MARIJAN VARGA|": {
+   "note": "Donja Dubrava: načelnik (HNS). Za Zlatar i Sabor nema potvrde.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MARIJO SARIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MARIO SIMIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MARKO BABIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MARKO KNEZEVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MARKO MRKONJIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MARKO PERIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MARTIN ORESKI|": {
+   "note": "Klenovnik: načelnik (HNS). Za Koprivnicu nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.sjeverni.info/martin-oreski-dosadasnji-hns-ov-nacelnik-klenovnika-nece-se-ponovno-kandidirati/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "MARTIN SABOLEK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MATO ANTUNOVIC|": {
+   "note": "Orebić (Oskorušno): rođ. 1948., predsjednik mjesnog odbora. Za Gornju Vrbu nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.orebic.hr/lokalna-samouprava/mjesni-odbori/mo-oskorusno.html"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "MILAN BABIC|": {
+   "note": "Oroslavje: kandidat HDZ-a za gradonačelnika 2009. Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.tportal.hr/vijesti/clanak/ponistena-kandidatura-hdz-ovca-babica-20090503/print"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "MILAN VRBAN|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MILAN VUKUSIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MILJENKO LJUBIC|": {
+   "note": "Desinić: na listama HDZ-a i 2013.-2025. Za Opuzen nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://desinic.hr/rezultati-izbora-clanova-opcinskog-vijeca-opcine-desinic-provedenih-18-svibnja-2025-godine/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "MIRKO KLARIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MIRKO MESIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MIRKO TURNISKI|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MIRKO ZIVKOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MIRO PODRUG|": {
+   "note": "Solin: sportski novinar i djelatnik (1952.-2026.); kandidatura nije izravno potvrđena.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://dalmatinskiportal.hr/in-memoriam-otisao-je-miro-podrug-1952-2026-kronicar-i-dobri-duh-solinskoga-sporta"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "MIROSLAV PRPIC|": {
+   "note": "Senj: dr. med. Za Lasinju nema titule ni drugih podataka.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://www.izbori.hr/arhiva-izbora/data/lokalni/1997/rezultati/1997_1_Rezultati_gradska_opcinska_vijeca_09_Licko-senjska.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "MIROSLAV VLASIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "MLADEN KOS|": {
+   "note": "Međimurska 1993.: dipl. vet. (HSS); Mihovljan: rođ. 1962.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://www.izbori.hr/arhiva-izbora/data/lokalni/1993/rezultati/1993_1_Rezultati_20_Medjimurska.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "MLADEN NOVOSEL|": {
+   "note": "Samobor: rođ. 1958. Gemini noviji niz smatra istom osobom, bez izravnog izvora.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "NENAD RADIC|": {
+   "note": "Lovran: dr. med., nositelj liste HNS-a. Za Marinu nema podataka.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://www.izbori.hr/arhiva-izbora/data/lokalni/2005/izabrani/i_06_08_0000.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "NIKOLA CINDRIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "NIKOLA FILIPOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "NIKOLA MILIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "NIKOLA PETROVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "NIKOLA SARIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "NIKOLA VUJNOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "PAVAO PERIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "PETAR STANIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "RADOVAN VUKELIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STANKO GALIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STIPO SEREMET|": {
+   "note": "Vukovar: dipl. oec., bojnik HV-a. Za Županju nema podataka.",
+   "sources": [
+    {
+     "check": "pdf",
+     "url": "https://www.izbori.hr/arhiva-izbora/data/lokalni/1997/rezultati/1997_1_Rezultati_gradska_opcinska_vijeca_16_Vukovarsko-srijemska.pdf"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "STJEPAN BUKVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN CVETKO|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN GLOGOSKI|": {
+   "note": "Gemini: vjerojatno ista (SDP 1997.), bez izravnog izvora.",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN HERCEG|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN HORVAT|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN JAKOVLJEVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN JAVOR|": {
+   "note": "Brodski Stupnik: u Općinskom vijeću 1993.-2005. (HDZ). Za Valpovo nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.brodski-stupnik.hr/opcina/prijasnji-sazivi-opcinskog-vijeca/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "STJEPAN JUG|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN KOVACIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN KOVAC|": {
+   "note": "Čakovec: gradonačelnik (SDP, kasnije HSS), kandidat 2025. Za nastupe 1993.-2001. nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://vijesti.hrt.hr/hrvatska/stjepan-kovac-objavio-kandidaturu-za-gradonacelnika-cakovca-12122260"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "STJEPAN LONCARIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN MARTINCEVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN MILAK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN MLINARIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN MUTAK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN NOVAK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN PAPA|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN PERSIN|": {
+   "note": "Križevci (Donja Glogovnica): 71 godina 2025. Za Bistru nema podataka.",
+   "sources": [],
+   "verdict": "DJELOMIČNO"
+  },
+  "STJEPAN PINTARIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN RADIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN SPAJIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN ZADRAVEC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN ZAGORAC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "STJEPAN ZIVKOVIC|": {
+   "note": "Magadenovac: rođ. 1959. u Kućancima, zastupnik HSS-a u 4. sazivu. Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "http://www.sabor.hr/hr/zastupnici/zivkovic-stjepan-4-saziv"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "TOMISLAV TOMIC|": {
+   "note": "Čačinci: rođ. 1964. u Orahovici, dipl. ing. poljoprivrede, zastupnik HDZ-a u 5. sazivu. Za Podstranu nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "http://www.sabor.hr/hr/zastupnici/tomic-tomislav-5-saziv"
+    },
+    {
+     "check": "ok",
+     "url": "https://glas-slavonije.hr/regija/2021/06/11/tomislav-tomic-hdz-ponovno-predsjednik-522801/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "TONCI COVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "TONCI VULIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "VALENT STUBELJ|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "VESNA HORVAT|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "VINKO HORVAT|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "VINKO VUCENOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "VINKO ZULIM|": {
+   "note": "Seget: rođ. 1954., načelnik i zastupnik HDZ-a. Za nastupe sa SDP-om nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://hr.wikipedia.org/wiki/Vinko_Zulim_Virulica"
+    },
+    {
+     "check": "ok",
+     "url": "https://www.index.hr/vijesti/clanak/posjetili-smo-seget-baba-kaze-da-je-bilo-bolje-za-vrime-austrougarske-nego-zulima/2410779.aspx"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "VJEKOSLAV BEBIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "VJEKOSLAV CUBEK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "VLADIMIR BOLFEK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "VLADIMIR BOSNAR|": {
+   "note": "Stubičke Toplice: rođ. 1956., dugogodišnji načelnik. Za Zagrebačku županiju nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.stubicketoplice.hr/stranica/in-memoriam"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "VLADIMIR DOLAR|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "VLADIMIR PERSIC|": {
+   "note": "Pribislavec (HNS): direktor NK Međimurje. Za Mošćeničku Dragu nema podataka.",
+   "sources": [
+    {
+     "check": "closed",
+     "url": "https://www.mnovine.hr/medimurje/vladimir-persic-novi-je-direktor-nk-medimurje/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "ZARKO GASPAROVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ZDENKO KOVACEVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ZDRAVKO HASAN|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ZDRAVKO ZIVKOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ZELJKO FUNTEK|": {
+   "note": "Brckovljani: načelnik (HSS), rođ. 1962., preminuo 2019. Za Trnovec Bartolovečki nema podataka.",
+   "sources": [],
+   "verdict": "DJELOMIČNO"
+  },
+  "ZELJKO HORVAT|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ZELJKO KNEZEVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ZELJKO KOVAC|": {
+   "note": "Donja Dubrava: SDP, kandidat za zamjenika načelnika; Jastrebarsko: laburisti. Za Orehovicu i Špišić Bukovicu nema čvrstih podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://emedjimurje.net.hr/vijesti/politika/43011/vladimir-citus-za-nacelnika-zeljko-kovac-za-zamjenika/"
+    },
+    {
+     "check": "ok",
+     "url": "https://net.hr/danas/laburisti-protiv-zmajloviceve-mrtvacnice-na-glavnom-trgu-3c1cf668-b9f5-11ec-8b8d-0242ac13000e"
+    }
+   ],
+   "verdict": "RAZLIČITE"
+  },
+  "ZELJKO LACKOVIC|": {
+   "note": "Đurđevac: rođ. 1971., odvjetnik, gradonačelnik i zastupnik. Za nastupe 1990.-1997. nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "http://www.sabor.hr/hr/zastupnici/lackovic-zeljko-11-saziv"
+    },
+    {
+     "check": "ok",
+     "url": "https://zeljkolackovic.hr/o-meni/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "ZELJKO RUKAVINA|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ZELJKO SOKOLIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ZELJKO ZELIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ZLATKO GALOVIC|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ZLATKO HORVAT|": {
+   "note": "Varaždin: v. d. gradonačelnika 2011.; Donji Kraljevec: načelnik (HDZ); postoji i zastupnik rođ. 1948. Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.tportal.hr/vijesti/clanak/zlatko-horvat-postao-v-d-gradonacelnika-varazdina-20110614/print"
+    },
+    {
+     "check": "ok",
+     "url": "http://www.sabor.hr/hr/zastupnici/horvat-zlatko-6-saziv"
+    }
+   ],
+   "verdict": "RAZLIČITE"
+  },
+  "ZLATKO KRAMARIC|": {
+   "note": "Osijek: prof. dr. sc., rođ. 1956., gradonačelnik i zastupnik. Za Veliko Trojstvo i Gračac nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://www.enciklopedija.hr/clanak/kramaric-zlatko"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  },
+  "ZLATKO NOVAK|": {
+   "note": "",
+   "sources": [],
+   "verdict": "NEPOZNATO"
+  },
+  "ZVONKO RADIC|": {
+   "note": "Kijevo: rođ. 1963. (kandidat za županijsku skupštinu 2021.). Za ostale nema podataka.",
+   "sources": [
+    {
+     "check": "ok",
+     "url": "https://rudinapress.hr/konsolidacija-zo-hss-a-marin-miksic-predsjednik-stranka-se-organizira-murteru/"
+    }
+   ],
+   "verdict": "DJELOMIČNO"
+  }
+ },
+ "checked": "2026-12-19"
+}
