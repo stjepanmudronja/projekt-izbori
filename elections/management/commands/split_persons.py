@@ -332,6 +332,9 @@ KNOWN_DISTINCT = [
      'Josip Kastro Kuharić, who also held the 2001 one; the 1992 KNS - HSS '
      'candidate in Vinkovci is another man',
      'JOSIP KASTRO KUHARIĆ'),
+    ('IVICA ANIĆ', 'Radnička fronta, 2024.', [('sabor', 2024, 10, 'RADNIČKA FRONTA')],
+     "confirmed by the data's owner: not the Ivica Anić of the 2015 HKS - HSP "
+     'list in district VII'),
 ]
 
 # Names `--suggest` flags on a weak signal (a long gap, two residences) but
