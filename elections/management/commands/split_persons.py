@@ -306,6 +306,10 @@ KNOWN_DISTINCT = [
      'local_council_ward 1997: independent ("NK Sandra Perković") in Ližnjan '
      'ward II — confirmed not the Sandra Perković on the Bandić 365 lists in '
      'II. IJ, 2015 and 2016'),
+    ('IVAN HREN', 'Zagreb, 1990.', [('sabor_vur', 1990, 75)],
+     'sabor_vur 1990: HDZ in Zagreb - Trešnjevka V (both rounds, seat won), '
+     'residence Zagreb — confirmed not the Ivan Hren of the HDZ lists in '
+     'Stubičke Toplice (2005-2025)'),
 ]
 
 # Names `--suggest` flags on a weak signal (a long gap, two residences) but
