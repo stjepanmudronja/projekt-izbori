@@ -1191,6 +1191,24 @@ class PersonReview(unittest.TestCase):
                                                 'review page 2026-12-01: split')])
 
 
+class PrivateAddresses(unittest.TestCase):
+    """DIP prints home addresses beside two namesakes born in one year."""
+
+    def test_no_name_holds_a_birth_year_or_address(self):
+        import django
+        import os
+        os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'projekt_izbori.settings')
+        django.setup()
+        from elections.importers.name_utils import strip_birth_address
+        from elections.models import ListCandidate, ListHolder, Person
+        self.assertEqual(strip_birth_address('ANA ANIĆ, rođ. 1974., MJESTO, ULICA 1'), ('ANA ANIĆ', True))
+        self.assertEqual(strip_birth_address('ANA ANIĆ, rođ. 1974.'), ('ANA ANIĆ, rođ. 1974.', False))
+        self.assertFalse(Person.objects.filter(last_name__iregex=r'ro[đd]\.?\s*[0-9]{4}').exists())
+        for model in (ListCandidate, ListHolder):
+            printed = model.objects.filter(printed_name__iregex=r'ro[đd]\.?\s*[0-9]{4}').values_list('printed_name', flat=True)
+            self.assertFalse([n for n in printed if strip_birth_address(n)[1]])
+
+
 class SplitSuggestions(unittest.TestCase):
     """split_persons reads council lists beside candidacies."""
 

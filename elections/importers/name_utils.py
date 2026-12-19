@@ -131,6 +131,20 @@ def split_birth_year(name):
     return name, ''
 
 
+# Two namesakes born in one year are printed with their home address too
+# ("IME PREZIME, rođ. 1974., MJESTO, ULICA 1").
+_BIRTH_ADDRESS_RE = re.compile(r'[,;]?\s*ro[đd]\.?\s*\d{4}\.?\s*,?\s*[^\W\d_].*$', re.IGNORECASE)
+
+
+def strip_birth_address(name):
+    """(name, True) without a birth year and home address, else (name, False).
+
+    A private address is never stored, neither in the name nor as a label;
+    the caller labels such namesakes by their town."""
+    m = _BIRTH_ADDRESS_RE.search(name or '')
+    return (name[:m.start()].strip(), True) if m else (name, False)
+
+
 # A personal-name token: letters only, optionally hyphenated or apostrophed.
 _NAME_TOKEN_RE = re.compile(r"^[^\W\d_]+(?:[-'][^\W\d_]+)*$", re.UNICODE)
 

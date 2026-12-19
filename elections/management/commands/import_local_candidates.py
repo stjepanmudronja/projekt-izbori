@@ -17,7 +17,9 @@ list leader, or on a Sabor list of a district covering the county), or whose
 only records are EU or presidential candidacies from 2013 on. Otherwise
 a new Person is made, labelled with the town (or county) — the same label
 the next election's run there finds again. A DIP birth-year suffix
-("rođ. 1970.") is the label, as in the other importers.
+("rođ. 1970.") is the label, as in the other importers. Namesakes born in one
+year are printed with their home address: neither is stored, and the second
+of them is labelled with the town.
 
 Re-running replaces the years' rows: they are deleted first, with the people
 left with no record, so a re-run links as a first run does (re-run both years
@@ -34,7 +36,7 @@ from django.db import connection, transaction
 
 from elections.importers.local_candidates_parse import check, parse, text_of
 from elections.importers.name_utils import (clean_candidate_name, normalize_person_name, parse_person_name,
-                                            split_birth_year, strip_diacritics)
+                                            split_birth_year, strip_birth_address, strip_diacritics)
 from elections.models import County, ListCandidate, Municipality, Person
 
 ROOT = Path(settings.BASE_DIR) / 'files' / 'Rezultati_lokalni_izbori'
@@ -179,7 +181,18 @@ class Command(BaseCommand):
         # election, so a second such row is a namesake.
         self.standing = defaultdict(set)
 
+    # Printed name with address -> person, over both years of one run: the
+    # address tells the two apart but is not stored.
+    addressed = {}
+
     def person(self, printed, county_id, place_label, kind):
+        bare, has_address = strip_birth_address(printed)
+        if has_address:
+            key = (county_id, letters(printed))
+            if key not in self.addressed:
+                self.addressed[key] = self._pick_addressed(clean_candidate_name(bare), county_id, place_label, kind)
+            self.standing[self.addressed[key]].add(kind)
+            return self.addressed[key]
         bare, birth = split_birth_year(clean_candidate_name(re.sub(r'\s+-\s+', '-', printed)))
         norm = normalize_person_name(bare)
         found = [(p, l) for p, l in self.by_name.get(loose(norm), []) if kind not in self.standing[p]]
@@ -187,6 +200,21 @@ class Command(BaseCommand):
         pid = self._pick(found, names, bare, norm, birth, county_id, place_label)
         self.standing[pid].add(kind)
         return pid
+
+    def _pick_addressed(self, bare, county_id, place_label, kind):
+        """The county's unlabelled person of the name, if not on a list of this
+        kind yet; else a new one, labelled with the town."""
+        norm = normalize_person_name(bare)
+        known = self.by_name.get(loose(norm), [])
+        for p, l in known:
+            if l == '' and county_id in self.geo.get(p, ()) and kind not in self.standing[p]:
+                return p
+        names = {l for _, l in known}
+        label, n = '' if '' not in names else place_label, 1
+        while label in names:
+            n += 1
+            label = f'{place_label} ({n})'
+        return self.new(bare, norm, label, county_id)
 
     def _pick(self, found, names, bare, norm, birth, county_id, place_label):
         if birth:
@@ -306,7 +334,7 @@ class Command(BaseCommand):
                 new_rows.append(ListCandidate(
                     electoral_list_id=lid, municipality=muni, county=county, person_id=pid, position=pos,
                     holder=normalize_person_name(clean_candidate_name(printed)) == holder_key,
-                    printed_name=printed[:300]))
+                    printed_name=strip_birth_address(printed)[0][:300]))
             unmatched = [n for lid, n in lists if lid not in used]
             if unmatched and body['lists']:
                 problems.append(f'{pdf.name}: results lists with no candidates: {[n[:50] for n in unmatched]}')
