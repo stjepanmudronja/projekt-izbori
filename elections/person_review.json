@@ -1,4 +1,25 @@
 {
- "merges": {},
+ "merges": {
+  "JOSIP PETKOVIĆ|JOSIP PETKOVIĆ FAJNIK": {
+   "date": "2026-12-19",
+   "decision": "different",
+   "note": ""
+  },
+  "JOSIPA MARAŠ|JOSIPA MARAŠ KELIŠ": {
+   "date": "2026-12-19",
+   "decision": "same",
+   "note": ""
+  },
+  "KARLA BABIĆ|KARLA BABIĆ STIVANIČEVIĆ": {
+   "date": "2026-12-19",
+   "decision": "same",
+   "note": ""
+  },
+  "KATARINA KRSTANAC|KATARINA BENKOVIĆ KRSTANAC": {
+   "date": "2026-12-19",
+   "decision": "same",
+   "note": ""
+  }
+ },
  "splits": {}
 }

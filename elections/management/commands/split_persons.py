@@ -320,6 +320,13 @@ KNOWN_DISTINCT = [
      'sabor_vur 1990: HDZ in Zagreb - Trešnjevka V (both rounds, seat won), '
      'residence Zagreb — confirmed not the Ivan Hren of the HDZ lists in '
      'Stubičke Toplice (2005-2025)'),
+    # An empty label moves the record onto the unlabelled row of the name in
+    # the fifth field: here the same man, printed in 2005 without "Fajnik".
+    ('JOSIP PETKOVIĆ', '', [('local_municipal_council', 2005, 21)],
+     "confirmed by the data's owner: the holder of the 2005 independent list in "
+     'Krašić ("JOSIP PETKOVIĆ, dipl.oec.") is Josip Petković Fajnik, who leads '
+     'lists there in later years; the other Josip Petković is another man',
+     'JOSIP PETKOVIĆ FAJNIK'),
 ]
 
 # Names `--suggest` flags on a weak signal (a long gap, two residences) but
