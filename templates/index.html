@@ -203,7 +203,7 @@
         <!-- Person module -->
         <div id="module-person" class="module-panel">
             <div class="card search-card p-4 mb-4">
-                <p class="text-muted mb-3" style="font-size:0.88rem;">Pretraži sve kandidate na izborima od 1990. do danas. Stranica političara prikazuje sve njegove kandidature i rezultate, graf udjela glasova kroz vrijeme, osvojene dužnosti (načelnik, zastupnik, župan…) te uloge u Saboru i Vladi. Dodaj više političara za <b>usporedbu</b> na istom grafu; poveznicu na stranicu možeš podijeliti.</p>
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Pretraži sve kandidate na izborima od 1990. do danas. Stranica političara prikazuje sve njegove kandidature i rezultate, graf udjela glasova kroz vrijeme (osobnih, a isprekidano i lista na lokalnim izborima), osvojene dužnosti (načelnik, zastupnik, župan…) te uloge u Saboru i Vladi. Dodaj više političara za <b>usporedbu</b> na istom grafu; poveznicu na stranicu možeš podijeliti.</p>
                 <div class="position-relative">
                     <div class="input-group input-group-lg">
                         <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
@@ -237,6 +237,7 @@
             <div class="detail-section mt-4 mb-5" style="display:none;">
                 <div class="chart-card chart-container" style="display:none;">
                     <canvas class="votes-chart"></canvas>
+                    <p class="chart-list-note text-muted small mt-2 mb-0" style="display:none;"><i class="bi bi-circle me-1"></i>Prazan kružić i isprekidana linija: udio glasova cijele liste na kojoj je osoba bila nositelj ili kandidat, a ne njezini osobni glasovi.</p>
                 </div>
                 <div class="detail-results"></div>
             </div>

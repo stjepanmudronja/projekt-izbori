@@ -322,6 +322,23 @@ class Interactions(BrowserTestCase):
         self.assertIn('SDP', p.js("document.querySelector('.loyalty-note').textContent"))
         self.assertNoErrors(p)
 
+    def test_list_results_on_the_politician_chart(self):
+        """Council lists are drawn apart from personal votes: the Stubičke Toplice
+        Ivan Hren has lists only, his 1990 namesake personal votes only."""
+        for label, lists in (('Stubičke Toplice', True), ('Zagreb, 1990.', False)):
+            p = self.open('/politicar')
+            p.wait("typeof loadDetail === 'function'", timeout=60000)
+            p.js("fetch('/api/search?q=ivan%20hren&type=person').then(r => r.json())"
+                 f".then(l => loadDetail('person', l.find(x => x.name === 'IVAN HREN' && x.label.startsWith('{label}')).id))")
+            chart = "Chart.getChart(document.querySelector('#module-person .votes-chart'))"
+            p.wait(f"!!{chart}", timeout=60000)
+            self.assertEqual(p.js(f"{chart}.data.datasets.map(d => !!d._lists)"), [lists])
+            self.assertEqual(p.js("document.querySelector('#module-person .chart-list-note').style.display"),
+                             '' if lists else 'none')
+            if lists:
+                self.assertEqual(p.js(f"{chart}.data.datasets[0].data"), [6.2, 11.8, 26.5, 11.9])
+            self.assertNoErrors(p)
+
     def test_coverage_page(self):
         p = self.open('/pokrivenost-podataka')
         p.wait("document.getElementById('covArea').style.display === '' && document.querySelectorAll('#covMatrix td[data-cov]').length > 50", timeout=60000)

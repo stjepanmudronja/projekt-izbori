@@ -330,7 +330,13 @@ function renderMultiLineChart(panel, type) {
     // A pre-2015 Sabor mandate has no preferential vote to plot — the ballot
     // had none — but dropping it would erase a term served from the chart
     // entirely. Keep it, at 0%, and say why in the tooltip.
-    const plottable = r => r[votesKey] > 0 || r.mandate_only;
+    const personal = r => r[votesKey] > 0 || r.mandate_only;
+    // A council or assembly list is voted for as a whole, so its leader and
+    // candidates have no votes of their own: the list's share is drawn as a
+    // separate dashed line with hollow points, never joined to the personal one.
+    const onList = r => type === 'person' && !personal(r)
+        && (r.list_holder || r.list_candidate) && r.list_share != null;
+    const plottable = r => personal(r) || onList(r);
 
     // Build unified X-axis labels from all items
     const allLabelsSet = new Map(); // key -> display label
@@ -367,6 +373,8 @@ function renderMultiLineChart(panel, type) {
         return a[1].round - b[1].round;
     });
     const labels = sortedKeys.map(e => e[1].label);
+    const listNote = chartContainer.querySelector('.chart-list-note');
+    if (listNote) listNote.style.display = 'none';
     const labelKeys = sortedKeys.map(e => e[0]);
     // Per-x-position click target: same labels are shared across all compared
     // items, so clicking any circle at that x opens that election's results.
@@ -390,9 +398,15 @@ function renderMultiLineChart(panel, type) {
     chartContainer.style.display = 'block';
 
     // Build one dataset per item
-    const datasets = items.map((item, i) => {
+    const datasets = items.flatMap((item, i) => {
         const color = compareLineColors[i % compareLineColors.length];
-        const filtered = filterResults(item.data.results, type).filter(plottable);
+        const shown = filterResults(item.data.results, type);
+        const filtered = shown.filter(personal);
+        const listByKey = {};
+        shown.filter(onList).forEach(r => {
+            listByKey[`${r.election_type}|${r.date || r.year}|${r.round}|${r.district || ''}`] = r;
+        });
+        const lists = labelKeys.map(k => listByKey[k] || null);
 
         // Map results to unified label positions
         const resultMap = {};
@@ -415,7 +429,7 @@ function renderMultiLineChart(panel, type) {
         const pointBorder = ranks.map(r => !r ? '#fff' : topRole(r) ? topRole(r).border : (r.rank === 1 ? '#B8860B' : r.rank === 2 ? '#808080' : r.won_seat ? '#166528' : r.eu_mep ? '#084298' : '#fff'));
         const pointRadii = ranks.map(r => !r ? 5 : topRole(r) ? (r.roles[0].role === 'pm' ? 10 : 9) : (r.rank === 1 ? 9 : r.rank === 2 ? 7 : r.won_seat ? 7 : r.eu_mep ? 7 : 5));
 
-        return {
+        const personalSet = {
             label: item.name,
             data: data,
             borderColor: color,
@@ -434,7 +448,29 @@ function renderMultiLineChart(panel, type) {
             clip: false,
             _ranks: ranks,
         };
+        if (!lists.some(Boolean)) return [personalSet];
+        const listSet = {
+            label: `${item.name} – lista`,
+            data: lists.map(r => r ? r.list_share : null),
+            borderColor: color,
+            backgroundColor: '#fff',
+            fill: false,
+            tension: 0.3,
+            borderWidth: 2,
+            borderDash: [6, 5],
+            pointBackgroundColor: '#fff',
+            pointBorderColor: color,
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 8,
+            pointHoverBackgroundColor: '#fff',
+            spanGaps: true,
+            clip: false,
+            _lists: lists,
+        };
+        return filtered.length ? [personalSet, listSet] : [listSet];
     });
+    if (listNote && datasets.some(ds => ds._lists)) listNote.style.display = '';
 
     const allValues = datasets.flatMap(ds => ds.data.filter(v => v !== null));
     // Someone whose only plotted points are pre-2015 mandates sits entirely at
@@ -481,6 +517,13 @@ function renderMultiLineChart(panel, type) {
                     cornerRadius: 8,
                     callbacks: {
                         afterLabel: function(ctx) {
+                            const l = ctx.dataset._lists && ctx.dataset._lists[ctx.dataIndex];
+                            if (l) {
+                                const role = l.list_holder ? 'Nositelj liste' : l.position ? `${l.position}. na listi` : 'Kandidat na listi';
+                                return ['Rezultat liste, ne osobni glasovi',
+                                    `${role} · lista: ${formatNumber(l.list_votes)} glasova`
+                                    + (l.list_place ? `, ${l.list_place}. od ${l.lists_in_race}` : '')];
+                            }
                             const r = ctx.dataset._ranks && ctx.dataset._ranks[ctx.dataIndex];
                             if (!r) return '';
                             if (r.roles && r.roles.length) {
