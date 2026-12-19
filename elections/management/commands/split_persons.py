@@ -24,8 +24,16 @@ evidence first:
      is two people; under the same party in two districts it may be one person
      listed twice, so it is shown apart;
   2. 1990 candidacies giving different places of residence;
-  3. a gap of 15 years or more between consecutive elections — in practice a
-     1990/1992 candidate matching a 2015+ one by name alone.
+  3. local races or council lists in different municipalities;
+  4. a gap of 15 years or more between consecutive elections — in practice a
+     1990/1992 candidate matching a 2015+ one by name alone. The gap is read
+     both over candidacies alone and with the council lists, since a list can
+     open a gap or, being perhaps a third person's, hide one.
+
+Council and county assembly lists (`ListHolder` 2001-2009, `ListCandidate`
+2021 and 2025) count beside candidacies, and a selector picks them the same
+way: its district is the municipality's primary key for a council, the
+county's for an assembly.
 """
 from collections import defaultdict
 
@@ -35,7 +43,9 @@ from django.db import transaction
 from elections.importers.name_utils import (
     normalize_person_name, parse_person_name, split_birth_year,
 )
-from elections.models import Candidacy, County, Municipality, ParliamentMember, Person
+from elections.models import (
+    Candidacy, County, ListCandidate, ListHolder, Municipality, ParliamentMember, Person,
+)
 from elections.person_review import reviewed
 
 
@@ -346,6 +356,32 @@ LOCAL_MUNI_RACES = {'local_mayor', 'local_city_mayor', 'local_deputy_mayor',
                     'local_deputy_city_mayor'}
 LOCAL_COUNTY_RACES = {'local_county_prefect', 'local_deputy_county_prefect'}
 
+# The bodies whose lists hold people as ListHolder / ListCandidate rows. A
+# city's and a municipality's council are one kind of body: nobody stands on
+# two such lists in one election.
+LIST_BODIES = {'local_municipal_council': 'council', 'local_city_council': 'council',
+               'local_county_assembly': 'assembly'}
+
+
+def list_place(row):
+    """The town (council) or county (assembly) a ListHolder / ListCandidate
+    row belongs to; None for a Candidacy."""
+    if isinstance(row, Candidacy):
+        return None
+    slug = row.electoral_list.election_round.election.election_type.slug
+    if LIST_BODIES[slug] == 'council':
+        return row.municipality
+    return row.county if isinstance(row, ListCandidate) else row.municipality.county
+
+
+def list_rows(**filters):
+    """Every ListHolder and ListCandidate row matching the filters."""
+    election = 'electoral_list__election_round__election__election_type'
+    return [*ListHolder.objects.filter(**filters)
+            .select_related('person', 'municipality__county', election),
+            *ListCandidate.objects.filter(**filters)
+            .select_related('person', 'municipality', 'county', election)]
+
 
 class Command(BaseCommand):
     help = 'Split curated same-name Person rows into the different people they hold'
@@ -375,7 +411,7 @@ class Command(BaseCommand):
                 if not dry_run:
                     self._drop_empty(normalized)
                 continue
-            self.stdout.write(f'  {name} -> {as_name} "{label}": {len(picked)} candidacy(ies)\n     {evidence}')
+            self.stdout.write(f'  {name} -> {as_name} "{label}": {len(picked)} record(s)\n     {evidence}')
             for c in picked:
                 self.stdout.write(f'       {self._describe(c)}')
             if not dry_run:
@@ -383,7 +419,7 @@ class Command(BaseCommand):
             moved += len(picked)
 
         action = 'Would move' if dry_run else 'Moved'
-        self.stdout.write(self.style.SUCCESS(f'{action} {moved} candidacy(ies) to namesakes'))
+        self.stdout.write(self.style.SUCCESS(f'{action} {moved} record(s) to namesakes'))
 
     def _label_birth_years(self, dry_run):
         """Move a birth-year suffix out of a stored name into its label.
@@ -420,7 +456,7 @@ class Command(BaseCommand):
             .filter(person__normalized_name=normalized)
             .select_related('person', 'electoral_list__district',
                             'electoral_list__election_round__election__election_type')
-        )
+        ) + list_rows(person__normalized_name=normalized)
 
     @staticmethod
     def _matches(candidacy, selector):
@@ -429,14 +465,16 @@ class Command(BaseCommand):
         election = el.election_round.election
         if election.election_type.slug != slug or election.year != year:
             return False
-        if district is not None and (el.district is None or el.district.number != district):
+        place = list_place(candidacy)
+        number = place.pk if place else el.district.number if el.district else None
+        if district is not None and number != district:
             return False
         return prefix is None or el.name.upper().startswith(prefix.upper())
 
     @staticmethod
     def _move(normalized, label, candidacies, as_name=None):
-        """Repoint the candidacies, and the seats won with them, to the
-        labelled namesake, creating it on first use.
+        """Repoint the candidacies (with the seats won with them) and the
+        council-list rows to the labelled namesake, creating it on first use.
 
         ParliamentMember is unique per (election, person); a seat the namesake
         already holds for that election is the same membership twice, and the
@@ -452,7 +490,10 @@ class Command(BaseCommand):
             target, _ = Person.objects.get_or_create(
                 normalized_name=normalize_person_name(as_name) if as_name else normalized,
                 disambiguation=label, defaults=defaults)
-            ids = [c.pk for c in candidacies]
+            for model in (ListHolder, ListCandidate):
+                model.objects.filter(
+                    pk__in=[c.pk for c in candidacies if isinstance(c, model)]).update(person=target)
+            ids = [c.pk for c in candidacies if isinstance(c, Candidacy)]
             Candidacy.objects.filter(pk__in=ids).update(person=target)
             seats = ParliamentMember.objects.filter(candidacy_id__in=ids).exclude(person=target)
             taken = set(ParliamentMember.objects.filter(person=target)
@@ -489,7 +530,8 @@ class Command(BaseCommand):
 
     @classmethod
     def cases(cls):
-        """([(section title, [Person])], {Person: [Candidacy] in order}):
+        """([(section title, [Person])], {Person: [its candidacies and council
+        list rows] in order}):
         the persons that look like more than one, by the strength of the
         evidence, leaving out those decided on the review page."""
         decided = reviewed()['splits']
@@ -500,6 +542,8 @@ class Command(BaseCommand):
                                   'electoral_list__election_round__election__election_type')
                   .prefetch_related('electoral_list__parties')):
             by_person[c.person].append(c)
+        for row in list_rows():
+            by_person[row.person].append(row)
 
         same_round_diff, same_round_same, residence, gap, places = [], [], [], [], []
         for person, cands in by_person.items():
@@ -516,19 +560,20 @@ class Command(BaseCommand):
                 continue
             if cls._name(person) in same or person.normalized_name in same:
                 continue
-            homes = {c.residence.upper() for c in cands if c.residence}
+            own = [c for c in cands if isinstance(c, Candidacy)]
+            homes = {c.residence.upper() for c in own if c.residence}
             if len(homes) > 1:
                 residence.append(person)
                 continue
-            munis = {c.electoral_list.district.number for c in cands
+            munis = {c.electoral_list.district.number for c in own
                      if c.electoral_list.district
                      and c.electoral_list.election_round.election.election_type.slug
                      in LOCAL_MUNI_RACES}
+            munis |= {list_place(c).pk for c in cands if isinstance(list_place(c), Municipality)}
             if len(munis) > 1:
                 places.append(person)
                 continue
-            years = sorted({c.electoral_list.election_round.election.year for c in cands})
-            if any(b - a >= GAP_YEARS for a, b in zip(years, years[1:])):
+            if any(cls._has_gap(rows) for rows in (own, cands)):
                 gap.append(person)
 
         sections = [
@@ -536,7 +581,7 @@ class Command(BaseCommand):
             ('Same round, same party in two districts — two people (one district per candidate)',
              same_round_same),
             ('1990: different places of residence', residence),
-            ('Lokalni: executive races in different municipalities', places),
+            ('Lokalni: executive races or council lists in different municipalities', places),
             (f'A gap of {GAP_YEARS}+ years between elections', gap),
         ]
         order = lambda p: (p.normalized_name, p.disambiguation)
@@ -546,13 +591,23 @@ class Command(BaseCommand):
         return sections, by_person
 
     @staticmethod
+    def _has_gap(rows):
+        years = sorted({c.electoral_list.election_round.election.year for c in rows})
+        return any(b - a >= GAP_YEARS for a, b in zip(years, years[1:]))
+
+    @staticmethod
     def _polling_key(c):
         """What "the same round" means for a clash. Lokalni races of every
         type share one polling day, and a candidate runs in one race only, so
         a načelnik in one place and a gradonačelnik or zamjenik in another on
-        that day are two people too; other types clash within their round."""
+        that day are two people too; other types clash within their round.
+        Council lists clash with each other and assembly lists with each
+        other, but a person may stand on one of each, and for an executive
+        office beside them."""
         er = c.electoral_list.election_round
         slug = er.election.election_type.slug
+        if not isinstance(c, Candidacy):
+            return (LIST_BODIES[slug], er.election.year)
         if slug.startswith('local') and slug not in ('local_municipal_council',
                                                      'local_city_council',
                                                      'local_county_assembly'):
@@ -568,7 +623,8 @@ class Command(BaseCommand):
     def _party(candidacy):
         # An executive race's list is named for the candidate; its nominating
         # parties (set_local_nominators) say who they stood for.
-        nominators = [p.short_name or p.name for p in candidacy.electoral_list.parties.all()]
+        nominators = ([p.short_name or p.name for p in candidacy.electoral_list.parties.all()]
+                      if isinstance(candidacy, Candidacy) else [])
         if nominators:
             return 'predlagatelji: ' + ', '.join(sorted(nominators)).upper()
         name = candidacy.electoral_list.name.split('\n', 1)[0]
@@ -605,6 +661,9 @@ class Command(BaseCommand):
         el = c.electoral_list
         er = el.election_round
         slug = er.election.election_type.slug
+        if not isinstance(c, Candidacy):
+            role = f'#{c.position}' if isinstance(c, ListCandidate) else 'nositelj'
+            return f'{slug} {er.election.year} {list_place(c).name} {role}  {cls._party(c)[:60]}'
         where = cls._where(el)
         residence = f'  [{c.residence}]' if c.residence else ''
         return (f'{er.election.election_type.slug} {er.election.year} r{er.round_number} '

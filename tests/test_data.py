@@ -1191,6 +1191,33 @@ class PersonReview(unittest.TestCase):
                                                 'review page 2026-12-01: split')])
 
 
+class SplitSuggestions(unittest.TestCase):
+    """split_persons reads council lists beside candidacies."""
+
+    def test_council_lists_count_and_can_be_split(self):
+        import django
+        import os
+        from types import SimpleNamespace
+        os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'projekt_izbori.settings')
+        django.setup()
+        from elections.management.commands.review_persons import _list_row
+        from elections.management.commands.split_persons import Command, list_rows
+        rows = list_rows(person__normalized_name='IVAN HREN')
+        self.assertEqual(sorted(r.electoral_list.election_round.election.year for r in rows), [2005, 2009, 2021, 2025])
+        # The page's selector for a row picks that row and no other.
+        for row in rows:
+            r = _list_row(row)
+            selector = (r['slug'], r['year'], r['district'], r['prefix'])
+            self.assertEqual([x for x in rows if Command._matches(x, selector)], [row])
+        # A council and an assembly list in one year are no clash; two councils are.
+        keys = {Command._polling_key(r) for r in rows}
+        self.assertEqual(keys, {('council', 2005), ('council', 2009), ('assembly', 2021), ('council', 2025)})
+        at = lambda y: SimpleNamespace(electoral_list=SimpleNamespace(
+            election_round=SimpleNamespace(election=SimpleNamespace(year=y))))
+        self.assertTrue(Command._has_gap([at(1990), at(2005)]))
+        self.assertFalse(Command._has_gap([at(1990), at(2001), at(2005)]))
+
+
 class Coverage(unittest.TestCase):
     """Pokrivenost podataka: what is stored per election, read off the data."""
 

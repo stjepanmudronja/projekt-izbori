@@ -25,14 +25,14 @@ from elections.models import Candidacy, ListHolder, ParliamentMember
 from elections.person_review import reviewed, save
 
 from .merge_person_aliases import Command as Merge, pair_key
-from .split_persons import Command as Split, case_key
+from .split_persons import Command as Split, case_key, list_place, list_rows
 
 SECTION_KEYS = ['diff', 'same_party', 'residence', 'places', 'gap']
 SECTION_TITLES = {
     'diff': 'Isti krug, različite stranke',
     'same_party': 'Isti krug, ista stranka u dvije jedinice',
     'residence': '1990.: različita mjesta stanovanja',
-    'places': 'Lokalni: utrke u različitim općinama',
+    'places': 'Lokalni: utrke ili liste u različitim općinama',
     'gap': 'Razmak od 15 i više godina',
 }
 
@@ -54,6 +54,26 @@ def _candidacy(c):
     }
 
 
+def _list_row(row):
+    """A council or assembly list row, shaped as `_candidacy` shapes a candidacy;
+    its district is the town's or county's key, as split selectors expect."""
+    el = row.electoral_list
+    er = el.election_round
+    place = list_place(row)
+    name = el.name.split('\n', 1)[0]
+    holder = isinstance(row, ListHolder)
+    return {
+        'kind': 'holder' if holder else 'list',
+        'slug': er.election.election_type.slug, 'year': er.election.year, 'round': er.round_number,
+        'district': place.pk, 'where': place.name, 'position': None if holder else row.position,
+        'party': name[:100], 'residence': '', 'list': name[:120], 'prefix': el.name[:40],
+    }
+
+
+def _record(row):
+    return _candidacy(row) if isinstance(row, Candidacy) else _list_row(row)
+
+
 def _records(person):
     """Everything a person row holds, as lines for the merge cards."""
     out = [dict(_candidacy(c), kind='candidacy') for c in (
@@ -63,11 +83,7 @@ def _records(person):
     for m in ParliamentMember.objects.filter(person=person).select_related('election__election_type'):
         out.append({'kind': 'roster', 'slug': m.election.election_type.slug, 'year': m.election.year,
                     'party': m.party})
-    for h in ListHolder.objects.filter(person=person).select_related(
-            'municipality', 'electoral_list__election_round__election__election_type'):
-        er = h.electoral_list.election_round
-        out.append({'kind': 'holder', 'slug': er.election.election_type.slug, 'year': er.election.year,
-                    'where': h.municipality.name, 'list': h.electoral_list.name.split('\n', 1)[0][:120]})
+    out += [_list_row(row) for row in list_rows(person=person)]
     out.sort(key=lambda r: (r['year'], r['slug'], r.get('round') or 0))
     return out
 
@@ -89,7 +105,7 @@ def build():
             splits.append({
                 'key': case_key(person), 'section': key, 'id': person.pk,
                 'name': Split._name(person), 'label': person.disambiguation,
-                'candidacies': [_candidacy(c) for c in by_person[person]],
+                'candidacies': [_record(c) for c in by_person[person]],
             })
     return {'merges': merges, 'splits': splits, 'sections': [[k, SECTION_TITLES[k]] for k in SECTION_KEYS]}
 
