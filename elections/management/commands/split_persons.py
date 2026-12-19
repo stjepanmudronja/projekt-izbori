@@ -327,6 +327,11 @@ KNOWN_DISTINCT = [
      'Krašić ("JOSIP PETKOVIĆ, dipl.oec.") is Josip Petković Fajnik, who leads '
      'lists there in later years; the other Josip Petković is another man',
      'JOSIP PETKOVIĆ FAJNIK'),
+    ('JOSIP KUHARIĆ', '', [('sabor', 1992, 5, 'KNS - HSS')],
+     "confirmed by the data's owner: the 1992 KNS - HSS candidate in Vinkovci is "
+     'Josip Kastro Kuharić, holder of the 2001 LS list in Zlatar; the holder of '
+     'the 2005 LS list there stays Josip Kuharić',
+     'JOSIP KASTRO KUHARIĆ'),
 ]
 
 # Names `--suggest` flags on a weak signal (a long gap, two residences) but
