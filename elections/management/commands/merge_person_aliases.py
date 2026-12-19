@@ -80,6 +80,10 @@ KNOWN_ALIASES = [
     ('IVICA ANČIĆ', 'IVICA ANČIĆ DUJE',
      "confirmed by the data's owner; holder of the Nezavisna gradska lista in "
      'Split 2001 and, with "Duje", 2009'),
+    # Likewise the shorter, and more recent, surname.
+    ('IVANA SALOPEK', 'IVANA SALOPEK ŠUMONJA',
+     "confirmed by the data's owner; SDP in Ogulin and the Karlovac county "
+     'assembly, 2021 as Salopek Šumonja and 2025 as Salopek'),
 ]
 
 
