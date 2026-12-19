@@ -4,6 +4,7 @@
 
 // ---- Općine i gradovi: one town's electoral history (/mjesto/439-klis) ----
 // ---- Stranke: party register (/api/stranke) ----
+let _partyLogoIndex = {};
 let _parties = null, _partyShown = null, _partyChart = null, _partyStatus = '';
 // Where the Stranke data comes from, under the list and every party page.
 const PARTY_SOURCE_HTML = `<i class="bi bi-info-circle me-1"></i><b>Izvor:</b>
@@ -27,11 +28,12 @@ async function initPartiesModule() {
     const spinner = document.getElementById('partySpinner');
     spinner.classList.add('show');
     try {
-        _parties = await fetch('/api/stranke').then(r => r.json());
+        [_parties, _partyLogoIndex] = await Promise.all([fetch('/api/stranke').then(r => r.json()), loadPartyLogos()]);
     } finally {
         spinner.classList.remove('show');
     }
     document.getElementById('partyListSource').innerHTML = PARTY_SOURCE_HTML;
+    renderPartyColorTable();
     document.getElementById('partySearch').addEventListener('input', renderPartyList);
     document.getElementById('partyOnlyElections').addEventListener('change', renderPartyList);
     document.querySelectorAll('#partyStatusGroup button').forEach(b => b.addEventListener('click', () => {
@@ -59,6 +61,7 @@ function renderPartyList() {
     document.getElementById('partyCount').textContent =
         `${rows.length} stranaka (${active} aktivnih, ${rows.length - active} prestalih)`;
     document.getElementById('partyRows').innerHTML = rows.map(p => `<tr data-reg="${p.registry_number}">
+        <td class="party-logo-cell">${partyLogoHtml(_partyLogoIndex[p.registry_number], 'party-logo-sm')}</td>
         <td class="fw-semibold">${escapeHtml(p.name)}</td>
         <td>${escapeHtml(p.short_name || '')}</td>
         <td>${escapeHtml(p.city || '')}</td>
@@ -66,6 +69,32 @@ function renderPartyList() {
         <td>${partyStatusBadge(p)}</td>
         <td class="text-end">${p.elections ? `${p.elections} <small class="text-muted">(${p.first_year}.-${p.last_year}.)</small>` : '<small class="text-muted">-</small>'}</td>
     </tr>`).join('');
+}
+
+// ---- Boje i logotipi (above the list) ----
+const partyLicense = l => (l.license_url
+    ? `<a href="${escapeHtml(l.license_url)}" target="_blank" rel="noopener">${escapeHtml(l.license)}</a>` : escapeHtml(l.license));
+function partyLogoCredit(d) {
+    const l = _partyLogoIndex[d.registry_number];
+    return l ? `<b>Logotip:</b> vlasništvo stranke; datoteka
+        <a href="${escapeHtml(l.page)}" target="_blank" rel="noopener">${escapeHtml(l.title)}</a> s Wikimedia Commonsa,
+        autor: ${escapeHtml(l.author)}, licenca: ${partyLicense(l)}.<br>` : '';
+}
+function renderPartyColorTable() {
+    const byNumber = new Map(_parties.map(p => [p.registry_number, p]));
+    const keyOf = p => partyColorKey(p.short_name) || partyColorKey(p.name);
+    const wikidata = _parties.filter(p => PARTY_COLOR_WIKIDATA.includes(keyOf(p)) && !_partyLogoIndex[p.registry_number]);
+    const logos = Object.keys(_partyLogoIndex).map(n => byNumber.get(+n)).filter(Boolean);
+    const rows = [...logos, ...wikidata].sort((a, b) => b.elections - a.elections || a.name.localeCompare(b.name, 'hr'));
+    document.getElementById('partyColorRows').innerHTML = rows.map(p => {
+        const l = _partyLogoIndex[p.registry_number], key = keyOf(p);
+        const dots = (PARTY_COLORS[key] || []).map(c => `<span class="party-color-dot" style="background:${c}" title="${c}"></span>`).join('');
+        return `<tr><td>${partyLogoHtml(l, 'party-logo-sm')}</td>
+            <td>${escapeHtml(p.name)}${p.short_name ? ` <span class="text-muted">(${escapeHtml(p.short_name)})</span>` : ''}</td>
+            <td><span class="text-nowrap">${dots}</span>${PARTY_COLOR_WIKIDATA.includes(key) ? '<div class="text-muted">Wikidata</div>' : ''}</td>
+            <td>${l ? `<a href="${escapeHtml(l.page)}" target="_blank" rel="noopener">${escapeHtml(l.title)}</a>` : '<span class="text-muted">nema logotipa na Commonsu</span>'}</td>
+            <td>${l ? escapeHtml(l.author) : ''}</td><td class="text-nowrap">${l ? partyLicense(l) : ''}</td></tr>`;
+    }).join('');
 }
 function partyFold(s) {
     return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[Đđ]/g, 'd').toLowerCase().trim();
@@ -114,6 +143,7 @@ function renderPartyDetail(d) {
     box.innerHTML = `
         <button type="button" class="btn btn-sm btn-outline-secondary mb-3" id="partyBack"><i class="bi bi-arrow-left me-1"></i>Sve stranke</button>
         <div class="card p-3 mb-3">
+            ${partyLogoHtml(_partyLogoIndex[d.registry_number], 'party-logo mb-2')}
             <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                 <h4 class="fw-bold mb-0">${escapeHtml(d.name)}</h4>
                 ${d.short_name ? `<span class="badge bg-dark">${escapeHtml(d.short_name)}</span>` : ''}
@@ -142,7 +172,7 @@ function renderPartyDetail(d) {
             Male i lokalne stranke često nastupaju pod drugim nazivom ili samo u koaliciji.</div>`}
         <div id="partyPartners"></div>
         <div id="partyPeople"></div>
-        <div class="party-source">${PARTY_SOURCE_HTML}</div>`;
+        <div class="party-source">${partyLogoCredit(d)}${PARTY_SOURCE_HTML}</div>`;
     box.style.display = '';
     document.getElementById('partyBack').addEventListener('click', () => closeParty({ push: true }));
     renderPartyChart(d);

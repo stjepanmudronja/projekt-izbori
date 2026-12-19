@@ -30,17 +30,10 @@ function predLabel(group) {
     return group;
 }
 
-// Palette colours for parties without a fixed one: the palette sorted by how
-// far each colour is from the colours already on the chart (the parties' own
-// and the greys of "Ostali" and the minorities), most distinct first, so the
-// palette's teal does not sit next to Možemo's green. Never runs out.
+// The site's colours, kept apart from the greys of "Ostali" and the minorities.
 function predColorsFor(labels) {
-    const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
-    const dist = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
-    const used = [...labels.map(l => partyColor(l)).filter(Boolean), '#adb5bd', '#6c757d'];
-    const free = [...MAP_PALETTE].sort((a, b) => Math.min(...used.map(u => dist(u, b))) - Math.min(...used.map(u => dist(u, a))));
-    let next = 0;
-    return labels.map(l => partyColor(l) || free[next++ % free.length]);
+    const colors = colorsForParties(labels, null, ['#adb5bd', '#6c757d']);
+    return labels.map(l => colors[l]);
 }
 
 const predPct = v => (v ?? 0).toLocaleString('hr-HR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';

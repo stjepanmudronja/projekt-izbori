@@ -301,13 +301,12 @@ async function initSaborToday() {
     renderSaborToday();
 }
 
-function sdClubColor(club, members) {
-    // A club takes the colour of its largest party.
+function sdClubParty(club, members) {
+    // A club takes the colour of its largest party that has one.
     const c = {};
     members.filter(m => m.club === club).forEach(m => { c[m.party_abbr] = (c[m.party_abbr] || 0) + 1; });
     const top = Object.entries(c).sort((a, b) => b[1] - a[1]).map(([p]) => p);
-    for (const p of top) { const col = partyColor(p); if (col) return col; }
-    return null;
+    return top.find(p => partyColorKey(p)) || null;
 }
 
 function renderSaborToday() {
@@ -325,9 +324,16 @@ function renderSaborToday() {
 
     // Hemicycle by club, biggest clubs to the edges? Simply by club size, party colours.
     const clubs = d.clubs;
-    const palette = colorsForParties(clubs.map(c => c.key || 'NEZAVISNI'));
+    // Two clubs led by the same party: the smaller goes by its own name.
+    const partyOf = {}, taken = new Set();
+    clubs.forEach(c => {
+        const p = sdClubParty(c.key, active);
+        partyOf[c.key] = p && !taken.has(p) ? p : c.key || 'NEZAVISNI';
+        taken.add(p);
+    });
+    const colors = colorsForParties(clubs.map(c => partyOf[c.key]));
     const colorOf = {};
-    clubs.forEach(c => { colorOf[c.key] = sdClubColor(c.key, active) || palette[c.key || 'NEZAVISNI'] || '#9e9e9e'; });
+    clubs.forEach(c => { colorOf[c.key] = colors[partyOf[c.key]]; });
     const seats = [];
     clubs.forEach(c => active.filter(m => m.club === c.key).forEach(m => seats.push({
         key: m.slug, color: colorOf[c.key], stroke: _sd.club != null && _sd.club === c.key ? '#111' : null,

@@ -11,7 +11,7 @@
 
 const RS_YEARS = [2024, 2019, 2014, 2009, 2005, 2000];        // the elections with a runoff
 const _rs = { ready: false, year: null, data: {}, finalists: [], others: [], finalStay: [0, 0],
-              colors: ['#1f4ea8', '#e2231a'], fromLink: null };
+              colors: [], fromLink: null };
 
 const rsPct = v => (v ?? 0).toLocaleString('hr-HR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
 const rsNum = v => Math.round(v).toLocaleString('hr-HR');
@@ -52,12 +52,7 @@ async function loadRunoffYear(year) {
         .map(c => ({ name: c.name, votes: c.votes, toB: 50, stay: 0 }));
     _rs.finalStay = [0, 0];
     _rs.r1 = r1; _rs.r2 = r2;
-    // Each finalist's own colour; the second takes another where the two would look alike (Mesić, Budiša).
-    const [a, b] = _rs.finalists.map(f => partyColor(f.name, year) || undefined);
-    const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
-    const close = (x, y) => Math.hypot(...rgb(x).map((v, i) => v - rgb(y)[i])) < 90;
-    _rs.colors = [a || '#1f4ea8', b && !(a && close(a, b)) ? b : (a && close(a, '#1f4ea8') ? '#8e44ad' : '#1f4ea8')];
-    if (a === undefined && _rs.colors[1] === '#1f4ea8') _rs.colors[0] = '#e2231a';
+    _rs.colors = _rs.finalists.map(f => partyColor(f.name, year));
     // A shared link fills in its own choices (once).
     const link = _rs.fromLink;
     if (link && link.year === year) {
@@ -109,8 +104,8 @@ function updateRunoff() {
     const real = `Stvarni drugi krug: ${escapeHtml(A.name)} <b>${rsPct(A.r2 / r2total * 100)}</b> (${rsNum(A.r2)}) – ${escapeHtml(B.name)} <b>${rsPct(B.r2 / r2total * 100)}</b> (${rsNum(B.r2)})`;
     document.getElementById('rsResult').innerHTML = `
         <div class="rs-bar mb-2" role="img" aria-label="Simulacija: ${escapeHtml(A.name)} ${rsPct(pa)}, ${escapeHtml(B.name)} ${rsPct(pb)}">
-            <div style="flex:${pa} 1 0; background:${_rs.colors[0]}">${pa >= 12 ? `${escapeHtml(rsSurname(A.name))} ${rsPct(pa)}` : ''}</div>
-            <div style="flex:${pb} 1 0; background:${_rs.colors[1]}; justify-content:flex-end;">${pb >= 12 ? `${escapeHtml(rsSurname(B.name))} ${rsPct(pb)}` : ''}</div>
+            <div style="flex:${pa} 1 0; background:${_rs.colors[0]}; color:${isLightColor(_rs.colors[0]) ? '#222' : '#fff'}">${pa >= 12 ? `${escapeHtml(rsSurname(A.name))} ${rsPct(pa)}` : ''}</div>
+            <div style="flex:${pb} 1 0; background:${_rs.colors[1]}; color:${isLightColor(_rs.colors[1]) ? '#222' : '#fff'}; justify-content:flex-end;">${pb >= 12 ? `${escapeHtml(rsSurname(B.name))} ${rsPct(pb)}` : ''}</div>
         </div>
         <div class="fs-6"><span class="badge ${Math.abs(a - b) < 1 ? 'bg-warning text-dark' : 'bg-success'} me-2">${Math.abs(a - b) < 1 ? 'Izjednačeno' : `Pobjednik: ${escapeHtml(winner.name)}`}</span>
             ${escapeHtml(A.name)} ${rsNum(a)} (${rsPct(pa)}) · ${escapeHtml(B.name)} ${rsNum(b)} (${rsPct(pb)}) · razlika ${rsNum(Math.abs(a - b))} glasova</div>

@@ -135,14 +135,13 @@ function tcRows() {
 // --- Party names and colours ---
 
 function tcAssignColors(d) {
-    // The map's colours for the main parties, the map's palette for the rest,
-    // in order of size, so a party keeps its colour across the three maps.
+    // The map's rule, in order of size, so a party keeps its colour across the three maps.
     _tc.colors = {};
-    let next = 0;
-    const keys = [...(d.parties || []).map(p => p.key), ...Object.keys(d.labels || {})];
-    keys.forEach(k => {
-        if (!_tc.colors[k]) _tc.colors[k] = partyColor(k, d.election && d.election.year) || partyColor(tcName(k), d.election && d.election.year) || MAP_PALETTE[next++ % MAP_PALETTE.length];
-    });
+    const keys = [...new Set([...(d.parties || []).map(p => p.key), ...Object.keys(d.labels || {})])];
+    const year = d.election && d.election.year;
+    const known = k => (partyColor(k, year) ? k : tcName(k));
+    const colors = colorsForParties(keys.map(known), year);
+    keys.forEach(k => { _tc.colors[k] = colors[known(k)]; });
     _tc.colors[TC_OTHERS] = '#adb5bd';
 }
 const tcName = k => (k === TC_OTHERS ? 'Ostale liste'

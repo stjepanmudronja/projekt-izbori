@@ -12,6 +12,7 @@ Run from the project root, with the virtualenv active:
 
 or a single group:  python -m unittest tests.test_data.SaborSeats -v
 """
+import json
 import re
 import unittest
 from pathlib import Path
@@ -1285,6 +1286,17 @@ class FrontendFiles(unittest.TestCase):
         listed = set(self.order)
         on_disk = {p.name for p in (ROOT / 'static' / 'js').glob('*.js')}
         self.assertEqual(on_disk - listed, set(), 'a script on disk that the page never loads')
+
+    def test_party_logos_have_an_author_and_a_licence(self):
+        logos = json.loads((ROOT / 'static' / 'party_logos.json').read_text(encoding='utf-8'))
+        folder = ROOT / 'static' / 'img' / 'logos'
+        self.assertEqual({p.name for p in folder.iterdir() if not p.name.startswith('.')}, {v['file'] for v in logos.values()})
+        for number, logo in logos.items():
+            with self.subTest(party=number):
+                self.assertTrue(logo['author'] and logo['license'] and logo['title'])
+                self.assertTrue(logo['page'].startswith('https://commons.wikimedia.org/wiki/File:'))
+                # Every licence but the public domain is linked.
+                self.assertTrue(logo['license'] == 'javno dobro' or logo['license_url'].startswith('http'))
 
     def test_no_name_declared_twice(self):
         """The files share one global scope: a `const`/`let`/`class` declared at

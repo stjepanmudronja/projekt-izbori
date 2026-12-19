@@ -28,11 +28,11 @@ async function loadPartyStrength(kind) {
     const regs = new Set(d.parties.map(p => p.id));
     const kept = [..._ps.on].filter(r => regs.has(r));
     _ps.on = new Set(kept.length ? kept : d.parties.slice(0, 6).map(p => p.id));
-    let next = 0;
-    d.parties.forEach(p => {
-        if (!_ps.colors[p.id])
-            _ps.colors[p.id] = partyColor(psLabel(p)) || partyColor(p.name) || MAP_PALETTE[next++ % MAP_PALETTE.length];
-    });
+    // One set for all kinds, so a party keeps its colour when the kind changes.
+    const names = d.parties.filter(p => !_ps.colors[p.id]);
+    const known = p => (partyColorKey(psLabel(p)) ? psLabel(p) : p.name);
+    const colors = colorsForParties(names.map(known), null, Object.values(_ps.colors).slice(0, 12));
+    names.forEach(p => { _ps.colors[p.id] = colors[known(p)]; });
     document.getElementById('psKindGroup').innerHTML = [...d.kinds, { key: 'sve', label: 'Svi zajedno' }].map(k =>
         `<button type="button" class="btn btn-outline-primary${k.key === kind ? ' active' : ''}" data-ps-kind="${k.key}">${k.label}</button>`).join('');
     renderPartyStrength();

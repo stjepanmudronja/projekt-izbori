@@ -937,7 +937,7 @@
         <!-- Stranke: the official party register, linked to the election lists -->
         <div id="module-parties" class="module-panel">
             <div class="card search-card p-3 mb-3" id="partyControls">
-                <p class="text-muted mb-3" style="font-size:0.88rem;">Službeni Registar političkih stranaka, aktivnih i prestalih, povezan s izbornim listama. Traži po nazivu, kratici ili sjedištu; stranica stranke prikazuje podatke iz registra, graf udjela glasova lista koje je predvodila i sve izbore na kojima je nastupila, samostalno ili u koaliciji.</p>
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Službeni Registar političkih stranaka, aktivnih i prestalih, povezan s izbornim listama. Traži po nazivu, kratici ili sjedištu; stranica stranke prikazuje podatke iz registra, graf udjela glasova lista koje je predvodila i sve izbore na kojima je nastupila, samostalno ili u koaliciji. Pod „Boje i logotipi stranaka” piše kako su odabrane boje na cijeloj stranici i odakle su logotipi.</p>
                 <div class="row g-3 align-items-end">
                     <div class="col-lg-5">
                         <label class="form-label fw-semibold" for="partySearch">Traži stranku</label>
@@ -964,6 +964,27 @@
             </div>
             <div id="partyDetail" style="display:none;"></div>
             <div id="partyListWrap">
+                <details class="card p-3 mb-3" id="partyColors">
+                    <summary class="fw-bold">Boje i logotipi stranaka</summary>
+                    <div class="small mt-2">
+                        <p>Svaka stranka ima boju iz svog logotipa. Ako logotipa nema na Wikimedia Commonsu, boja je s
+                            <a href="https://www.wikidata.org/wiki/Property:P465" target="_blank" rel="noopener">Wikidate</a> (CC0).
+                            Tako je i kod HNS-a, jer su boje njegova logotipa iste kao SDP-ova crvena i HDZ-ova plava. Ostale stranke dobivaju prigušenu boju iz zajedničke palete.</p>
+                        <p>Kad bi dvije stranke u istoj legendi izgledale gotovo isto, veća zadržava svoju boju, a manja dobiva drugu boju iz svog logotipa ili svjetliju, odnosno tamniju nijansu.
+                            Stranke koje se često pojavljuju uz sličnu veću stranku zato svugdje imaju nijansu: Most (uz SDP), DP i HSU (uz HDZ), IDS (uz HSS), SDSS i Hrvatski suverenisti (uz SDP).</p>
+                        <p>Predsjednički kandidat ima boju stranke koja je među njegovim predlagateljima navedena prva. Nezavisni kandidati, kandidati stranaka bez boje i oni čija bi boja bila preslična boji uspješnijeg kandidata imaju neutralnu boju.
+                            Predlagatelji su za 2005. – 2024. iz službenih lista kandidata, a za 1997. iz službenog rezultata
+                            (<a href="https://www.izbori.hr/arhiva-izbora/" target="_blank" rel="noopener">arhiva DIP-a</a>).
+                            Za 1992. i 2000. arhiva nema takvu listu, pa se uzima stranka za koju se kandidat natjecao.</p>
+                        <p class="mb-2">Logotipi su vlasništvo stranaka i služe samo za prepoznavanje. Datoteke su s Wikimedia Commonsa, smanjene na najviše 480 piksela širine; autor i licenca navedeni su kako pišu ondje.</p>
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0 align-middle">
+                                <thead><tr><th>Logotip</th><th>Stranka</th><th>Boje</th><th>Datoteka</th><th>Autor</th><th>Licenca</th></tr></thead>
+                                <tbody id="partyColorRows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <small class="text-muted" id="partyCount"></small>
                 </div>
@@ -971,7 +992,7 @@
                     <div class="table-responsive">
                         <table class="table table-hover table-sm mb-0 party-table">
                             <thead><tr>
-                                <th>Stranka</th><th>Kratica</th><th>Sjedište</th><th>Upisana</th><th>Status</th>
+                                <th><span class="visually-hidden">Logotip</span></th><th>Stranka</th><th>Kratica</th><th>Sjedište</th><th>Upisana</th><th>Status</th>
                                 <th class="text-end">Izbori</th>
                             </tr></thead>
                             <tbody id="partyRows"></tbody>
@@ -1824,6 +1845,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>window.PAGE_TITLES = {{ page_titles|tojson }};</script>
 <script src="{{ asset('js/core.js') }}"></script>
+<script src="{{ asset('js/party-colors.js') }}"></script>
 <script src="{{ asset('js/parties.js') }}"></script>
 <script src="{{ asset('js/municipality-map.js') }}"></script>
 <script src="{{ asset('js/pdf-export.js') }}"></script>

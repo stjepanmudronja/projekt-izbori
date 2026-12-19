@@ -523,6 +523,48 @@ class Interactions(BrowserTestCase):
             self.assertLessEqual(p.js("document.documentElement.scrollWidth"), 390, tab)
         self.assertNoErrors(p)
 
+    def test_party_colours(self):
+        page = self.open('/stranke').page
+        page.wait_for_selector('#partyColorRows tr', state='attached')
+        # The parties of one Sabor keep their own colour, each apart from the rest.
+        names = ['HRVATSKA DEMOKRATSKA ZAJEDNICA - HDZ, HSLS', 'SDP', 'MOST', 'DP', 'MOŽEMO!', 'IDS', 'HSS', 'HSU', 'SDSS',
+                 'HNS', 'HSLS', 'FOKUS', 'CENTAR', 'NPS', 'DOMINO', 'HRVATSKI SUVERENISTI']
+        colors = page.evaluate('n => colorsForParties(n)', names)
+        self.assertEqual([colors[names[0]], colors['SDP'], colors['MOST']], ['#245ba7', '#ee161f', '#f67038'])
+        self.assertEqual(colors['NPS'], '#0f2738')          # its green is HSS's: its logo's dark blue
+        for n in [x for x in names[1:] if x != 'NPS']:
+            self.assertEqual(colors[n], page.evaluate('n => partyColor(n)', n), n)
+        self.assertGreaterEqual(page.evaluate(
+            'c => Math.min(...c.flatMap((a, i) => c.slice(i + 1).map(b => colorDistance(a, b))))', list(colors.values())), 8)
+        # The smaller of two alike changes: HSP 1861's logo has HSP's red.
+        order = page.evaluate("[colorsForParties(['DP', 'SDP', 'HRVATSKA STRANKA PRAVA - HSP', 'A - HSP'])]")[0]
+        self.assertEqual(order['HRVATSKA STRANKA PRAVA - HSP'], '#00248d')
+        self.assertNotIn(order['A - HSP'], ('#00298c', '#dd0000'))
+        # A compound abbreviation is another party.
+        self.assertIsNone(page.evaluate("partyColor('AUTOHTONA - HRVATSKA SELJAČKA STRANKA - A - HSS')"))
+        # Candidates: the first proposer's colour; Primorac stood alone in 2009; Peović's red is Milanović's.
+        got = page.evaluate('''[['ZORAN MILANOVIĆ', 2024], ['DRAGAN PRIMORAC', 2024], ['IVANA KEKIN', 2024], ['STJEPAN MESIĆ', 2005]]
+            .map(([n, y]) => partyColor(n, y))''')
+        self.assertEqual(got, ['#ee161f', '#245ba7', '#c3d746', '#ee161f'])
+        neutral = page.evaluate('''[['DRAGAN PRIMORAC', 2009], ['KATARINA PEOVIĆ', 2019], ['MARIJA SELAK RASPUDIĆ', 2024]]
+            .every(([n, y]) => CANDIDATE_NEUTRALS.includes(partyColor(n, y)))''')
+        self.assertTrue(neutral)
+
+    def test_every_presidential_candidate_has_a_colour(self):
+        page = self.open('/stranke').page
+        page.wait_for_selector('#partyRows tr')
+        missing = page.evaluate('''async () => {
+            const out = [];
+            let seen = 0;
+            for (const year of Object.keys(PRESIDENTIAL_PROPOSERS)) {
+                const d = await fetch(`/api/map/data?kind=predsjednicki&year=${year}&round=1`).then(r => r.json());
+                (d.parties || []).forEach(p => { seen++; if (!candidateColor(p.key, year)) out.push(`${p.key} ${year}`); });
+            }
+            return [seen, out];
+        }''')
+        self.assertGreater(missing[0], 40)
+        self.assertEqual(missing[1], [])
+
     def test_party_people(self):
         p = self.open('/stranke/88-sdp')
         p.wait("!!document.querySelector('#ppTabs')", timeout=60000)

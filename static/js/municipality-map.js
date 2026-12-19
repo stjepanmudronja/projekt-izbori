@@ -4,94 +4,7 @@
 
 // ---- Municipality map (Analitika → Karta općina; /api/map/*) ----
 // Outlines: static/hr_municipalities.json, built by tools/build_muni_map.py.
-// Main parties keep the colours people know them by; the rest take a palette.
-const MAP_PARTY_COLORS = {
-    'HDZ': '#1f4ea8', 'SDP': '#e2231a', 'MOST': '#2e7d32', 'DP': '#6d4c41', 'MOŽEMO!': '#8e24aa',
-    'HSS': '#c0ca33', 'IDS': '#29b6f6', 'HNS': '#fdd835', 'HSLS': '#ffb300', 'HSP': '#37474f',
-    'HSU': '#ab47bc', 'NPS': '#ec407a', 'SDSS': '#5c6bc0', 'HDSSB': '#00838f', 'NEZAVISNI': '#9e9e9e',
-    // Presidential candidates: HDZ-backed blue, SDP-backed red (the data owner's list).
-    'FRANJO TUĐMAN': '#1f4ea8', 'KOLINDA GRABAR-KITAROVIĆ': '#1f4ea8',
-    'ZORAN MILANOVIĆ': '#e2231a', 'IVO JOSIPOVIĆ': '#e2231a',
-    'MIROSLAV ŠKORO': '#6d4c41', 'MILAN BANDIĆ': '#78909c', 'IVAN VILIBOR SINČIĆ': '#ff7043',
-    'MARIJA SELAK RASPUDIĆ': '#00897b',
-};
-// Candidates whose colour depends on the election: {year: colour}. Primorac also
-// ran alone in 2009; Mesić was HNS's candidate in 2000 and SDP's in 2005.
-const MAP_BACKED_IN = {
-    'DRAGAN PRIMORAC': { 2024: '#1f4ea8' }, 'JADRANKA KOSOR': { 2005: '#1f4ea8' },
-    'ANDRIJA HEBRANG': { 2009: '#1f4ea8' }, 'MATE GRANIĆ': { 2000: '#1f4ea8' },
-    'ZDRAVKO TOMAC': { 1997: '#e2231a' }, 'DRAŽEN BUDIŠA': { 2000: '#e2231a' },
-    'STJEPAN MESIĆ': { 2000: '#fdd835', 2005: '#e2231a' },
-};
-// Old names and full names of the parties above (their colour follows them).
-const PARTY_COLOR_ALIASES = {
-    'HRVATSKA DEMOKRATSKA ZAJEDNICA': 'HDZ', 'SOCIJALDEMOKRATSKA PARTIJA HRVATSKE': 'SDP', 'SKH-SDP': 'SDP',
-    'MOST NEZAVISNIH LISTA': 'MOST', 'DPMŠ': 'DP', 'DOMOVINSKI POKRET': 'DP', 'DOMOVINSKI POKRET MIROSLAVA ŠKORE': 'DP',
-    'MOŽEMO': 'MOŽEMO!', 'HRVATSKA NARODNA STRANKA': 'HNS', 'HRVATSKA SELJAČKA STRANKA': 'HSS',
-    'ISTARSKI DEMOKRATSKI SABOR': 'IDS', 'HRVATSKA SOCIJALNO-LIBERALNA STRANKA': 'HSLS',
-};
-// Every other party: no blue, red or green, so nothing reads as HDZ, SDP or MOST.
-const MAP_PALETTE = ['#8e44ad', '#d35400', '#f1c40f', '#7f8c8d', '#e67e22', '#16a085', '#795548', '#ec407a',
-                     '#ff7043', '#9e9d24', '#5d4037', '#c2185b', '#607d8b', '#ffa000', '#6a1b9a', '#00838f'];
-
-// The fixed colour of a party list, coalition or presidential candidate, or
-// null: the first-named party decides ("HDZ, HSLS" is HDZ's), by its key, its
-// abbreviation after " - " or its full name. `year` picks a one-off backing.
-function partyColor(name, year) {
-    if (!name) return null;
-    const up = String(name).toUpperCase().replace(/\s+/g, ' ').trim();
-    const looked = k => MAP_PARTY_COLORS[k] || (PARTY_COLOR_ALIASES[k] && MAP_PARTY_COLORS[PARTY_COLOR_ALIASES[k]]);
-    const backed = k => { const b = MAP_BACKED_IN[k]; if (!b) return null; return year ? b[+year] || null : Object.values(b).pop(); };
-    const c = looked(up) || backed(up);
-    if (c) return c;
-    // A person's name with or without the hyphen ("Grabar Kitarović").
-    const flat = k => k.replace(/\s*-\s*/g, ' ');
-    const person = [...Object.keys(MAP_PARTY_COLORS), ...Object.keys(MAP_BACKED_IN)].find(k => k.includes(' ') && flat(k) === flat(up));
-    if (person) return looked(person) || backed(person);
-    const first = up.split(/\s*[,\n]\s*/)[0].trim();
-    if (looked(first)) return looked(first);
-    // A joint ticket written "HSLS-HNS-SDP": every part a known party, the first leads.
-    const ticket = first.split('-');
-    if (ticket.length > 1 && ticket.every(t => looked(t))) return looked(ticket[0]);
-    const segs = first.split(/\s+[-–]\s+/).map(x => x.trim()).filter(Boolean);
-    if (segs.length > 1) {
-        // "… - A - HSS", "… - 1861 - HSP - 1861": a compound abbreviation is another party.
-        const last = segs[segs.length - 1], prev = segs[segs.length - 2];
-        if (!/^[A-ZČĆŽŠĐ0-9!]{1,5}$/.test(prev) && looked(last)) return looked(last);
-        if (looked(segs[0]) && segs.length === 2) return looked(segs[0]);
-    }
-    return null;
-}
-
-// An election's own year (a runoff's date can fall in the next calendar year).
-function electionYearOf(el) {
-    if (!el) return null;
-    if (el.year) return +el.year;
-    const m = String(el.election || '').match(/(\d{4})\s*$/);
-    return m ? +m[1] : (el.date ? +String(el.date).slice(0, 4) : null);
-}
-
-// A light fill (HNS's yellow) needs dark text on it.
-function isLightColor(c) {
-    const m = /^#([0-9a-f]{6})$/i.exec(c || '');
-    if (!m) return false;
-    const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-    return 0.299 * r + 0.587 * g + 0.114 * b > 170;
-}
-
-// Colours for one chart's names: fixed ones first, the rest from the palette in
-// order, skipping a palette colour already on the chart.
-function colorsForParties(names, year) {
-    const out = {}, used = new Set();
-    names.forEach(n => { const c = partyColor(n, year); if (c) { out[n] = c; used.add(c); } });
-    // Leave out palette colours close to one already on the chart (Možemo's purple, HNS's yellow).
-    const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
-    const near = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])) < 90;
-    const free = MAP_PALETTE.filter(c => ![...used].some(u => near(u, c)));
-    let next = 0;
-    names.forEach(n => { if (!out[n]) out[n] = free.length ? free[next++ % free.length] : MAP_PALETTE[next++ % MAP_PALETTE.length]; });
-    return out;
-}
+// Colours: party-colors.js.
 const MAP_NO_DATA = '#e9ecef';
 const _map = { ready: false, elections: [], kind: 'vijece', yearIdx: 0, round: 1, mode: 'winner', party: null,
                cache: {}, data: null, colors: {},
@@ -295,12 +208,9 @@ async function loadMap() {
     // A later slider move may have overtaken this request.
     if (key !== `${mapKindSpec().kind}|${mapKindSpec().years[_map.yearIdx].year}|${mapKindSpec().years[_map.yearIdx].rounds.includes(2) ? _map.round : 1}`) return;
     _map.data = _map.cache[key];
-    // Colours: known parties keep theirs; others in order of municipalities won.
-    _map.colors = {};
-    let next = 0;
-    for (const w of [..._map.data.winners, ..._map.data.parties]) {
-        if (!_map.colors[w.key]) _map.colors[w.key] = partyColor(w.key, _map.data.year || mapKindSpec().years[_map.yearIdx].year) || MAP_PALETTE[next++ % MAP_PALETTE.length];
-    }
+    // Colours: in order of municipalities won, so the smaller of two alike changes.
+    const year = _map.data.year || y.year;
+    _map.colors = colorsForParties([...new Set([..._map.data.winners, ..._map.data.parties].map(w => w.key))], year);
     const partySel = document.getElementById('mapParty');
     partySel.innerHTML = _map.data.parties.map(p => `<option value="${escapeHtml(p.key)}">${escapeHtml(p.label)} (${homePct(p.share)})</option>`).join('');
     if (!_map.data.parties.some(p => p.key === _map.party)) _map.party = _map.data.parties.length ? _map.data.parties[0].key : null;
@@ -477,7 +387,7 @@ function renderMap() {
     const fill = m => {
         if (!m) return MAP_NO_DATA;
         if (_map.mode === 'winner') return m.winner ? _map.colors[m.winner] : MAP_NO_DATA;
-        if (_map.mode === 'share') return party && m.shares ? mapMix(_map.colors[party.key] || '#1f4ea8', ((m.shares[party.key] || 0) / shareMax) ** 0.8) : MAP_NO_DATA;
+        if (_map.mode === 'share') return party && m.shares ? mapMix(_map.colors[party.key] || PARTY_COLORS.HDZ[0], ((m.shares[party.key] || 0) / shareMax) ** 0.8) : MAP_NO_DATA;
         return m.turnout == null ? MAP_NO_DATA : mapMix('#0f3460', Math.min(1, Math.max(0, (m.turnout - tLo) / ((tHi - tLo) || 1))) * 0.9 + 0.1);
     };
     document.querySelectorAll('#mapSvgWrap path').forEach(p => {
@@ -492,7 +402,7 @@ function renderMap() {
     } else if (_map.mode === 'share' && party) {
         legend.innerHTML = `<div class="fw-semibold mb-1">${escapeHtml(party.label)}</div>
             <div class="text-muted" style="font-size:.75rem;">${escapeHtml(party.name)}</div>
-            <div class="map-gradient" style="background:linear-gradient(90deg, ${mapMix(_map.colors[party.key] || '#1f4ea8', 0)}, ${_map.colors[party.key] || '#1f4ea8'})"></div>
+            <div class="map-gradient" style="background:linear-gradient(90deg, ${mapMix(_map.colors[party.key] || PARTY_COLORS.HDZ[0], 0)}, ${_map.colors[party.key] || PARTY_COLORS.HDZ[0]})"></div>
             <div class="d-flex justify-content-between text-muted" style="font-size:.75rem;"><span>0 %</span><span>${homePct(shareMax)}</span></div>
             <div class="mt-2" style="font-size:.85rem;">Ukupno: <b>${homePct(party.share)}</b></div>`;
     } else {
