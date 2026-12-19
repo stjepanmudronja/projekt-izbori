@@ -76,6 +76,10 @@ KNOWN_ALIASES = [
     ('ŽELJKO DŽOIĆ ROKA', 'ŽELJKO DŽOIĆ', 'gradonačelnik candidate of Županja 2013 and 2017 ("Roka" a nickname)'),
     # Not a fuller name: a degree in the name column, as Cickaj's.
     ('KREŠIMIR GOLUBIĆ', 'KREŠIMIR GOLUBIĆ MBA', 'gradonačelnik candidate of Ivanić-Grad 2017 and 2025'),
+    # The shorter name is kept, as the data's owner asked ("Duje" a nickname).
+    ('IVICA ANČIĆ', 'IVICA ANČIĆ DUJE',
+     "confirmed by the data's owner; holder of the Nezavisna gradska lista in "
+     'Split 2001 and, with "Duje", 2009'),
 ]
 
 
