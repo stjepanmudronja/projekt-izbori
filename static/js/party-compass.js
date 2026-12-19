@@ -205,7 +205,7 @@ function kompasTable() {
 
 function kompasMethod() {
     const [y, m, d] = _kompas.data.checked.split('-').map(Number);
-    document.getElementById('kpMethod').innerHTML = `<b>Kako se računa.</b> Svaki odgovor i svaki stav stranke broj je od −2 do 2. Slaganje je 100 % kad su odgovori isti, a 0 % kad su posvuda na suprotnim krajevima. Za osam stranaka (HDZ, SDP, Možemo!, Most, DP, Centar, IDS, SDSS) stavovi dolaze iz ankete ${kompasCite('ches')}, u kojoj politolozi ocjenjuju stranke. Tvrdnje smo mi sastavili prema njezinim ljestvicama, pa nisu doslovna pitanja iz ankete. Ona opisuje 2024. godinu. Ostale stranke i tvrdnje o zdravstvu, pobačaju i vojnom roku ocijenjene su prema programima i izjavama: 2 znači jasno izrečen stav, 1 djelomičan ili s ogradom. Gdje stava nema, stranka se za tu tvrdnju ne računa. Izvori su pročitani ${d}. ${m}. ${y}.`;
+    document.getElementById('kpMethod').innerHTML = `<b>Kako se računa.</b> Svaki odgovor i svaki stav stranke broj je od −2 do 2. Slaganje je 100 % kad su odgovori isti, a 0 % kad su posvuda na suprotnim krajevima. Za osam stranaka (HDZ, SDP, Možemo!, Most, DP, Centar, IDS, SDSS) stavovi dolaze iz ankete ${kompasCite('ches')}, u kojoj politolozi ocjenjuju stranke. Tvrdnje smo mi sastavili prema njezinim ljestvicama, pa nisu doslovna pitanja iz ankete. Ona opisuje 2024. godinu. Ostale stranke i tvrdnje o zdravstvu, stanovanju, pobačaju i vojnom roku ocijenjene su prema programima i izjavama: 2 znači jasno izrečen stav, 1 djelomičan ili s ogradom. Gdje stava nema, stranka se za tu tvrdnju ne računa. Izvori su pročitani ${d}. ${m}. ${y}.`;
 }
 
 document.getElementById('module-now-compass').addEventListener('click', e => {

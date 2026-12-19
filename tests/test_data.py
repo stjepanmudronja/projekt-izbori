@@ -1003,7 +1003,8 @@ class PartyCompass(unittest.TestCase):
         for q, agrees, disagrees in (('porezi', 'most', 'mozemo'), ('preraspodjela', 'mozemo', 'dp'), ('istospolni', 'mozemo', 'dp'),
                                      ('useljavanje', 'dp', 'mozemo'), ('manjine', 'sdss', 'dp'), ('eu', 'hdz', 'dp'),
                                      ('decentralizacija', 'ids', 'hdz'), ('rusija', 'hdz', 'mozemo'), ('klima', 'mozemo', 'dp'),
-                                     ('vjera', 'most', 'centar'), ('referendum', 'most', 'hdz'), ('pobacaj', 'sdp', 'dp')):
+                                     ('vjera', 'most', 'centar'), ('referendum', 'most', 'hdz'), ('pobacaj', 'sdp', 'dp'),
+                                     ('stanovanje', 'sdp', 'hsls'), ('zdravstvo', 'fokus', 'sdp')):
             with self.subTest(question=q):
                 self.assertGreater(pos[q][agrees], 0)
                 self.assertLess(pos[q][disagrees], 0)

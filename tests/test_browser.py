@@ -502,7 +502,7 @@ class Interactions(BrowserTestCase):
     def test_party_compass(self):
         """Answering like a party puts that party first; its reasons open; no page is too wide."""
         p = self.open('/stranacki-kompas', viewport={'width': 390, 'height': 844})
-        p.wait("document.querySelectorAll('#kpQuestions .kp-q').length === 18")
+        p.wait("document.querySelectorAll('#kpQuestions .kp-q').length === 19")
         self.assertTrue(p.js("document.getElementById('kpShow').disabled"))
         for party in ('hdz', 'mozemo', 'dp'):
             p.js("""(party) => {
