@@ -39,6 +39,7 @@ PAGE_META = {
     'politicka-situacija': ('Politička situacija', 'Ima li Vlada većinu u Saboru? Vladajuća većina po klubovima zastupnika, kalkulator glasova o povjerenju i događaji koji su doveli do današnjeg stanja.'),
     'sabor-danas': ('Sabor danas', 'Svi zastupnici današnjeg Sabora s klubom, strankom i statusom mandata, prema sabor.hr: tko je promijenio klub, čiji je mandat u mirovanju i tko ga zamjenjuje.'),
     'pokrivenost-podataka': ('Pokrivenost podataka', 'Što baza sadrži za svake izbore od 1990. do danas: do koje su razine objavljeni rezultati, jesu li poznati kandidati i izabrani, i što nedostaje.'),
+    'stranacki-kompas': ('Stranački kompas', 'Ideologija i program glavnih hrvatskih stranaka na jednom mjestu, uz upitnik koji pokazuje čiji su stavovi najbliži tvojima.'),
     'korisne-poveznice': ('Korisne poveznice', 'Druge stranice o hrvatskim izborima i politici: službeni izvori (DIP, Sabor, registar stranaka) i neslužbena karta rezultata izbori.app.'),
 }
 

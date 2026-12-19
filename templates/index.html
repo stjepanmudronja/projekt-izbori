@@ -55,6 +55,9 @@
             <li><a href="#" data-module="now-sabor">
                 <i class="bi bi-bank2"></i> Sabor danas
             </a></li>
+            <li><a href="#" data-module="now-compass">
+                <i class="bi bi-compass"></i> Stranački kompas
+            </a></li>
         </ul>
     </div>
 
@@ -1510,6 +1513,27 @@
             </div>
         </div>
 
+        <!-- Stranački kompas: party profiles and the questionnaire (party-compass.js) -->
+        <div id="module-now-compass" class="module-panel">
+            <div class="card search-card p-3 mb-3">
+                <p class="text-muted mb-3" style="font-size:0.88rem;">Za što se zalažu glavne stranke i čiji su stavovi najbliži tvojima? Odgovori na tvrdnje u upitniku i dobit ćeš stranke poredane po slaganju, s razlogom za svaku tvrdnju. Pod „Stranke” je kratak pregled ideologije i programa svake stranke, a pod „Usporedba” stavovi svih stranaka u jednoj tablici. Svaki stav ima izvor. Odgovori ostaju u tvom pregledniku i nigdje se ne šalju ni spremaju.</p>
+                <div class="d-flex flex-wrap gap-2" id="kpTabs" role="group" aria-label="Prikaz">
+                    <button type="button" class="btn btn-sm btn-primary" data-kp-tab="quiz"><i class="bi bi-ui-checks"></i> Upitnik</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-kp-tab="parties"><i class="bi bi-flag"></i> Stranke</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-kp-tab="table"><i class="bi bi-table"></i> Usporedba</button>
+                </div>
+            </div>
+            <div class="spinner-wrapper" id="kpSpinner"><div class="spinner-border text-primary"></div></div>
+            <div id="kpQuiz">
+                <div id="kpQuestions"></div>
+                <div class="kp-bar card p-2 mb-3" id="kpBar"></div>
+                <div id="kpResult"></div>
+            </div>
+            <div id="kpParties" style="display:none"></div>
+            <div id="kpTable" style="display:none"></div>
+            <div class="small text-muted mb-4" style="font-size:0.78rem;" id="kpMethod"></div>
+        </div>
+
         <!-- Useful links: static, other sites about Croatian elections -->
         <div id="module-links" class="module-panel">
             <div class="card search-card p-3 mb-3">
@@ -1843,6 +1867,7 @@
 <script src="{{ asset('js/sabor-prediction.js') }}"></script>
 <script src="{{ asset('js/sabor-rules.js') }}"></script>
 <script src="{{ asset('js/presidential-runoff.js') }}"></script>
+<script src="{{ asset('js/party-compass.js') }}"></script>
 <script src="{{ asset('js/boot.js') }}"></script>
 
 </body>

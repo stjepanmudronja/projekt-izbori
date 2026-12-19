@@ -25,3 +25,4 @@ Ideje za nove stranice i proširenja. Kad je nešto gotovo, makni ga odavde (ili
 
 - [ ] **Potvrdi novu većinu nakon izlaska DP-a (16. 12. 2026.).** Sigurnih je 71, neodređenih šest (`SITUATION` u `webapp/sabor_now.py`). Prati: odluku Kukavice (19. 12.), povratak Šipića umjesto Mišića, izjave Dabre i Mesića, objavu popisa nove većine i glasovanje u Saboru (očekuje se 18. 1. 2027.).
 - [ ] **Glasovanja iz Sabora.** Popis glasovanja po zastupniku (sabor.hr / edoc) pokazao bi tko stvarno glasuje s većinom, umjesto ručne procjene.
+- [ ] **Stranački kompas: program SDP-a.** Stranica sdp.hr odbija automatski pristup. Preuzmi PDF programa iz preglednika i stavi ga u `files/`, pa se stavovi SDP-a mogu potkrijepiti citatima. Isto vrijedi za nove programe Drita i Fokusa kad izađu.

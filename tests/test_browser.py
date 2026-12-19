@@ -113,6 +113,7 @@ class EveryPage(BrowserTestCase):
         '/promjena-izlaznosti': 'module-analytics-turnout-change',
         '/manjinski-zastupnici': 'module-analytics-minorities',
         '/korisne-poveznice': 'module-links',
+        '/stranacki-kompas': 'module-now-compass',
     }
 
     def test_every_page_opens_without_errors(self):
@@ -485,7 +486,7 @@ class Interactions(BrowserTestCase):
     def test_phone_width(self):
         """At phone width the sidebar is a drawer and no page is wider than the screen."""
         phone = {'width': 390, 'height': 844}
-        for path in ('/', '/prelasci', '/ponovni-izbor', '/pokrivenost-podataka', '/izlaznost', '/prema-lokaciji', '/stranke/88-sdp', '/korisne-poveznice'):
+        for path in ('/', '/prelasci', '/ponovni-izbor', '/pokrivenost-podataka', '/izlaznost', '/prema-lokaciji', '/stranke/88-sdp', '/korisne-poveznice', '/stranacki-kompas'):
             with self.subTest(path=path):
                 p = self.open(path, wait_ms=1500, viewport=phone)
                 self.assertLessEqual(p.js("document.documentElement.scrollWidth"), 390)
@@ -497,6 +498,30 @@ class Interactions(BrowserTestCase):
         p.js("document.querySelector('.sidebar-nav a[data-module=\"analytics-loyal\"]').click()")
         self.assertFalse(p.js("document.body.classList.contains('sidebar-open')"))
         p.wait("document.getElementById('module-analytics-loyal').classList.contains('active')")
+
+    def test_party_compass(self):
+        """Answering like a party puts that party first; its reasons open; no page is too wide."""
+        p = self.open('/stranacki-kompas', viewport={'width': 390, 'height': 844})
+        p.wait("document.querySelectorAll('#kpQuestions .kp-q').length === 18")
+        self.assertTrue(p.js("document.getElementById('kpShow').disabled"))
+        for party in ('hdz', 'mozemo', 'dp'):
+            p.js("""(party) => {
+                _kompas.data.questions.forEach(q => {
+                    const pos = q.positions[party];
+                    const v = pos ? Math.round(pos.value) : 0;
+                    const b = document.querySelector(`[data-kp-q="${q.key}"][data-kp-v="${v}"]`);
+                    if (b.getAttribute('aria-pressed') !== 'true') b.click();
+                }); }""", party)
+            if party == 'hdz':
+                p.js("document.getElementById('kpShow').click()")
+            self.assertEqual(p.js("document.querySelector('#kpResult .kp-row').dataset.kpParty"), party)
+        p.js("document.querySelector('#kpResult .kp-row').click()")
+        self.assertGreater(p.js("document.querySelectorAll('#kpResult .kp-why').length"), 10)
+        self.assertIn('Fokus', p.js("document.getElementById('kpFew').innerText"))
+        for tab in ('parties', 'table', 'quiz'):
+            p.js("t => document.querySelector(`[data-kp-tab=\"${t}\"]`).click()", tab)
+            self.assertLessEqual(p.js("document.documentElement.scrollWidth"), 390, tab)
+        self.assertNoErrors(p)
 
     def test_party_people(self):
         p = self.open('/stranke/88-sdp')

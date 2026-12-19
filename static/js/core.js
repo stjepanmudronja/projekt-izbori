@@ -30,6 +30,7 @@ const moduleTitles = {
     'analytics-unopposed': '<i class="bi bi-person-check me-2"></i>Izbori bez protukandidata',
     'now-situation': '<i class="bi bi-broadcast me-2"></i>Politička situacija',
     'now-sabor': '<i class="bi bi-bank2 me-2"></i>Sabor danas',
+    'now-compass': '<i class="bi bi-compass me-2"></i>Stranački kompas',
     'analytics-coverage': '<i class="bi bi-grid-3x3-gap me-2"></i>Pokrivenost podataka',
     'links': '<i class="bi bi-link-45deg me-2"></i>Korisne poveznice',
     parties: '<i class="bi bi-flag me-2"></i>Stranke',
@@ -64,6 +65,7 @@ const MODULE_SLUGS = {
     'analytics-unopposed': 'bez-protukandidata',
     'now-situation': 'politicka-situacija',
     'now-sabor': 'sabor-danas',
+    'now-compass': 'stranacki-kompas',
     'analytics-coverage': 'pokrivenost-podataka',
     'links': 'korisne-poveznice',
 };
@@ -144,6 +146,7 @@ function activateModule(mod, opts) {
     if (mod === 'analytics-unopposed') initUnopposed();
     if (mod === 'now-situation') initSituation();
     if (mod === 'now-sabor') initSaborToday();
+    if (mod === 'now-compass') initKompas();
     if (mod === 'analytics-coverage') initCoverage();
     if (mod === 'parties') initPartiesModule();
     if (mod === 'sabor-analysis') initSaborAnalysis();

@@ -971,6 +971,53 @@ class SaborToday(unittest.TestCase):
         self.assertGreaterEqual(d['blocs']['vecina'] + d['blocs'].get('neodredeno', 0), d['majority'])
 
 
+class PartyCompass(unittest.TestCase):
+    """Stranački kompas: curated positions, each with its evidence."""
+
+    def test_every_position_has_evidence(self):
+        from webapp.party_compass import CHES, CHES_PARTIES, PARTIES, QUESTIONS, SOURCES
+        keys = [p['key'] for p in PARTIES]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(len({q['key'] for q in QUESTIONS}), len(QUESTIONS))
+        for name, row in CHES.items():
+            self.assertEqual(len(row), len(CHES_PARTIES), name)
+        for p in PARTIES:
+            for text, source, _page in [p['self'], *p['points']]:
+                self.assertTrue(text)
+                self.assertIn(source, SOURCES, p['key'])
+        for q in QUESTIONS:
+            for party, (value, quote, source, _page) in q['evidence'].items():
+                with self.subTest(question=q['key'], party=party):
+                    self.assertIn(party, keys)
+                    self.assertTrue(quote)
+                    self.assertIn(source, SOURCES)
+                    # A number of our own only where CHES has none.
+                    rated = bool(q.get('ches')) and party in CHES_PARTIES
+                    self.assertEqual(value is None, rated)
+                    if value is not None:
+                        self.assertIn(value, (-2, -1, 0, 1, 2))
+
+    def test_positions_point_the_right_way(self):
+        d = get('/api/stranacki-kompas')
+        pos = {q['key']: {k: v['value'] for k, v in q['positions'].items()} for q in d['questions']}
+        for q, agrees, disagrees in (('porezi', 'most', 'mozemo'), ('preraspodjela', 'mozemo', 'dp'), ('istospolni', 'mozemo', 'dp'),
+                                     ('useljavanje', 'dp', 'mozemo'), ('manjine', 'sdss', 'dp'), ('eu', 'hdz', 'dp'),
+                                     ('decentralizacija', 'ids', 'hdz'), ('rusija', 'hdz', 'mozemo'), ('klima', 'mozemo', 'dp'),
+                                     ('vjera', 'most', 'centar'), ('referendum', 'most', 'hdz'), ('pobacaj', 'sdp', 'dp')):
+            with self.subTest(question=q):
+                self.assertGreater(pos[q][agrees], 0)
+                self.assertLess(pos[q][disagrees], 0)
+        for q in pos.values():
+            self.assertTrue(all(-2 <= v <= 2 for v in q.values()))
+        self.assertNotIn('fokus', pos['pobacaj'])            # no stated position: left out, not guessed
+
+    def test_parties_are_in_the_register(self):
+        for p in get('/api/stranacki-kompas')['parties']:
+            with self.subTest(party=p['key']):
+                name = get(f"/api/stranke/{p['registry']}")['name']
+                self.assertEqual(name.split()[0].lower()[:4], p['full'].split()[0].lower()[:4])
+
+
 class Unopposed(unittest.TestCase):
     """Izbori bez protukandidata: single-candidate executive races and wards."""
 

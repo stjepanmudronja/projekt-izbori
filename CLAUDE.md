@@ -28,7 +28,7 @@ Guidance for Claude Code in this repository. **This file is an index**: it holds
 | `webapp/` modules, script order, colours, phone width, PDF export, page titles | [docs/frontend.md](docs/frontend.md) |
 | Početna, Sabor (simulator, prediction, rules), Predsjednički, Lokalni, Prema lokaciji, Općine i gradovi | [docs/pages-results.md](docs/pages-results.md), [docs/lokalni_county_level_kinds.md](docs/lokalni_county_level_kinds.md) |
 | Political offices and badges, Stranke, Snaga stranaka, Prelasci, Najvjerniji, Koalicije | [docs/pages-people-parties.md](docs/pages-people-parties.md) |
-| Karta općina, Izlaznost changes, Žene, Ponovni izbor, Manjinski zastupnici, Bez protukandidata, Pokrivenost, Sabor danas, Politička situacija | [docs/pages-analytics.md](docs/pages-analytics.md) |
+| Karta općina, Izlaznost changes, Žene, Ponovni izbor, Manjinski zastupnici, Bez protukandidata, Pokrivenost, Sabor danas, Politička situacija, Stranački kompas | [docs/pages-analytics.md](docs/pages-analytics.md) |
 
 Open ideas and next steps are in `TODO.md` (Croatian, checkboxes): tick or remove an item when it is done, and add new requests from the data owner there.
 
