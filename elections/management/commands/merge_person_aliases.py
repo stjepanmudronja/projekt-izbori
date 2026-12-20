@@ -12,6 +12,7 @@ with and without a hyphen ("GORAN BEUS RICHEMBERGH" / "GORAN BEUS-RICHEMBERGH").
 normalize_person_name() keeps hyphens, so the two spellings are different keys,
 and Croatian compound names differ by a hyphen alone — never two people.
 """
+import re
 from collections import defaultdict
 from django.core.management.base import BaseCommand
 from elections.person_review import reviewed
@@ -128,8 +129,56 @@ def reviewed_aliases():
     for key, d in sorted(reviewed()['merges'].items()):
         if d.get('decision') == 'same':
             short, long = key.split('|')
-            out.append((long, short, f"review page {d.get('date', '')}: {d.get('note') or 'same person'}"))
+            keep, drop = long, short
+            people = Command._find(short), Command._find(long)
+            if all(people) and keeps_short(*people):
+                keep, drop = short, long
+            out.append((keep, drop, f"review page {d.get('date', '')}: {d.get('note') or 'same person'}"))
     return out
+
+
+# Parts of a list's name that name no party.
+NO_PARTY = {'NL', 'NEZAVISNA LISTA', 'NEZAVISNI'}
+
+
+def _rows(person):
+    return [*Candidacy.objects.filter(person=person)
+            .select_related('electoral_list__election_round__election__election_type')
+            .prefetch_related('electoral_list__parties'), *list_rows(person=person)]
+
+
+def _parties(rows):
+    """The parties behind a person's lists, by full name and abbreviation: a
+    council list names them only in its own name ("X - KRATICA, Y - KRATICA")."""
+    out = set()
+    for row in rows:
+        el = row.electoral_list
+        for p in el.parties.all():
+            out |= {p.name.upper(), (p.short_name or p.name).upper()}
+        for part in re.split(r'[\n,]', el.name.upper()):
+            if 'GRUPE BIRAČA' not in part:
+                out |= {w.strip() for w in re.sub(r'^PREDLAGATELJI:', '', part.strip()).split(' - ')}
+    return out - NO_PARTY - {''}
+
+
+def one_woman(short, long):
+    """Both names are a woman's, from one place and one party, and never in
+    one election: the pairs the data owner's surname rule is about."""
+    from webapp.women import name_gender
+    if name_gender(short.first_name) != 'F' or name_gender(long.first_name) != 'F':
+        return False
+    places = [set(Command._list_places(p)) | set(Command._exec_races(p)) for p in (short, long)]
+    return bool(places[0] & places[1]
+                and not Command._elections(short) & Command._elections(long)
+                and _parties(_rows(short)) & _parties(_rows(long)))
+
+
+def keeps_short(short, long):
+    """Whether a merge keeps the shorter name. The data owner's rule: a woman
+    of one place and one party gets the surname she last stood under; every
+    other merge keeps the longer name."""
+    last = [max((year for _, year in Command._elections(p)), default=0) for p in (short, long)]
+    return last[0] > last[1] and one_woman(short, long)
 
 
 class Command(BaseCommand):

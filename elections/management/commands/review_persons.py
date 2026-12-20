@@ -24,7 +24,7 @@ from django.db import close_old_connections
 from elections.models import Candidacy, ListHolder, ParliamentMember
 from elections.person_review import gemini_hints, reviewed, save
 
-from .merge_person_aliases import Command as Merge, pair_key
+from .merge_person_aliases import Command as Merge, keeps_short, pair_key
 from .split_persons import Command as Split, case_key, list_place, list_rows
 
 SECTION_KEYS = ['diff', 'same_party', 'residence', 'places', 'gap']
@@ -97,6 +97,7 @@ def build():
             'key': pair_key(Merge._name(short), Merge._name(long)),
             'short': {'id': short.pk, 'name': Merge._name(short), 'records': _records(short)},
             'long': {'id': long.pk, 'name': Merge._name(long), 'records': _records(long)},
+            'keep': Merge._name(short if keeps_short(short, long) else long),
             'overlap': [f'{BODY_NAMES.get(s, s)} {y}' for s, y in overlap],
             'same_race': [races[k] for k in same_race],
             'same_place': [p.replace('(council)', '(vijeće)').replace('(assembly)', '(skupština)') for p in same_place],
@@ -271,7 +272,7 @@ function mergeCard(c) {
   return `<div class="case${d ? ' done' : ''}" data-kind="merges" data-key="${esc(c.key)}">
     <div class="mb-1">${flags}</div>
     <div class="row g-3">${side(c.short)}${side(c.long)}</div>
-    ${actions('merges', d, [['same', 'Ista osoba (spoji u duže ime)', 'success'], ['different', 'Različite osobe', 'secondary']])}
+    ${actions('merges', d, [['same', `Ista osoba (spoji u: ${esc(c.keep)})`, 'success'], ['different', 'Različite osobe', 'secondary']])}
   </div>`;
 }
 

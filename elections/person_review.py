@@ -7,7 +7,8 @@ change when an election is re-imported), and the two commands read them every
 run, as they read KNOWN_ALIASES and KNOWN_DISTINCT:
 
   merges: {"SHORT NAME|LONG NAME": {"decision": "same" | "different", "note", "date"}}
-      "same" merges the shorter name into the longer; "different" only stops
+      "same" merges the shorter name into the longer, or the reverse for a
+      woman who last stood under the shorter (`keeps_short`); "different" only stops
       the pair being suggested again.
   splits: {"NORMALIZED NAME|label": {"decision": "split" | "same", "groups":
            [{"label", "selectors": [[slug, year, district, list prefix], ...]}],

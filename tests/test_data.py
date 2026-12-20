@@ -1259,6 +1259,22 @@ class SplitSuggestions(unittest.TestCase):
         self.assertIn(('council', 2025), Command._elections(row.person))
         self.assertIn(('m', row.municipality_id), Command._list_places(row.person))
 
+    def test_woman_keeps_her_latest_surname(self):
+        import django
+        import os
+        from unittest import mock
+        os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'projekt_izbori.settings')
+        django.setup()
+        from elections.management.commands import merge_person_aliases as m
+        with mock.patch.object(m.Command, '_elections', side_effect=lambda p: p), \
+                mock.patch.object(m, 'one_woman', return_value=True) as woman:
+            old, new = {('council', 2021)}, {('council', 2025)}
+            self.assertTrue(m.keeps_short(new, old))
+            self.assertFalse(m.keeps_short(old, new))
+            self.assertFalse(m.keeps_short(new, new))
+            woman.return_value = False                  # a man, another town or another party
+            self.assertFalse(m.keeps_short(new, old))
+
 
 class Coverage(unittest.TestCase):
     """Pokrivenost podataka: what is stored per election, read off the data."""
