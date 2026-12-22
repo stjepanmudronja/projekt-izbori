@@ -1089,7 +1089,36 @@ class ListCandidates(unittest.TestCase):
             select p.disambiguation from elections_listcandidate lc join elections_person p on p.id = lc.person_id
             join elections_municipality m on m.id = lc.municipality_id
             where p.normalized_name = 'TOMISLAV TOMASEVIC' and m.name = 'GRAD ZAGREB' and lc.position = 46"""),
-            [('Grad Zagreb',)])
+            [('vijećnik, Grad Zagreb',)])
+
+    def test_councillors_apart_from_politicians(self):
+        # The data owner's rule (December 2026): a list candidate is a politician's
+        # row only where that politician ran for local executive office in the same
+        # place the same year; everyone else is a labelled councillor.
+        bad = self.q("""
+            select lc.id from elections_listcandidate lc
+            join elections_person p on p.id = lc.person_id
+            join elections_electorallist el on el.id = lc.electoral_list_id
+            join elections_electionround er on er.id = el.election_round_id
+            join elections_election e on e.id = er.election_id
+            where p.disambiguation not like 'vijećnik%'
+              and not exists (
+                select 1 from elections_candidacy c
+                join elections_electorallist el2 on el2.id = c.electoral_list_id
+                join elections_electoraldistrict ed on ed.id = el2.district_id
+                join elections_election e2 on e2.id = ed.election_id
+                join elections_electiontype et on et.id = e2.election_type_id
+                left join elections_municipality m on m.id = ed.number
+                where c.person_id = p.id and e2.year = e.year
+                  and et.slug in ('local_mayor', 'local_city_mayor', 'local_county_prefect',
+                                  'local_deputy_mayor', 'local_deputy_city_mayor', 'local_deputy_county_prefect')
+                  and case when lc.municipality_id is not null
+                           then et.slug not like '%county_prefect' and ed.number = lc.municipality_id
+                           else (case when et.slug like '%county_prefect' then ed.number else m.county_id end) = lc.county_id end)""")
+        # Exceptions: curated merges (merge_person_aliases) of a councillor into a politician.
+        self.assertLessEqual(len(bad), 10)
+        label = get('/api/search?q=dalibor tomašević')
+        self.assertTrue(any(r['label'].startswith('vijećnik, ') for r in label))
 
     def test_one_list_per_body_and_year(self):
         bad = self.q("""

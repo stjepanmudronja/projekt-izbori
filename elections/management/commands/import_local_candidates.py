@@ -9,17 +9,19 @@ rows: the list as imported from the results (matched by its parties, or by
 "grupa birača" + leader), the body's municipality (a county assembly: only its
 county), the place on the list and whether the candidate is its leader.
 
-**People.** Tens of thousands of local names would fold namesakes from all
-over the country into one Person if matched by name alone, so a candidate
-joins an existing Person of the same name only when that person already
-stood in the same county (as a local executive or council candidate,
-list leader, or on a Sabor list of a district covering the county), or whose
-only records are EU or presidential candidacies from 2013 on. Otherwise
-a new Person is made, labelled with the town (or county) — the same label
-the next election's run there finds again. A DIP birth-year suffix
-("rođ. 1970.") is the label, as in the other importers. Namesakes born in one
-year are printed with their home address: neither is stored, and the second
-of them is labelled with the town.
+**People.** Council and assembly candidates are kept apart from politicians
+(the data owner's decision, December 2026): tens of thousands of local names
+matched by name alone folded namesakes into Sabor, mayoral and other
+candidates. A candidate joins an existing politician only when that person
+ran for načelnik, gradonačelnik or župan (or deputy) in the same place the
+same year: the same municipality for a council, the same county for an
+assembly. Everyone else is a councillor: a Person this command makes,
+labelled "vijećnik, <town or county>", which the importers that match by name
+never pick (they match only unlabelled rows), and which the search always
+shows. A councillor is found again by name in the same county (both years of
+one run, or the other year's). A DIP birth-year suffix ("rođ. 1970.") is
+added to the label; namesakes born in one year are printed with their home
+address, which is not stored, and each is a councillor of its own.
 
 Re-running replaces the years' rows: they are deleted first, with the people
 left with no record, so a re-run links as a first run does (re-run both years
@@ -43,6 +45,8 @@ ROOT = Path(settings.BASE_DIR) / 'files' / 'Rezultati_lokalni_izbori'
 YEARS = (2021, 2025)
 KIND = {2021: {'01': 'skupstina', '03': 'vijece'}, 2025: {'06': 'skupstina', '08': 'vijece'}}
 GROUP = 'KANDIDACIJSKA LISTA GRUPE BIRAČA'
+# The label every Person this command makes begins with (see person_labels).
+VIJECNIK = 'vijećnik'
 FILE = re.compile(r'KandidRjeSlu_(\d\d)_(\d\d)_(\d{4})\.pdf$')
 
 
@@ -107,74 +111,35 @@ class Command(BaseCommand):
 
     # ------------------------------------------------------------------ people
     def load_people(self, year):
-        """Persons by normalized name, and the counties each has a record in
-        (other years' list candidacies included, this year's not)."""
+        """Persons by normalized name; where each politician ran for local
+        executive office this year; and the counties each councillor (a
+        Person made by this command, labelled VIJECNIK) stands in."""
         self.by_name = defaultdict(list)
         for pid, norm, label in rows('select id, normalized_name, disambiguation from elections_person'):
             self.by_name[loose(norm)].append((pid, label))
-        geo = defaultdict(set)
-        # Executive races: district number = municipality pk (county pk for župan).
-        for pid, cid in rows("""
-                select c.person_id, case when et.slug in ('local_county_prefect', 'local_deputy_county_prefect') then ed.number else m.county_id end
+        # Executive races this year: district number = municipality pk (county pk for župan).
+        self.exec_here = defaultdict(set)
+        for pid, slug, num, cid in rows("""
+                select c.person_id, et.slug, ed.number, m.county_id
                 from elections_candidacy c
                 join elections_electorallist el on el.id = c.electoral_list_id
                 join elections_electoraldistrict ed on ed.id = el.district_id
                 join elections_election e on e.id = ed.election_id
                 join elections_electiontype et on et.id = e.election_type_id
                 left join elections_municipality m on m.id = ed.number
-                where et.slug in ('local_mayor', 'local_city_mayor', 'local_county_prefect',
-                                  'local_deputy_mayor', 'local_deputy_city_mayor', 'local_deputy_county_prefect')"""):
-            geo[pid].add(cid)
-        # 1993/1997 wards are not used: decades back, and their people are
-        # already a few namesakes each (one IVAN BABIĆ in wards of five counties).
-        for pid, cid in rows("""select h.person_id, m.county_id from elections_listholder h
-                                join elections_municipality m on m.id = h.municipality_id"""):
-            geo[pid].add(cid)
+                where e.year = %(y)s and et.slug in ('local_mayor', 'local_city_mayor', 'local_county_prefect',
+                                  'local_deputy_mayor', 'local_deputy_city_mayor', 'local_deputy_county_prefect')""",
+                                         y=year):
+            if slug.endswith('county_prefect'):
+                self.exec_here[pid].add(('c', num))
+            else:
+                self.exec_here[pid] |= {('m', num), ('c', cid)}
+        # Councillors already on record (the other year, when one year is re-run).
+        self.geo = defaultdict(set)
         for pid, cid in rows("""select lc.person_id, lc.county_id from elections_listcandidate lc
-                                join elections_electorallist el on el.id = lc.electoral_list_id
-                                join elections_electionround er on er.id = el.election_round_id
-                                join elections_election e on e.id = er.election_id where e.year <> %(y)s""", y=year):
-            geo[pid].add(cid)
-        # Sabor lists from 2015: the counties holding 5 %+ of the district's votes.
-        district_counties = defaultdict(set)
-        for eid, num, cid, share in rows("""
-                with v as (
-                    select ed.election_id eid, ed.number num, m.county_id cid, sum(lr.votes) votes
-                    from elections_listresult lr
-                    join elections_electorallist el on el.id = lr.electoral_list_id
-                    join elections_electoraldistrict ed on ed.id = el.district_id
-                    join elections_election e on e.id = ed.election_id
-                    join elections_electiontype et on et.id = e.election_type_id
-                    join elections_pollingstation ps on ps.id = lr.polling_station_id
-                    join elections_municipality m on m.id = ps.municipality_id
-                    join elections_county co on co.id = m.county_id
-                    where et.slug = 'sabor' and e.year >= 2015 and ed.number <= 10 and co.code between '01' and '21'
-                    group by 1, 2, 3)
-                select eid, num, cid, votes::float / sum(votes) over (partition by eid, num) from v"""):
-            if share >= 0.05:
-                district_counties[(eid, num)].add(cid)
-        for pid, eid, num in rows("""
-                select c.person_id, ed.election_id, ed.number from elections_candidacy c
-                join elections_electorallist el on el.id = c.electoral_list_id
-                join elections_electoraldistrict ed on ed.id = el.district_id
-                join elections_election e on e.id = ed.election_id
-                join elections_electiontype et on et.id = e.election_type_id
-                where et.slug = 'sabor' and e.year >= 2015 and ed.number <= 10"""):
-            geo[pid] |= district_counties.get((eid, num), set())
-        self.geo = geo
-        # People with no place on record who may still be linked: those whose
-        # every record is an EU or presidential candidacy from 2013 on. A 1990
-        # chamber or a pre-2015 Sabor roster is too long ago to tell a
-        # namesake from the same person (Ivan Babić 1990 is not Ivan Babić 2021).
-        self.national = {pid for (pid,) in rows("""
-            select c.person_id from elections_candidacy c
-            join elections_electorallist el on el.id = c.electoral_list_id
-            join elections_electionround er on er.id = el.election_round_id
-            join elections_election e on e.id = er.election_id
-            join elections_electiontype et on et.id = e.election_type_id
-            group by 1
-            having bool_and(et.slug in ('eu_parliament', 'presidential') and e.year >= 2013)""")}
-        self.national -= {pid for (pid,) in rows('select person_id from elections_parliamentmember')}
+                                join elections_person p on p.id = lc.person_id
+                                where p.disambiguation like %(v)s""", v=VIJECNIK + '%'):
+            self.geo[pid].add(cid)
         self.created = []
         # Bodies (vijeće / skupština) each person already stands for this year:
         # nobody is on two councils' lists, or two lists of one body, in one
@@ -185,58 +150,45 @@ class Command(BaseCommand):
     # address tells the two apart but is not stored.
     addressed = {}
 
-    def person(self, printed, county_id, place_label, kind):
+    def person(self, printed, county_id, muni_id, place_label, kind):
         bare, has_address = strip_birth_address(printed)
         if has_address:
-            key = (county_id, letters(printed))
-            if key not in self.addressed:
-                self.addressed[key] = self._pick_addressed(clean_candidate_name(bare), county_id, place_label, kind)
-            self.standing[self.addressed[key]].add(kind)
-            return self.addressed[key]
-        bare, birth = split_birth_year(clean_candidate_name(re.sub(r'\s+-\s+', '-', printed)))
+            bare, birth = clean_candidate_name(bare), ''
+        else:
+            bare, birth = split_birth_year(clean_candidate_name(re.sub(r'\s+-\s+', '-', printed)))
         norm = normalize_person_name(bare)
-        found = [(p, l) for p, l in self.by_name.get(loose(norm), []) if kind not in self.standing[p]]
-        names = {l for _, l in self.by_name.get(loose(norm), [])}
-        pid = self._pick(found, names, bare, norm, birth, county_id, place_label)
+        known = self.by_name.get(loose(norm), [])
+        free = [(p, l) for p, l in known if kind not in self.standing[p]]
+        # A politician only when they ran for načelnik, gradonačelnik or župan
+        # (or deputy) in this very place this year: the mayoral candidate who
+        # also stands on the council list.
+        here = ('m', muni_id) if muni_id else ('c', county_id)
+        strong = sorted(((l != '', p) for p, l in free if here in self.exec_here.get(p, ())))
+        if strong:
+            pid = strong[0][1]
+        elif has_address:
+            key = (county_id, letters(printed))
+            if key not in self.addressed or kind in self.standing[self.addressed[key]]:
+                self.addressed[key] = self.new(bare, norm, self.label(known, place_label, ''), county_id)
+            pid = self.addressed[key]
+        else:
+            same = [p for p, l in free if l.startswith(VIJECNIK) and county_id in self.geo.get(p, ())
+                    and (not birth or l.endswith(birth))]
+            pid = same[0] if same else self.new(bare, norm, self.label(known, place_label, birth), county_id)
         self.standing[pid].add(kind)
         return pid
 
-    def _pick_addressed(self, bare, county_id, place_label, kind):
-        """The county's unlabelled person of the name, if not on a list of this
-        kind yet; else a new one, labelled with the town."""
-        norm = normalize_person_name(bare)
-        known = self.by_name.get(loose(norm), [])
-        for p, l in known:
-            if l == '' and county_id in self.geo.get(p, ()) and kind not in self.standing[p]:
-                return p
+    @staticmethod
+    def label(known, place_label, birth):
+        """'vijećnik, Samobor' — ', rođ. 1970.' after it, ' (2)' for a second
+        namesake of one place."""
         names = {l for _, l in known}
-        label, n = '' if '' not in names else place_label, 1
+        base = f'{VIJECNIK}, {place_label}'
+        label, n = base + (f', {birth}' if birth else ''), 1
         while label in names:
             n += 1
-            label = f'{place_label} ({n})'
-        return self.new(bare, norm, label, county_id)
-
-    def _pick(self, found, names, bare, norm, birth, county_id, place_label):
-        if birth:
-            pid = next((p for p, l in found if l == birth), None)
-            return pid or self.new(bare, norm, birth, county_id)
-        same = [(p, l) for p, l in found if county_id in self.geo.get(p, ())]
-        if same:
-            return sorted(same, key=lambda x: (x[1] != '', x[0]))[0][0]
-        plain = [p for p, l in found if l == '']
-        if plain and not self.geo.get(plain[0]) and (plain[0] in self.national or plain[0] in self.created):
-            self.geo[plain[0]].add(county_id)
-            return plain[0]
-        if '' not in names:
-            return self.new(bare, norm, '', county_id)
-        pid = next((p for p, l in found if l == place_label), None)
-        if pid:
-            return pid
-        label, n = place_label, 1
-        while label in names:                   # two of one name on this town's lists
-            n += 1
-            label = f'{place_label} ({n})'
-        return self.new(bare, norm, label, county_id)
+            label = f'{base} ({n})' + (f', {birth}' if birth else '')
+        return label
 
     def new(self, bare, norm, label, county_id):
         first, last = parse_person_name(bare)
@@ -330,7 +282,7 @@ class Command(BaseCommand):
             flat = sorted(((pos, i, lid, hk, printed) for i, (lid, hk, cands) in enumerate(matched)
                            for pos, printed in cands), key=lambda x: (x[0], x[1]))
             for pos, _i, lid, holder_key, printed in flat:
-                pid = self.person(printed, county.id, place_label, kind)
+                pid = self.person(printed, county.id, muni.id if muni else None, place_label, kind)
                 new_rows.append(ListCandidate(
                     electoral_list_id=lid, municipality=muni, county=county, person_id=pid, position=pos,
                     holder=normalize_person_name(clean_candidate_name(printed)) == holder_key,
@@ -342,8 +294,6 @@ class Command(BaseCommand):
         ListCandidate.objects.bulk_create(new_rows, batch_size=5000)
         stats['candidates'] = len(new_rows)
         stats['people_created'] = len(self.created)
-        stats['people_labelled'] = sum(1 for pid in self.created
-                                       if Person.objects.filter(id=pid).exclude(disambiguation='').exists())
 
         for p in problems:
             self.stdout.write(f'  ! {p}')

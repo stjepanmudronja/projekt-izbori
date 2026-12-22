@@ -29,6 +29,7 @@ from webapp.models import (
 from webapp.common import (
     LOKALNI_KIND_MAP,
     LOKALNI_WARD_TYPES,
+    COUNCILLOR_LABEL,
     person_labels,
     round_date_iso,
     SABOR_1990_TYPE_NAMES,
@@ -52,7 +53,8 @@ def search():
         persons = (
             Person.query
             .filter(Person.normalized_name.ilike(f'%{normalized_q}%'))
-            .order_by(Person.last_name, Person.first_name)
+            # Politicians before councillors, who are many and could fill the 20.
+            .order_by(Person.disambiguation.startswith(COUNCILLOR_LABEL), Person.last_name, Person.first_name)
             .limit(20)
             .all()
         )

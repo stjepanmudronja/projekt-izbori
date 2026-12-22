@@ -20,6 +20,7 @@ from django.db import transaction
 from elections.importers.name_utils import normalize_person_name, parse_person_name
 from elections.models import Candidacy, County, Municipality, ParliamentMember, Person
 
+from .import_local_candidates import VIJECNIK
 from .split_persons import LIST_BODIES, list_place, list_rows
 
 
@@ -216,6 +217,7 @@ class Command(BaseCommand):
             )
             if not dry_run:
                 self._absorb(canonical, variant)
+                self._unlabel_politician(canonical)
             merged += 1
 
         action = 'Would merge' if dry_run else 'Merged'
@@ -332,9 +334,28 @@ class Command(BaseCommand):
 
     @staticmethod
     def _find(full_name):
+        """The unlabelled row of the name; failing that, its one councillor
+        (`import_local_candidates` labels every council or assembly candidate
+        it does not link to a politician "vijećnik, <place>"), so a merge
+        decided on the review page holds after that import re-runs."""
         first, _, last = full_name.partition(' ')
-        return Person.objects.filter(
-            first_name=first, last_name=last, disambiguation='').first()
+        rows = Person.objects.filter(first_name=first, last_name=last)
+        plain = rows.filter(disambiguation='').first()
+        if plain:
+            return plain
+        councillors = list(rows.filter(disambiguation__startswith=VIJECNIK)[:2])
+        return councillors[0] if len(councillors) == 1 else None
+
+    @staticmethod
+    def _unlabel_politician(person):
+        """A councillor merged with a politician is that politician: drop the
+        label. _find picks a councillor only where no unlabelled row has the
+        name, so the label is free to drop."""
+        if person.disambiguation.startswith(VIJECNIK) and (
+                person.candidacies.exists() or person.held_lists.exists()
+                or ParliamentMember.objects.filter(person=person).exists()):
+            person.disambiguation = ''
+            person.save(update_fields=['disambiguation'])
 
     def _suggest(self):
         rows = self.candidate_pairs()

@@ -23,6 +23,11 @@ from webapp.models import (
 )
 
 
+# The label `import_local_candidates` gives a council or assembly candidate it
+# keeps apart from politicians.
+COUNCILLOR_LABEL = 'vijećnik'
+
+
 def person_labels(persons):
     """Person id -> the label that tells namesakes apart, for persons whose
     name another Person row shares (see `split_persons`).
@@ -40,7 +45,23 @@ def person_labels(persons):
         .filter(Person.normalized_name.in_(names))
         .group_by(Person.normalized_name).all()) if count > 1}
     labels = {}
+    # A councillor (`import_local_candidates`: on a council or assembly list,
+    # not linked to a politician) is always labelled, namesake or not, with
+    # the years of its lists: "vijećnik, Samobor, 2021., 2025.".
+    councillors = [p.id for p in persons if p.disambiguation.startswith(COUNCILLOR_LABEL)]
+    council_years = defaultdict(set)
+    if councillors:
+        for pid, year in db.session.execute(db.text("""
+                select distinct lc.person_id, e.year from elections_listcandidate lc
+                join elections_electorallist el on el.id = lc.electoral_list_id
+                join elections_electionround er on er.id = el.election_round_id
+                join elections_election e on e.id = er.election_id
+                where lc.person_id = any(:ids)"""), {'ids': councillors}):
+            council_years[pid].add(year)
     for p in persons:
+        if p.id in council_years:
+            labels[p.id] = p.disambiguation + ''.join(f', {y}.' for y in sorted(council_years[p.id]))
+            continue
         if p.normalized_name not in shared:
             continue
         if p.disambiguation:
