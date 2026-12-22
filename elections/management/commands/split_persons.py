@@ -335,6 +335,11 @@ KNOWN_DISTINCT = [
     ('IVICA ANIĆ', 'Radnička fronta, 2024.', [('sabor', 2024, 10, 'RADNIČKA FRONTA')],
      "confirmed by the data's owner: not the Ivica Anić of the 2015 HKS - HSP "
      'list in district VII'),
+    ('IVAN MEDVIDOVIĆ', 'Imotski, 1993.–1997.',
+     [('local_council_ward', 1993, 41403), ('local_council_ward', 1997, 41405)],
+     "confirmed by the data's owner: the HDZ candidate in Imotski wards (1993 "
+     'as "Kićo", 1997) is not the Domovinski pokret načelnik candidate in Bistra '
+     '(2021, with its council and Zagrebačka assembly lists)'),
 ]
 
 # Names `--suggest` flags on a weak signal (a long gap, two residences) but
