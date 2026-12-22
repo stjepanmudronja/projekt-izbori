@@ -221,6 +221,10 @@ class Command(BaseCommand):
                 continue
             if canonical.pk == variant.pk:
                 continue
+            if not self._councillor_nearby(canonical, variant):
+                self.stdout.write(f"  skip {variant_name} -> {canonical_name}: the councillor of that name "
+                                  f"stands in another county")
+                continue
 
             count = variant.candidacies.count()
             self.stdout.write(
@@ -357,6 +361,40 @@ class Command(BaseCommand):
             return plain
         councillors = list(rows.filter(disambiguation__startswith=VIJECNIK)[:2])
         return councillors[0] if len(councillors) == 1 else None
+
+    @staticmethod
+    def _local_counties(person_id):
+        """Counties of the person's council or assembly lists, 2001-2009 list
+        leaderships and local executive races."""
+        from django.db import connection
+        with connection.cursor() as c:
+            c.execute("""
+                select lc.county_id from elections_listcandidate lc where lc.person_id = %(p)s
+                union select m.county_id from elections_listholder h
+                    join elections_municipality m on m.id = h.municipality_id where h.person_id = %(p)s
+                union select case when et.slug like '%%county_prefect' then ed.number else m.county_id end
+                    from elections_candidacy c
+                    join elections_electorallist el on el.id = c.electoral_list_id
+                    join elections_electoraldistrict ed on ed.id = el.district_id
+                    join elections_election e on e.id = ed.election_id
+                    join elections_electiontype et on et.id = e.election_type_id
+                    left join elections_municipality m on m.id = ed.number
+                    where c.person_id = %(p)s and et.slug = any(%(exec)s)""", {'p': person_id, 'exec': list(EXEC_RACES)})
+            return {r[0] for r in c.fetchall() if r[0]}
+
+    @classmethod
+    def _councillor_nearby(cls, canonical, variant):
+        """A councillor picked by _find joins the other person only where the
+        two have a local record in one county (or the other has none). Once a
+        decided pair is merged, _find falls back to a councillor of the gone
+        name, who may be someone else: Katarina Jukić, HSLS in Nova Rača 2021,
+        is not Katarina Jukić Jakopič of Pula."""
+        for a, b in ((canonical, variant), (variant, canonical)):
+            if a.disambiguation.startswith(VIJECNIK):
+                other = cls._local_counties(b.pk)
+                if other and not (cls._local_counties(a.pk) & other):
+                    return False
+        return True
 
     @staticmethod
     def _unlabel_politician(person):
