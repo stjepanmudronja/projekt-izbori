@@ -24,11 +24,15 @@ evidence first:
      is two people; under the same party in two districts it may be one person
      listed twice, so it is shown apart;
   2. 1990 candidacies giving different places of residence;
-  3. local races or council lists in different municipalities;
-  4. a gap of 15 years or more between consecutive elections — in practice a
+  3. records in different counties: local races, council and assembly lists,
+     the 1993/1997 wards and the Županijski dom;
+  4. local races, lists or wards in different municipalities of one county;
+  5. a gap of 15 years or more between consecutive elections — in practice a
      1990/1992 candidate matching a 2015+ one by name alone. The gap is read
      both over candidacies alone and with the council lists, since a list can
-     open a gap or, being perhaps a third person's, hide one.
+     open a gap or, being perhaps a third person's, hide one;
+  6. Sabor candidacies in different districts and nothing above — weak, as
+     parties move their names between districts.
 
 Council and county assembly lists (`ListHolder` 2001-2009, `ListCandidate`
 2021 and 2025) count beside candidacies, and a selector picks them the same
@@ -565,7 +569,8 @@ class Command(BaseCommand):
         for row in list_rows():
             by_person[row.person].append(row)
 
-        same_round_diff, same_round_same, residence, gap, places = [], [], [], [], []
+        same_round_diff, same_round_same, residence, gap = [], [], [], []
+        counties, places, districts = [], [], []
         for person, cands in by_person.items():
             if case_key(person) in decided:
                 continue
@@ -585,30 +590,87 @@ class Command(BaseCommand):
             if len(homes) > 1:
                 residence.append(person)
                 continue
-            munis = {c.electoral_list.district.number for c in own
-                     if c.electoral_list.district
-                     and c.electoral_list.election_round.election.election_type.slug
-                     in LOCAL_MUNI_RACES}
-            munis |= {list_place(c).pk for c in cands if isinstance(list_place(c), Municipality)}
-            if len(munis) > 1:
+            geo = cls.geography(cands)
+            if len(geo['counties']) > 1:
+                counties.append(person)
+                continue
+            if len(geo['towns']) > 1:
                 places.append(person)
                 continue
             if any(cls._has_gap(rows) for rows in (own, cands)):
                 gap.append(person)
+                continue
+            if len(geo['sabor']) > 1:
+                districts.append(person)
 
         sections = [
             ('Same round, different parties — two people', same_round_diff),
             ('Same round, same party in two districts — two people (one district per candidate)',
              same_round_same),
             ('1990: different places of residence', residence),
-            ('Lokalni: executive races or council lists in different municipalities', places),
+            ('Different counties (local races, lists, wards, Županijski dom)', counties),
+            ('Lokalni: races, lists or wards in different municipalities of one county', places),
             (f'A gap of {GAP_YEARS}+ years between elections', gap),
+            ('Sabor: different districts, nothing else', districts),
         ]
         order = lambda p: (p.normalized_name, p.disambiguation)
         sections = [(title, sorted(persons, key=order)) for title, persons in sections]
         for person in by_person:
             by_person[person].sort(key=cls._sort_key)
         return sections, by_person
+
+    _geo = None
+
+    @classmethod
+    def geography(cls, rows):
+        """{'counties' | 'towns' | 'sabor': {name: {years}}}: where a person's
+        records are. A town is a local race's or council list's municipality,
+        or a 1993/1997 ward's town matched by name (skipped when two
+        municipalities share it); its county counts too. Abroad is no county.
+        Sabor districts are those of the 1992-2024 Sabor, not the 1990
+        chambers, whose districts were the old municipalities."""
+        if cls._geo is None:
+            munis = {m.pk: m for m in Municipality.objects.select_related('county')}
+            by_name = defaultdict(list)
+            for m in munis.values():
+                by_name[m.name.upper()].append(m)
+            counties = {c.pk: c for c in County.objects.all() if c.code != '00'}
+            cls._geo = (munis, by_name, counties, {c.name.upper(): c for c in counties.values()})
+        munis, by_name, counties, county_by_name = cls._geo
+        out = {'counties': defaultdict(set), 'towns': defaultdict(set), 'sabor': defaultdict(set)}
+
+        def town(m, year):
+            out['towns'][m.name].add(year)
+            if m.county.code != '00':
+                out['counties'][m.county.name].add(year)
+
+        for r in rows:
+            el = r.electoral_list
+            slug = el.election_round.election.election_type.slug
+            year = el.election_round.election.year
+            place = list_place(r)
+            if isinstance(place, Municipality):
+                town(place, year)
+            elif place is not None:
+                if place.code != '00':
+                    out['counties'][place.name].add(year)
+            elif el.district is None:
+                continue
+            elif slug in LOCAL_MUNI_RACES and el.district.number in munis:
+                town(munis[el.district.number], year)
+            elif slug in LOCAL_COUNTY_RACES and el.district.number in counties:
+                out['counties'][counties[el.district.number].name].add(year)
+            elif slug == 'local_council_ward':
+                found = by_name.get(el.district.name.split(',')[0].strip().upper(), [])
+                if len(found) == 1:
+                    town(found[0], year)
+            elif slug in ('local_county_assembly_ward', 'sabor_zupanijski'):
+                c = county_by_name.get(el.district.name.split(',')[0].strip().upper())
+                if c:
+                    out['counties'][c.name].add(year)
+            elif slug == 'sabor':
+                out['sabor'][el.district.name.split('.')[0].strip()].add(year)
+        return out
 
     @staticmethod
     def _has_gap(rows):

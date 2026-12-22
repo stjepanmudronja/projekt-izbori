@@ -104,6 +104,19 @@ KNOWN_ALIASES = [
 ]
 
 
+# Councillors who are the politician of the same name. `import_local_candidates`
+# joins a council or assembly candidate to a politician only through a local
+# race or list leadership in that place, so a politician who stood only on a
+# list that year becomes a labelled councillor of the same name, which no
+# KNOWN_ALIASES pair can reach (both names find the unlabelled row). Each
+# entry: (name, the councillor's label, evidence); re-applied after a re-import.
+KNOWN_COUNCILLORS = [
+    ('KATARINA PEOVIĆ', 'vijećnik, Grad Zagreb',
+     "confirmed by the data's owner (22 Dec 2026); Radnička fronta's leader, its "
+     'Zagreb mayoral candidate and on its Zagreb list in 2021, on that list again in 2025'),
+]
+
+
 # Names where the un-hyphenated spelling is the real one, so it wins even when
 # the hyphenated row carries more candidacies (the usual tie-break can't tell).
 # Keyed by the de-hyphenated normalized name. Also used to rename a survivor
@@ -236,8 +249,28 @@ class Command(BaseCommand):
                 self._unlabel_politician(canonical)
             merged += 1
 
+        merged += self._merge_known_councillors(dry_run)
+
         action = 'Would merge' if dry_run else 'Merged'
         self.stdout.write(self.style.SUCCESS(f'{action} {merged} person alias(es)'))
+
+    def _merge_known_councillors(self, dry_run):
+        """Fold each KNOWN_COUNCILLORS councillor into the unlabelled row of
+        its name."""
+        merged = 0
+        for name, label, evidence in KNOWN_COUNCILLORS:
+            first, _, last = name.partition(' ')
+            rows = Person.objects.filter(first_name=first, last_name=last)
+            canonical = rows.filter(disambiguation='').first()
+            variant = rows.filter(disambiguation=label).first()
+            if canonical is None or variant is None:
+                self.stdout.write(f"  skip {name} ({label}): not both present")
+                continue
+            self.stdout.write(f"  {name} ({label}, id={variant.pk}) -> {name} (id={canonical.pk})\n     {evidence}")
+            if not dry_run:
+                self._absorb(canonical, variant)
+            merged += 1
+        return merged
 
     def _apply_spelling_preferences(self, dry_run):
         """Drop an artifact hyphen from a PREFER_UNHYPHENATED name.

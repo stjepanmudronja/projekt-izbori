@@ -1270,6 +1270,24 @@ class SplitSuggestions(unittest.TestCase):
         self.assertTrue(Command._has_gap([at(1990), at(2005)]))
         self.assertFalse(Command._has_gap([at(1990), at(2001), at(2005)]))
 
+    def test_geography_and_known_councillors(self):
+        import django
+        import os
+        os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'projekt_izbori.settings')
+        django.setup()
+        from elections.models import Candidacy, Person
+        from elections.management.commands.split_persons import Command, list_rows
+        # Ivan Vrkić: Obrovac (Zadarska) and Osijek, on the unlabelled row and his
+        # labelled namesake together; a 1993 ward counts by its town.
+        rows = [*Candidacy.objects.filter(person__normalized_name='IVAN VRKIC'),
+                *list_rows(person__normalized_name='IVAN VRKIC')]
+        geo = Command.geography(rows)
+        self.assertTrue({'ZADARSKA ŽUPANIJA', 'OSJEČKO-BARANJSKA ŽUPANIJA'} <= set(geo['counties']))
+        self.assertIn('OBROVAC', geo['towns'])
+        # Katarina Peović's 2025 Zagreb list row is on her one row (KNOWN_COUNCILLORS).
+        self.assertEqual(list(Person.objects.filter(normalized_name='KATARINA PEOVIC')
+                              .values_list('disambiguation', flat=True)), [''])
+
     def test_gemini_hints_are_well_formed(self):
         from elections.person_review import gemini_hints
         hints = gemini_hints()

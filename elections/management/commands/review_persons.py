@@ -27,14 +27,24 @@ from elections.person_review import gemini_hints, reviewed, save
 from .merge_person_aliases import Command as Merge, keeps_short, pair_key
 from .split_persons import Command as Split, case_key, list_place, list_rows
 
-SECTION_KEYS = ['diff', 'same_party', 'residence', 'places', 'gap']
+SECTION_KEYS = ['diff', 'same_party', 'residence', 'counties', 'places', 'gap', 'districts']
 SECTION_TITLES = {
     'diff': 'Isti krug, različite stranke',
     'same_party': 'Isti krug, ista stranka u dvije jedinice',
     'residence': '1990.: različita mjesta stanovanja',
-    'places': 'Lokalni: utrke ili liste u različitim općinama',
+    'counties': 'Različite županije',
+    'places': 'Različita mjesta u jednoj županiji',
     'gap': 'Razmak od 15 i više godina',
+    'districts': 'Sabor: različite izborne jedinice',
 }
+
+
+def _geography(rows):
+    """Where a person's records are, for the card's summary: [[kind, [[name,
+    [years]]]]], each list in order of first appearance."""
+    geo = Split.geography(rows)
+    return [[kind, [[name, sorted(years)] for name, years in sorted(geo[kind].items(), key=lambda kv: min(kv[1]))]]
+            for kind in ('counties', 'towns', 'sabor') if geo[kind]]
 
 BODY_NAMES = {'council': 'općinsko/gradsko vijeće', 'assembly': 'županijska skupština'}
 
@@ -110,6 +120,7 @@ def build():
                 'key': case_key(person), 'section': key, 'id': person.pk,
                 'name': Split._name(person), 'label': person.disambiguation,
                 'gemini': hints.get(case_key(person)),
+                'geo': _geography(by_person[person]),
                 'candidacies': [_record(c) for c in by_person[person]],
             })
     # Within a section, the cases Gemini found something about come first.
@@ -215,6 +226,9 @@ body { background: #f0f2f5; }
 .cand select { width: auto; display: inline-block; font-size: .75rem; padding: 0 1.6rem 0 .4rem; }
 .gemini { font-size: .8rem; background: #eef4ff; border-radius: 6px; padding: .35rem .6rem; margin-bottom: .4rem; overflow-wrap: anywhere; }
 .sticky-top { background: #f0f2f5; }
+.geo { font-size: .8rem; margin-bottom: .4rem; }
+.geo .chip { display: inline-block; background: #f3f4f6; border-radius: 6px; padding: .05rem .45rem; margin: .1rem .25rem .1rem 0; }
+.geo.many .chip { background: #fff4e5; }
 </style></head><body>
 <div class="container py-3" style="max-width: 1100px;">
   <div class="sticky-top py-2">
@@ -285,6 +299,14 @@ function geminiHtml(g) {
   return `<div class="gemini"><b>Gemini: ${esc(g.verdict.toLowerCase())}</b>${g.note ? ` · ${esc(g.note)}` : ''}${links ? `<br>Izvori: ${links}` : ''}</div>`;
 }
 
+// Where the person's records are: counties, towns and Sabor districts with
+// their years; a row with more than one entry is highlighted.
+const GEO_NAMES = { counties: 'Županije', towns: 'Mjesta', sabor: 'Saborske IJ' };
+function geoHtml(geo) {
+  return (geo || []).map(([kind, items]) => `<div class="geo${items.length > 1 ? ' many' : ''}"><b>${GEO_NAMES[kind]}:</b>
+    ${items.map(([name, years]) => `<span class="chip">${esc(kind === 'sabor' ? `${name}. IJ` : name)} <span class="text-muted">${years.join(', ')}</span></span>`).join('')}</div>`).join('');
+}
+
 function splitCard(c) {
   const d = S.decided.splits[c.key];
   const rows = c.candidacies.map((r, i) => `<div class="cand grp-1" data-i="${i}">
@@ -293,6 +315,7 @@ function splitCard(c) {
   return `<div class="case${d ? ' done' : ''}" data-kind="splits" data-key="${esc(c.key)}">
     <div class="fw-bold mb-1">${esc(c.name)}${c.label ? ` <span class="text-muted">(${esc(c.label)})</span>` : ''} <span class="text-muted small">id ${c.id}</span></div>
     ${geminiHtml(c.gemini)}
+    ${geoHtml(c.geo)}
     <div class="small text-muted mb-1">Razvrstaj nastupe po osobama: osoba 1 ostaje pod ovim imenom, ostale dobivaju oznaku (mjesto i godina).</div>
     ${rows}
     <div class="row g-2 mt-1 labels"></div>
