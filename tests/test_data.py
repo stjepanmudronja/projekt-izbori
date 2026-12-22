@@ -1094,8 +1094,8 @@ class ListCandidates(unittest.TestCase):
     def test_councillors_apart_from_politicians(self):
         # The data owner's rule (December 2026): a list candidate is a politician's
         # row only where that politician ran for local executive office in the same
-        # place the same year, or led a 2001-2009 list of the same body for one of
-        # the list's parties; everyone else is a labelled councillor.
+        # place the same year, or led a 2001-2009 list in the same county for one
+        # of the list's parties; everyone else is a labelled councillor.
         bad = self.q("""
             select lc.id from elections_listcandidate lc
             join elections_person p on p.id = lc.person_id
@@ -1116,18 +1116,11 @@ class ListCandidates(unittest.TestCase):
                   and case when lc.municipality_id is not null
                            then et.slug not like '%county_prefect' and ed.number = lc.municipality_id
                            else (case when et.slug like '%county_prefect' then ed.number else m.county_id end) = lc.county_id end)
-              -- or a 2001-2009 leader of a list for the same body (the party match is the importer's)
+              -- or a 2001-2009 leader of a list in the same county (the party match is the importer's)
               and not exists (
                 select 1 from elections_listholder h
                 join elections_municipality hm on hm.id = h.municipality_id
-                join elections_electorallist hl on hl.id = h.electoral_list_id
-                join elections_electionround hr on hr.id = hl.election_round_id
-                join elections_election he on he.id = hr.election_id
-                join elections_electiontype ht on ht.id = he.election_type_id
-                where h.person_id = p.id
-                  and case when lc.municipality_id is not null
-                           then ht.slug <> 'local_county_assembly' and h.municipality_id = lc.municipality_id
-                           else ht.slug = 'local_county_assembly' and hm.county_id = lc.county_id end)""")
+                where h.person_id = p.id and hm.county_id = lc.county_id)""")
         # Exceptions: curated merges (merge_person_aliases) of a councillor into a politician.
         self.assertLessEqual(len(bad), 10)
         label = get('/api/search?q=dalibor tomašević')

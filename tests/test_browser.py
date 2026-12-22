@@ -323,9 +323,10 @@ class Interactions(BrowserTestCase):
         self.assertNoErrors(p)
 
     def test_list_results_on_the_politician_chart(self):
-        """Council lists are drawn apart from personal votes: the councillor (county assembly 2021)
-        Ivan Hren has lists only, his 1990 namesake personal votes only."""
-        for label, lists in (('vijećnik, ', True), ('Zagreb, 1990.', False)):
+        """Council lists are drawn apart from personal votes: the Stubičke Toplice
+        Ivan Hren (HDZ list leader 2005/2009, on HDZ lists in 2021 and 2025) has
+        lists only, his 1990 namesake personal votes only."""
+        for label, lists in (('Stubičke Toplice', True), ('Zagreb, 1990.', False)):
             p = self.open('/politicar')
             p.wait("typeof loadDetail === 'function'", timeout=60000)
             p.js("fetch('/api/search?q=ivan%20hren&type=person').then(r => r.json())"
@@ -336,7 +337,7 @@ class Interactions(BrowserTestCase):
             self.assertEqual(p.js("document.querySelector('#module-person .chart-list-note').style.display"),
                              '' if lists else 'none')
             if lists:
-                self.assertEqual(p.js(f"{chart}.data.datasets[0].data"), [26.5])
+                self.assertEqual(p.js(f"{chart}.data.datasets[0].data"), [6.2, 11.8, 26.5, 11.9])
             self.assertNoErrors(p)
 
     def test_coverage_page(self):

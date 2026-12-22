@@ -15,7 +15,8 @@ matched by name alone folded namesakes into Sabor, mayoral and other
 candidates. A candidate joins an existing politician only when that person
 ran for načelnik, gradonačelnik or župan (or deputy) in the same place the
 same year: the same municipality for a council, the same county for an
-assembly. Everyone else is a councillor: a Person this command makes,
+assembly; or when that person led a 2001-2009 list (ListHolder) in the same
+county for a party this list also stands for (`party_keys`). Everyone else is a councillor: a Person this command makes,
 labelled "vijećnik, <town or county>", which the importers that match by name
 never pick (they match only unlabelled rows), and which the search always
 shows. A councillor is found again by name in the same county (both years of
@@ -161,20 +162,16 @@ class Command(BaseCommand):
                                 join elections_person p on p.id = lc.person_id
                                 where p.disambiguation like %(v)s""", v=VIJECNIK + '%'):
             self.geo[pid].add(cid)
-        # List leaders 2001-2009 (ListHolder): the body they led a list for (a
-        # council: its municipality; an assembly: its county) and its parties.
+        # List leaders 2001-2009 (ListHolder): the county they led a list in
+        # (a council's or the assembly's) and the list's parties.
         self.holder_here = defaultdict(set)
-        for pid, slug, muni_id, cid, name in rows("""
-                select h.person_id, et.slug, h.municipality_id, m.county_id, el.name
+        for pid, cid, name in rows("""
+                select h.person_id, m.county_id, el.name
                 from elections_listholder h
                 join elections_municipality m on m.id = h.municipality_id
-                join elections_electorallist el on el.id = h.electoral_list_id
-                join elections_electionround er on er.id = el.election_round_id
-                join elections_election e on e.id = er.election_id
-                join elections_electiontype et on et.id = e.election_type_id"""):
-            place = ('c', cid) if slug == 'local_county_assembly' else ('m', muni_id)
+                join elections_electorallist el on el.id = h.electoral_list_id"""):
             for key in party_keys(name):
-                self.holder_here[pid].add((place, key))
+                self.holder_here[pid].add((cid, key))
         self.created = []
         # Bodies (vijeće / skupština) each person already stands for this year:
         # nobody is on two councils' lists, or two lists of one body, in one
@@ -201,10 +198,11 @@ class Command(BaseCommand):
         here = ('m', muni_id) if muni_id else ('c', county_id)
         strong = sorted(((l != '', p) for p, l in free if here in self.exec_here.get(p, ())))
         if not strong:
-            # Or a list leader of 2001-2009 who led a list of this same body for
-            # one of this list's parties (the data owner's rule, 22 Dec 2026).
+            # Or a list leader of 2001-2009 who led a list in this county (any
+            # council or the assembly) for one of this list's parties (the data
+            # owner's rule, 22 Dec 2026).
             strong = sorted(((l != '', p) for p, l in free
-                             if any((here, k) in self.holder_here.get(p, ()) for k in parties)))
+                             if any((county_id, k) in self.holder_here.get(p, ()) for k in parties)))
         if strong:
             pid = strong[0][1]
         elif has_address:
