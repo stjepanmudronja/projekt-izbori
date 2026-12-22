@@ -92,6 +92,9 @@ KNOWN_ALIASES = [
     ('LOVRO KARMELIĆ', 'LOVRO KARMELIĆ RADE',
      "confirmed by the data's owner; HDZ, first in a Bol ward in 1993 (V.) as "
      'Karmelić Rade and 1997 (III.) as Karmelić'),
+    ('KATARINA PEOVIĆ', 'KATARINA PEOVIĆ VUKOVIĆ',
+     "confirmed by the data's owner; Radnička fronta's leader, first on its "
+     'list in the 2019 EP election as Peović Vuković, as Peović elsewhere'),
 ]
 
 
