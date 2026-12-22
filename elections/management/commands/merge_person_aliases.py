@@ -98,6 +98,9 @@ KNOWN_ALIASES = [
     ('JOSIP ZABORSKI', 'JOSIP MATA ZABORSKI',
      "confirmed by the data's owner; HDZ, first in a Karlovačka county assembly "
      'ward in 1993 (XIV.) with the middle name and a Karlovac council ward in 1997 (V.)'),
+    ('IVAN MEDVIDOVIĆ', 'IVAN MEDVIDOVIĆ "KIĆO"',
+     "confirmed by the data's owner; HDZ, first in an Imotski council ward in "
+     '1993 (III.) with the nickname and 1997 (V.) without'),
 ]
 
 
