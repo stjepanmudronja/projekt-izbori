@@ -95,6 +95,9 @@ KNOWN_ALIASES = [
     ('KATARINA PEOVIĆ', 'KATARINA PEOVIĆ VUKOVIĆ',
      "confirmed by the data's owner; Radnička fronta's leader, first on its "
      'list in the 2019 EP election as Peović Vuković, as Peović elsewhere'),
+    ('JOSIP ZABORSKI', 'JOSIP MATA ZABORSKI',
+     "confirmed by the data's owner; HDZ, first in a Karlovačka county assembly "
+     'ward in 1993 (XIV.) with the middle name and a Karlovac council ward in 1997 (V.)'),
 ]
 
 
