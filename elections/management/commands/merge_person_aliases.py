@@ -89,6 +89,9 @@ KNOWN_ALIASES = [
     ('IVANA CVEK', 'IVANA CVEK VIDIĆ',
      "confirmed by the data's owner; HDZ in Gornji Kneginec, 2021 as Cvek "
      'Vidić and 2025 as Cvek'),
+    ('LOVRO KARMELIĆ', 'LOVRO KARMELIĆ RADE',
+     "confirmed by the data's owner; HDZ, first in a Bol ward in 1993 (V.) as "
+     'Karmelić Rade and 1997 (III.) as Karmelić'),
 ]
 
 
