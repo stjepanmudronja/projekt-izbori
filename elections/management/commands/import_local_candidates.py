@@ -70,6 +70,27 @@ def label_case(name):
     return ' '.join(w[:1].upper() + w[1:].lower() for w in name.split(' '))
 
 
+INDEPENDENT = re.compile(r'^(KANDIDACIJSKA LISTA GRUPE|NEZAVISNA .{0,20}LISTA)', re.I)
+
+
+def party_keys(list_name):
+    """The parties a council list stands for, each by its wording (case,
+    punctuation, Croatian letters and a trailing abbreviation set aside, as
+    webapp.common.party_wording_key: a renamed party is another party). An
+    independent list (grupa birača, "NEZAVISNA ... LISTA") stands for none."""
+    if INDEPENDENT.match((list_name or '').strip()):
+        return frozenset()
+    keys = set()
+    for party in re.sub(r'^(?:koalicija\s+|[^:]{0,60}koalicija:\s*)', '', list_name.strip(), flags=re.I).split(','):
+        parts = [x.strip() for x in party.split(' - ')]
+        if len(parts) > 1 and re.fullmatch(r"[A-ZČĆŠŽĐ0-9!]+(?:-[A-ZČĆŠŽĐ0-9!]+)*", parts[-1]) and len(parts[-1]) <= 12:
+            parts = parts[:-1]
+        key = re.sub(r'[^A-Z0-9]', '', strip_diacritics(' '.join(parts).upper()))
+        if key:
+            keys.add(key)
+    return frozenset(keys)
+
+
 def rows(sql, **kw):
     with connection.cursor() as c:
         c.execute(sql, kw)
@@ -140,6 +161,20 @@ class Command(BaseCommand):
                                 join elections_person p on p.id = lc.person_id
                                 where p.disambiguation like %(v)s""", v=VIJECNIK + '%'):
             self.geo[pid].add(cid)
+        # List leaders 2001-2009 (ListHolder): the body they led a list for (a
+        # council: its municipality; an assembly: its county) and its parties.
+        self.holder_here = defaultdict(set)
+        for pid, slug, muni_id, cid, name in rows("""
+                select h.person_id, et.slug, h.municipality_id, m.county_id, el.name
+                from elections_listholder h
+                join elections_municipality m on m.id = h.municipality_id
+                join elections_electorallist el on el.id = h.electoral_list_id
+                join elections_electionround er on er.id = el.election_round_id
+                join elections_election e on e.id = er.election_id
+                join elections_electiontype et on et.id = e.election_type_id"""):
+            place = ('c', cid) if slug == 'local_county_assembly' else ('m', muni_id)
+            for key in party_keys(name):
+                self.holder_here[pid].add((place, key))
         self.created = []
         # Bodies (vijeće / skupština) each person already stands for this year:
         # nobody is on two councils' lists, or two lists of one body, in one
@@ -150,7 +185,7 @@ class Command(BaseCommand):
     # address tells the two apart but is not stored.
     addressed = {}
 
-    def person(self, printed, county_id, muni_id, place_label, kind):
+    def person(self, printed, county_id, muni_id, place_label, kind, parties=frozenset()):
         bare, has_address = strip_birth_address(printed)
         if has_address:
             bare, birth = clean_candidate_name(bare), ''
@@ -161,9 +196,15 @@ class Command(BaseCommand):
         free = [(p, l) for p, l in known if kind not in self.standing[p]]
         # A politician only when they ran for načelnik, gradonačelnik or župan
         # (or deputy) in this very place this year: the mayoral candidate who
-        # also stands on the council list.
+        # also stands on the council list. Grad Zagreb's Gradska skupština is
+        # filed as its city council, so 'm' with Zagreb's pk.
         here = ('m', muni_id) if muni_id else ('c', county_id)
         strong = sorted(((l != '', p) for p, l in free if here in self.exec_here.get(p, ())))
+        if not strong:
+            # Or a list leader of 2001-2009 who led a list of this same body for
+            # one of this list's parties (the data owner's rule, 22 Dec 2026).
+            strong = sorted(((l != '', p) for p, l in free
+                             if any((here, k) in self.holder_here.get(p, ()) for k in parties)))
         if strong:
             pid = strong[0][1]
         elif has_address:
@@ -281,8 +322,10 @@ class Command(BaseCommand):
             # 2025: 1st on Možemo's list, a namesake 46th on Bernardić's).
             flat = sorted(((pos, i, lid, hk, printed) for i, (lid, hk, cands) in enumerate(matched)
                            for pos, printed in cands), key=lambda x: (x[0], x[1]))
+            list_parties = {lid: party_keys(n) for lid, n in lists}
             for pos, _i, lid, holder_key, printed in flat:
-                pid = self.person(printed, county.id, muni.id if muni else None, place_label, kind)
+                pid = self.person(printed, county.id, muni.id if muni else None, place_label, kind,
+                                  list_parties.get(lid, frozenset()))
                 new_rows.append(ListCandidate(
                     electoral_list_id=lid, municipality=muni, county=county, person_id=pid, position=pos,
                     holder=normalize_person_name(clean_candidate_name(printed)) == holder_key,

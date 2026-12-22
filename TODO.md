@@ -11,7 +11,6 @@ Ideje za nove stranice i proširenja. Kad je nešto gotovo, makni ga odavde (ili
 
 ## Kvaliteta podataka
 
-- [ ] **Vijećnici i nositelji lista 2001.-2009.** Vijećnici (2021., 2025.) su od 22. 12. 2026. odvojeni od političara (oznaka "vijećnik, mjesto"); s političarem ostaju samo ako su iste godine u istom mjestu bili kandidati za načelnika, gradonačelnika ili župana. Oko 1.050 vijećnika ima imenjaka nositelja liste iz istog mjesta (npr. Ivan Hren, Stubičke Toplice). Odluči treba li ih spojiti.
 - [ ] **Osobe koje čekaju tvoju odluku**: tri para s dodanim prezimenom (Marija Brajdić Vuković, Ana-Marija Barnjak Lovrić, Ivana Ocvirek Orlić) i veza za Jozu Radoša (rođ. 1956.). Pokreni `python manage.py review_persons`, odluči, pa `--apply`.
 - [ ] **Vukovarsko-srijemska 1997.** U skenu nedostaju dvije stranice (Vinkovci). Druga kopija izvješća zatvorila bi tu rupu.
 
