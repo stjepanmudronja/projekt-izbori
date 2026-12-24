@@ -118,6 +118,9 @@ KNOWN_ALIASES = [
      "confirmed by the data's owner; Podbablje: the 2005 independent list "
      'holder and the HSP načelnik candidate of 2017 (with the nickname '
      '"Bilin"), HSP in the Sabor 2016 and 2024'),
+    ('TOMISLAV MLADENOVIĆ', 'TOMISLAV -TOMICA MLADENOVIĆ',
+     "confirmed by the data's owner; SDSS list holder in Popovac in 2001 "
+     '(with the nickname "Tomica"), 2005 and 2009'),
 ]
 
 
