@@ -114,6 +114,10 @@ KNOWN_ALIASES = [
     ('ANTUN KRUPA', 'ANTUN KRUPA BAJICA',
      "confirmed by the data's owner; HSS in Mikleuš, ward I in 1997 and the "
      'list holder in 2001 (with the nickname "Bajica"), 2005 and 2009'),
+    ('MARKO JONJIĆ', 'MARKO JONJIĆ BILIN',
+     "confirmed by the data's owner; Podbablje: the 2005 independent list "
+     'holder and the HSP načelnik candidate of 2017 (with the nickname '
+     '"Bilin"), HSP in the Sabor 2016 and 2024'),
 ]
 
 
