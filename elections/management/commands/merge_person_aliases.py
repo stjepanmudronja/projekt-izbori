@@ -104,6 +104,9 @@ KNOWN_ALIASES = [
     ('NIKŠA MATULIĆ', 'NIKŠA MATULIĆ BOBE',
      "confirmed by the data's owner; HDZ, first in a Postira council ward in "
      '1993 (VI.) with the nickname "Bobe" and 1997 (II.) without'),
+    ('NIKOLA MILOVIĆ', 'NIKOLA MILOVIĆ COCO',
+     "confirmed by the data's owner; SDSS, zamjenik gradonačelnika of Skradin "
+     'in 2013 with the nickname "Coco" and in 2017, 2021 and 2025 without'),
 ]
 
 
