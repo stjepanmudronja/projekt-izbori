@@ -328,6 +328,10 @@ KNOWN_DISTINCT = [
      'local_council_ward 1993: SDP in Ploče ward IV — confirmed not the HSS '
      'Milan Poljak of Bistra (ward II 1997 as "Milan Poljak Boris", list '
      'holder 2005)'),
+    ('IVAN DRMIĆ', 'Đakovo, 2005.', [('local_city_council', 2005, 323)],
+     'local_city_council 2005: holder of the "Nezavisna gradska lista - Ivan '
+     "Drmić\" in Đakovo — confirmed by the data's owner not the HDSSB Sabor "
+     'candidate of 2015 and 2016'),
     # An empty label moves the record onto the unlabelled row of the name in
     # the fifth field: here the same man, printed in 2005 without "Fajnik".
     ('JOSIP PETKOVIĆ', '', [('local_municipal_council', 2005, 21)],
