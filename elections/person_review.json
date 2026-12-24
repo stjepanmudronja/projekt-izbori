@@ -1,13 +1,33 @@
 {
  "merges": {
+  "IVAN SKOKANDIĆ|IVAN SKOKANDIĆ IVIĆ": {
+   "date": "2026-12-22",
+   "decision": "different",
+   "note": ""
+  },
   "IVANA MARUŽIN|IVANA MARUŽIN MRZLIĆ": {
    "date": "2026-12-19",
    "decision": "same",
    "note": ""
   },
+  "IVANA MILAS|IVANA MILAS KLARIĆ": {
+   "date": "2026-12-22",
+   "decision": "different",
+   "note": ""
+  },
   "IVANA MIŠE|IVANA MAMUZA MIŠE": {
    "date": "2026-12-19",
    "decision": "different",
+   "note": ""
+  },
+  "IVANA OCVIREK|IVANA OCVIREK ORLIĆ": {
+   "date": "2026-12-22",
+   "decision": "same",
+   "note": ""
+  },
+  "IVANA ORLIĆ|IVANA OCVIREK ORLIĆ": {
+   "date": "2026-12-22",
+   "decision": "same",
    "note": ""
   },
   "IVANA PRICA|IVANA PRICA MATIJAŠ": {
@@ -22,6 +42,31 @@
   },
   "IVANA TENTE|IVANA BIKIĆ TENTE": {
    "date": "2026-12-19",
+   "decision": "same",
+   "note": ""
+  },
+  "IVICA JURIĆ|IVICA JURIĆ KAĆUNIĆ": {
+   "date": "2026-12-22",
+   "decision": "different",
+   "note": ""
+  },
+  "IVICA MOLNAR|IVICA MOLNAR SOLJANAC": {
+   "date": "2026-12-22",
+   "decision": "different",
+   "note": ""
+  },
+  "IVO MILETIĆ|IVO UCCIO MILETIĆ": {
+   "date": "2026-12-22",
+   "decision": "different",
+   "note": ""
+  },
+  "JASNA HORVAT|JASNA MIKLES HORVAT": {
+   "date": "2026-12-22",
+   "decision": "different",
+   "note": ""
+  },
+  "JELENA BAKOTIN|JELENA BAKOTIN RUŽIČIĆ": {
+   "date": "2026-12-22",
    "decision": "same",
    "note": ""
   },
@@ -40,14 +85,29 @@
    "decision": "same",
    "note": ""
   },
+  "JOŠKO ROSSO|JOŠKO ROSSO PAVLA": {
+   "date": "2026-12-22",
+   "decision": "different",
+   "note": ""
+  },
   "KARLA BABIĆ|KARLA BABIĆ STIVANIČEVIĆ": {
    "date": "2026-12-19",
+   "decision": "same",
+   "note": ""
+  },
+  "KATARINA JUKIĆ|KATARINA JUKIĆ JAKOPIČ": {
+   "date": "2026-12-22",
    "decision": "same",
    "note": ""
   },
   "KATARINA KRSTANAC|KATARINA BENKOVIĆ KRSTANAC": {
    "date": "2026-12-19",
    "decision": "same",
+   "note": ""
+  },
+  "KATARINA TONKOVIĆ|KATARINA TONKOVIĆ PIGAC": {
+   "date": "2026-12-22",
+   "decision": "different",
    "note": ""
   },
   "KRISTINA KIŠIĆ|KRISTINA KIŠIĆ KANTOCI": {
@@ -60,9 +120,64 @@
    "decision": "same",
    "note": ""
   },
+  "KSENIJA TOMAC|KSENIJA TOMAC ŠPOLJARIĆ": {
+   "date": "2026-12-22",
+   "decision": "different",
+   "note": ""
+  },
   "LANA KRUNIĆ|LANA KRUNIĆ LUKINIĆ": {
    "date": "2026-12-20",
    "decision": "same",
+   "note": ""
+  },
+  "MARIJA VUKOVIĆ|MARIJA BRAJDIĆ VUKOVIĆ": {
+   "date": "2026-12-22",
+   "decision": "different",
+   "note": ""
+  },
+  "MARIJAN EVIĆ|MARIJAN MARO EVIĆ": {
+   "date": "2026-12-22",
+   "decision": "different",
+   "note": ""
+  },
+  "NIKOLA PETROVIĆ|NIKOLA TVRTKO PETROVIĆ": {
+   "date": "2026-12-24",
+   "decision": "different",
+   "note": ""
+  },
+  "NIKOLINA ŠEPOVIĆ|NIKOLINA ŠEPOVIĆ VIDOVIĆ": {
+   "date": "2026-12-24",
+   "decision": "same",
+   "note": ""
+  },
+  "PERO KOVAČEVIĆ|PERO KOVAČEVIĆ BELECA": {
+   "date": "2026-12-24",
+   "decision": "different",
+   "note": ""
+  },
+  "ROBERT TOMIĆ|ROBERT TOMIĆ ZUBER": {
+   "date": "2026-12-24",
+   "decision": "different",
+   "note": ""
+  },
+  "ROMANA JERKOVIĆ|ROMANA JERKOVIĆ KRALJIĆ": {
+   "date": "2026-12-24",
+   "decision": "same",
+   "note": ""
+  },
+  "SANJA FRANKOLA|SANJA FRANKOLA JEDREJČIĆ": {
+   "date": "2026-12-24",
+   "decision": "same",
+   "note": ""
+  },
+  "SUZANA BILIĆ|SUZANA BILIĆ VARDIĆ": {
+   "date": "2026-12-22",
+   "decision": "different",
+   "note": ""
+  },
+  "VEDRAN BABIĆ|VEDRAN STIPAN BABIĆ": {
+   "date": "2026-12-22",
+   "decision": "different",
    "note": ""
   }
  },

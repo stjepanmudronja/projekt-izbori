@@ -101,6 +101,9 @@ KNOWN_ALIASES = [
     ('IVAN MEDVIDOVIĆ', 'IVAN MEDVIDOVIĆ "KIĆO"',
      "confirmed by the data's owner; HDZ, first in an Imotski council ward in "
      '1993 (III.) with the nickname and 1997 (V.) without'),
+    ('NIKŠA MATULIĆ', 'NIKŠA MATULIĆ BOBE',
+     "confirmed by the data's owner; HDZ, first in a Postira council ward in "
+     '1993 (VI.) with the nickname "Bobe" and 1997 (II.) without'),
 ]
 
 
