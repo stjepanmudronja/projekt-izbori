@@ -111,6 +111,9 @@ KNOWN_ALIASES = [
      "confirmed by the data's owner; HSS in Bistra, a ward candidate in 1997 "
      '(II.) with the nickname "Boris" and the 2005 HSS-SDP-HNS list holder; '
      "the 1993 Ploče SDP candidate is split off in split_persons"),
+    ('ANTUN KRUPA', 'ANTUN KRUPA BAJICA',
+     "confirmed by the data's owner; HSS in Mikleuš, ward I in 1997 and the "
+     'list holder in 2001 (with the nickname "Bajica"), 2005 and 2009'),
 ]
 
 
