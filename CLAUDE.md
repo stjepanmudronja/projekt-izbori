@@ -88,7 +88,7 @@ DJANGO_SETTINGS_MODULE=projekt_izbori.settings python -c "import django; django.
 - All scripts share one global scope and load in the template's order; `boot.js` stays last. Code that runs at load time may not call a function from a later file, and no name may be declared twice.
 - The site's text is Croatian. Every page opens with a short grey description: update it when the page gains or loses a feature.
 - Party colours come only from `static/js/party-colors.js` (`partyColor`, and `colorsForParties` for a legend): the party's logo colour, else Wikidata's; names go in biggest first, so the smaller of two alike changes.
-- Never cut party or list names with "…"; let them wrap (PDF exports excepted).
+- Never cut party or list names with "…"; let them wrap. Exceptions: PDF exports, and result-bar labels, cut at 60 characters with the full name on hover.
 - Nothing may make a page wider than the screen: wide tables go in `.table-responsive`.
 - A new page needs its module and URL, a `PAGE_META` entry in `webapp/meta.py`, and, if slow, a place in `WARM_URLS`. New cross-election analyses go under Analitika.
 

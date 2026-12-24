@@ -1097,6 +1097,24 @@ function renderStationResults(container, elections) {
     });
 }
 
+// A result bar's label: the name on one line of text, cut at the last word
+// before BAR_LABEL_MAX characters with "…" (the data owner's choice, Dec 2026:
+// a coalition's whole name crowded the bars). The full name is in the
+// label's title, shown on hover.
+const BAR_LABEL_MAX = 60;
+function shortBarName(name) {
+    const flat = String(name ?? '').replace(/\s*\n\s*/g, ', ').trim();
+    if (flat.length <= BAR_LABEL_MAX) return flat;
+    const cut = flat.slice(0, BAR_LABEL_MAX);
+    const space = cut.lastIndexOf(' ');
+    return (space > BAR_LABEL_MAX * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,\-–]+$/, '') + '…';
+}
+function barLabelSpan(name) {
+    const full = String(name ?? '').replace(/\s*\n\s*/g, ', ').trim();
+    const short = shortBarName(full);
+    return short === full ? escapeHtml(full) : `<span title="${escapeHtml(full)}">${escapeHtml(short)}</span>`;
+}
+
 function buildBarChart(idx) {
     const chartArea = document.getElementById(`barChart_${idx}`);
     const data = window._electionBarData[idx];
@@ -1114,20 +1132,14 @@ function buildBarChart(idx) {
         // Make the label a clickable jump to the politician page when this
         // bar represents a single (unmerged) person.
         const isClickablePerson = data.kind === 'person' && it.origNames && it.origNames.length === 1;
-        // A merged bar lists every name in full, one per line, in a smaller font,
-        // instead of cutting "A + B + C" off at 40 characters.
-        // A long list name, in the same style: in full, one party of a
-        // coalition per line ("HDZ, HSS, …" or newline-separated), never cut off.
-        const parts = it.name.split(/\s*[,\n]\s*/).filter(Boolean);
+        // A merged bar lists every name, one per line, in a smaller font; a
+        // long name is cut at BAR_LABEL_MAX with the full one on hover.
         const labelHtml = isMerged
             ? `<div class="bar-label bar-label-merged">${it.origNames.map((n, k) =>
-                  `<span>${k > 0 ? '+ ' : ''}${n}</span>`).join('')}</div>`
-            : it.name.length > 40 && !isClickablePerson
-            ? `<div class="bar-label bar-label-merged">${parts.map((n, k) =>
-                  `<span>${escapeHtml(n)}${k < parts.length - 1 ? ',' : ''}</span>`).join('')}</div>`
+                  `<span>${k > 0 ? '+ ' : ''}${barLabelSpan(n)}</span>`).join('')}</div>`
             : isClickablePerson
             ? `<div class="bar-label bar-label-link" data-person-name="${it.name.replace(/"/g, '&quot;')}"${it.personId ? ` data-person-id="${it.personId}"` : ''} title="Otvori stranicu političara: ${it.name.replace(/"/g, '&quot;')}">${displayName}</div>`
-            : `<div class="bar-label">${displayName}</div>`;
+            : `<div class="bar-label">${barLabelSpan(it.name)}</div>`;
 
         return `
         <div class="bar-row" draggable="true" data-chart="${idx}" data-bar="${i}"

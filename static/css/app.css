@@ -551,8 +551,11 @@ a.sidebar-brand:hover h5 { color: #fff; opacity: .85; }
 .scope-compare-grid .card {
     margin-bottom: 0.75rem !important;
 }
+/* A share of the card, so one scope alone keeps the full 260px label column
+   and three side by side about 110px each. */
 .scope-compare-grid .bar-label {
-    max-width: 110px;
+    width: 35%;
+    max-width: 260px;
 }
 
 /* Sidebar sub-items */
