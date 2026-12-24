@@ -107,6 +107,10 @@ KNOWN_ALIASES = [
     ('NIKOLA MILOVIĆ', 'NIKOLA MILOVIĆ COCO',
      "confirmed by the data's owner; SDSS, zamjenik gradonačelnika of Skradin "
      'in 2013 with the nickname "Coco" and in 2017, 2021 and 2025 without'),
+    ('MILAN POLJAK', 'MILAN POLJAK BORIS',
+     "confirmed by the data's owner; HSS in Bistra, a ward candidate in 1997 "
+     '(II.) with the nickname "Boris" and the 2005 HSS-SDP-HNS list holder; '
+     "the 1993 Ploče SDP candidate is split off in split_persons"),
 ]
 
 

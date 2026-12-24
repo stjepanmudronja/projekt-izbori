@@ -324,6 +324,10 @@ KNOWN_DISTINCT = [
      'sabor_vur 1990: HDZ in Zagreb - Trešnjevka V (both rounds, seat won), '
      'residence Zagreb — confirmed not the Ivan Hren of the HDZ lists in '
      'Stubičke Toplice (2005-2025)'),
+    ('MILAN POLJAK', 'Ploče, 1993.', [('local_council_ward', 1993, 51304)],
+     'local_council_ward 1993: SDP in Ploče ward IV — confirmed not the HSS '
+     'Milan Poljak of Bistra (ward II 1997 as "Milan Poljak Boris", list '
+     'holder 2005)'),
     # An empty label moves the record onto the unlabelled row of the name in
     # the fifth field: here the same man, printed in 2005 without "Fajnik".
     ('JOSIP PETKOVIĆ', '', [('local_municipal_council', 2005, 21)],
