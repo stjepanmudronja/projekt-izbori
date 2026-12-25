@@ -129,6 +129,9 @@ KNOWN_ALIASES = [
      "confirmed by the data's owner; Imotski: HSS in ward VII in 1993, printed "
      '"Velimir Braco Cosić" (nickname, Ć missing), and the 2005 independent '
      'city list holder'),
+    ('VINKO FABRIS', 'VINKO BRACO FABRIS',
+     "confirmed by the data's owner; HDZ in Korčula council wards, VI. in 1993 "
+     '(with the nickname "Braco") and III. in 1997'),
 ]
 
 
