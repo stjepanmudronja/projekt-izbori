@@ -134,6 +134,9 @@ KNOWN_COUNCILLORS = [
     ('KATARINA PEOVIĆ', 'vijećnik, Grad Zagreb',
      "confirmed by the data's owner (22 Dec 2026); Radnička fronta's leader, its "
      'Zagreb mayoral candidate and on its Zagreb list in 2021, on that list again in 2025'),
+    ('MARKO JONJIĆ', 'vijećnik, Podbablje',
+     "confirmed by the data's owner (25 Dec 2026); 5th on the HSP - Podbablje sutra "
+     "list for Podbablje's council in 2021 and 2025, the HSP načelnik candidate of 2017"),
 ]
 
 

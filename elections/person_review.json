@@ -1,8 +1,43 @@
 {
  "merges": {
+  "ANA-MARIJA LOVRIĆ|ANA-MARIJA BARNJAK LOVRIĆ": {
+   "date": "2026-12-24",
+   "decision": "different",
+   "note": ""
+  },
+  "ANTE LETICA|ANTE TONČI LETICA": {
+   "date": "2026-12-24",
+   "decision": "different",
+   "note": ""
+  },
   "ANTE MARTINOVIĆ|ANTE BORIS MARTINOVIĆ": {
    "date": "2026-12-24",
    "decision": "different",
+   "note": ""
+  },
+  "ANTUN CARIĆ|ANTUN TONČI CARIĆ": {
+   "date": "2026-12-24",
+   "decision": "different",
+   "note": ""
+  },
+  "BARBARA ANTOLIĆ|BARBARA ANTOLIĆ VUPORA": {
+   "date": "2026-12-24",
+   "decision": "same",
+   "note": ""
+  },
+  "DANICA BARIŠIĆ|DANICA BARIŠIĆ KOZIĆ": {
+   "date": "2026-12-24",
+   "decision": "same",
+   "note": ""
+  },
+  "DANIJELA RAŽMAN|DANIJELA BIZJAK RAŽMAN": {
+   "date": "2026-12-24",
+   "decision": "same",
+   "note": ""
+  },
+  "DAVID KELEMEN|DAVID KELEMEN UČO": {
+   "date": "2026-12-24",
+   "decision": "same",
    "note": ""
   },
   "DAVORKA CEROVAC|DAVORKA MEŠNJAK CEROVAC": {
@@ -215,8 +250,18 @@
    "decision": "different",
    "note": ""
   },
+  "TOMO OREŠKOVIĆ|TOMO TOŠA OREŠKOVIĆ": {
+   "date": "2026-12-24",
+   "decision": "same",
+   "note": ""
+  },
   "VEDRAN BABIĆ|VEDRAN STIPAN BABIĆ": {
    "date": "2026-12-22",
+   "decision": "different",
+   "note": ""
+  },
+  "VICKO MARDEŠIĆ|VICKO MARDEŠIĆ ŠĆULA": {
+   "date": "2026-12-24",
    "decision": "different",
    "note": ""
   }
