@@ -364,6 +364,12 @@ KNOWN_DISTINCT = [
      "confirmed by the data's owner: the HDZ candidate in Imotski wards (1993 "
      'as "Kićo", 1997) is not the Domovinski pokret načelnik candidate in Bistra '
      '(2021, with its council and Zagrebačka assembly lists)'),
+    ('ANTE FABIJANIĆ NJEKULIN', 'Pag, NLM 2025.',
+     [('local_city_council', 2025, 290, 'NEZAVISNA LISTA MLADIH')],
+     'Pag 2025 printed "Ante Fabijanić" on two council lists: HDS - HDZ #1 is '
+     'the mayor Ante Fabijanić Njekulin (merged on the review page, Gemini), '
+     'Nezavisna lista mladih #9 a namesake on a rival list',
+     'ANTE FABIJANIĆ'),
 ]
 
 # Names `--suggest` flags on a weak signal (a long gap, two residences) but
