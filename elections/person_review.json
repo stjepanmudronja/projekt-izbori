@@ -1,9 +1,39 @@
 {
  "merges": {
+  "ANA KLARIĆ|ANA KLARIĆ BUBICA": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Vrlo vjerojatno ne — riječ je o dvije različite osobe (iako to nije moguće 100 % potvrditi bez uvida u OIB/datum rođenja iz baze podataka).\n\nŠto upućuje na to da su različite osobe\n\nIstodobne kandidature na istim izborima (2016.): U rujnu 2016. na izborima za Hrvatski sabor Ana Klarić bila je kandidatkinja MOST-a u II. izbornoj jedinici (#3), dok je Ana Klarić Bubica bila kandidatkinja koalicije Živi zid / Promijenimo Hrvatsku / Akcija mladih u IX. izbornoj jedinici (#5). Izborni zakon ne dopušta da ista osoba bude na dvije različite kandidacijske liste na istim parlamentarnim izborima. [izvor: Narodne novine]\n\nRazličiti ID-jevi u bazi i različiti regionalni/politički tragovi: U vašem ispisu imaju zasebne ID-jeve (6685 i 7954), a javni tragovi za Anu Klarić Bubicu vezani su uz područje Dalmacije / Šibensko-kninske županije (npr. IX. izborna jedinica, lokalni angažman/kandidature).\n\nZašto ipak vrijedi oprez: Teoretski, u nekim bazama podataka (osobito ako su zapisi ručno ili poluautomatski spajani) može doći do duplog unosa ili promjene prezimena, ali paralelna kandidatura 2016. na dvjema suparničkim listama to u praksi isključuje."
+  },
+  "ANA MATAN|ANA MATAN BIŠĆANIĆ": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Ne, to nisu iste osobe.\n\nIako obje dolaze s područja Karlovačke županije i obje su se 2020. pojavile na kandidacijskim listama u VII. izbornoj jedinici (što je i glavni razlog za zabunu u bazama podataka), riječ je o dvjema različitim kandidatkinjama:\n\nAna Matan (id 1617) – političarka platforme Možemo! (i sveučilišna nastavnica s Fakulteta političkih znanosti u Zagrebu, vezana uz Karlovac). Na izborima 2020. bila je na listi Možemo! i partnera u VII. izbornoj jedinici, 2024. ponovno na listi Možemo!, a 2025. nositeljica liste za Županijsku skupštinu i kandidatkinja za županicu Karlovačke županije (Možemo! / SU).\n\nAna Matan Bišćanić (id 5747) – zasebna kandidatkinja (u službenim izbornim dokumentima Karlovačke županije navodi se s prebivalištem u Karlovcu – Donje Pokupje)."
+  },
+  "ANA ŠIMIĆ|ANA MARIJA SIMIĆ": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Ne, prema navedenim podacima radi se o dvije različite osobe, iako im se imena i prezimena donekle podudaraju (i obje su se 2019. pojavile na izborima za Europski parlament):\n\nAna Šimić (s dijakritičkim znakom Š): Na europskim izborima 2019. bila je na listi stranke SNAGA, a na parlamentarnim izborima 2024. u IX. izbornoj jedinici na listi platforme Možemo!.\n\nAna Marija Simić (dva imena, prezime sa S bez kvačice): Na europskim izborima 2019. bila je na zajedničkoj listi Možemo!, Nove ljevice i ORaH-a.\n\nTakođer, u bazi podataka iz koje ste preuzeli ove zapise dodijeljeni su im različiti identifikacijski brojevi (id 2006 naspram id 3943), što dodatno potvrđuje da ih sustav vodi kao dvije zasebne kandidatkinje."
+  },
   "ANA-MARIJA LOVRIĆ|ANA-MARIJA BARNJAK LOVRIĆ": {
    "date": "2026-12-24",
    "decision": "different",
    "note": ""
+  },
+  "ANITA JANČIĆ|ANITA JANČIĆ LEŠIĆ": {
+   "date": "2026-12-25",
+   "decision": "same",
+   "note": "Gemini: S velikom vjerojatnošću — da, riječ je o istoj osobi.\n\nIako u bazi podataka imaju različite ID-ove (31043 i 3640), što se kod automatskog spajanja izbornih lista često događa čim se promijeni prezime (npr. udajom i dodavanjem drugog prezimena), svi ostali ključni pokazatelji se u potpunosti poklapaju:\n\nIdentično ime i djevojačko prezime: Anita Jančić → Anita Jančić Lešić.\n\nIsta lokalna sredina: U oba slučaja riječ je o maloj općini Lastovo.\n\nIsta politička opcija: Oba unosa vezana su uz Hrvatsku demokratsku zajednicu (HDZ).\n\nKontinuitet funkcije: 2001. bila je nositeljica liste HDZ-a za Općinsko vijeće Lastova, a 2009. ponovno nositeljica liste HDZ-a (u koaliciji s HSS-om) za isto vijeće, nakon čega slijede kandidature za načelnicu 2021. i 2025.\n\nZa stopostotnu potvrdu (npr. radi čišćenja baze ili novinarskog/istraživačkog rada) trebalo bi provjeriti datume rođenja ili adrese u službenim objavama DIP-a za 2001. i 2009. godinu, no s obzirom na veličinu općine Lastovo, praktički je sigurno da su to dva zapisa za istu osobu."
+  },
+  "ANTE FABIJANIĆ|ANTE FABIJANIĆ NJEKULIN": {
+   "date": "2026-12-25",
+   "decision": "same",
+   "note": "Gemini: Da, gotovo sigurno se radi o istoj osobi (baza je istog kandidata razdvojila na dva ID-a zbog dodavanja/izostavljanja nadimka Njekulin na izbornim listama).\n\nNajjači dokazi iz samih podataka koje ste naveli su:\n\nIzbori 2009. godine (ista koalicija, različite liste): U istom izbornom ciklusu u Pagu ista koalicija HSP + HSLS ističe Antu Fabijanića (ID 3107) kao nositelja liste za gradsko vijeće, a Antu Fabijanića Njekulina (ID 13847) kao kandidata za gradonačelnika. Na lokalnim izborima standardna je praksa da ista osoba bude i nositelj liste i kandidat za gradonačelnika.\n\nKronološki i stranački kontinuitet: Unosi se nigdje međusobno ne isključuju niti se natječu jedni protiv drugih. Dapače, lijepo se nadovezuju – HSP (2001., 2005.) prelazi u HSP+HSLS (2009.), zatim u širu koaliciju s HNS-om (2013.), pa u MODES/Reformiste (2017., 2021.) i na kraju HDS/HDZ (2025.).\n\nLokalna specifičnost (nadimak): Na Pagu su nadimci (Njekulin) uobičajeni za razlikovanje obitelji s istim imenom i prezimenom, a ovisno o tome kako je ime bilo upisano u službenu kandidaturu na pojedinim izborima, automatsko spajanje zapisa u bazi podataka često stvori duplikat.\n\n(Napomena: za 100-postotnu potvrdu kod unosa iz 1993. i 1997. godine – budući da je tada bio pod drukčijim opcijama, Nezavisni pa HNS/SDP – jedino bi trebalo provjeriti službene zbirne liste iz tog razdoblja, dok su svi zapisi od 2001. do 2025. očito ista osoba.)"
+  },
+  "ANTE FABIJANIĆ|ANTE FABIJANIĆ TOLE": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Ne, to nisu iste osobe. Riječ je o dvojici različitih paških političara s istim imenom i prezimenom, koje se u lokalnoj politici i na izbornim listama razlikuje po nadimcima.\n\nAnte Fabijanić – Njekulin\n (rođ. 1966., Pag) je političar iz vašeg prvog unosa (id 3107), barem za razdoblje od 2009. do 2025. godine.\n Na lokalnim izborima 2009. nastupao je kao kandidat koalicije HSP-HSLS, a kasnije je bio dugogodišnji gradonačelnik Paga (2017., 2021.) te kandidat HDS-a i HDZ-a na izborima 2025. godine.\n (Za 1993. i 1997. godinu bez uvida u službene podatke/OIB s listića ne može se sa stopostotnom sigurnošću tvrditi da se i tada radi o njemu, s obzirom na to da je ime u Pagu često.)\n\nAnte Fabijanić – Tole\n (rođ. 1951., Šimuni) je sasvim druga osoba (id 13848).\n Riječ je o poznatom ribaru i bivšem predsjedniku Ceha za ribarstvo Obrtničke komore Zadarske županije, koji je 2013. godine bio HDZ-ov kandidat za gradonačelnika Paga.\n\nSama činjenica da su se obojica na lokalnim izborima 2013. godine kandidirala za gradonačelnika Paga jedan protiv drugoga (jedan s nadimkom Njekulin, a drugi s nadimkom Tole) izravan je dokaz da u bazi moraju ostati kao dva odvojena ID-a."
   },
   "ANTE LETICA|ANTE TONČI LETICA": {
    "date": "2026-12-24",
@@ -45,15 +75,40 @@
    "decision": "same",
    "note": ""
   },
+  "DINKO PAVIČIĆ|DINKO PAVIČIĆ DONKIĆ": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Ne, gotovo sigurno nije ista osoba.\n\nDvije različite izborne liste u istoj jedinici: Oba unosa odnose se na lokalne izbore 1997. u Gradu Starom Gradu, i to na istu V. izbornu jedinicu, gdje su obojica bila #1 (nositelji lista) dviju različitih stranaka — jedan na listi SDP-a, a drugi na listi HSU-a (Hrvatska stranka umirovljenika). Jedna osoba zakonski ne može istovremeno biti kandidat na dvije konkurentske liste u istoj izbornoj jedinici.\n\nSpecifičnost prezimena na otoku Hvaru (Vrbanj / Stari Grad): Na području Starog Grada i okolnih naselja (osobito u Vrbanju) prezime Pavičić je vrlo često, pa se tradicionalno razgranava s nadimcima/dvojnim prezimenima radi razlikovanja obiteljskih loza — primjerice Pavičić-Donkić, Pavičić-Ivelja i dr., uz čisto prezime Pavičić. U javnim registrima pojavljuju se nositelji imena Dinko Pavičić-Donkić, ali i drugi mještani s imenom Dinko Pavičić (npr. Dinko Pavičić-Ivelja).\n\nZato u bazi ta dva unosa (ID 19919 i 19921) treba voditi odvojeno."
+  },
+  "FRANJO CAREVIĆ|FRANJO CAREVIĆ ZDRAVKO KOLAR": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Ne, nije ista osoba — radi se o grešci pri parsiranju (spajanju redaka) u bazi iz koje su ovi podaci preuzeti.\n\nPrema službenim rezultatima Državnog izbornog povjerenstva (DIP) za lokalne izbore 1993. u Međimurskoj županiji (XVI. izborna jedinica), to su bila dva različita kandidata:\n1. kandidat: Franjo Carević — KNS (591 glas)\n2. kandidat: Zdravko Kolar — koalicija HSLS, SDP, HNS, SDH (izabran)\n[izvor: izbori.hr]\n\nU drugom zapisu (id 26360) sustav je greškom spojio imena prvog i drugog kandidata u jedan niz (FRANJO CAREVIĆ ZDRAVKO KOLAR) i pridružio ih listi Zdravka Kolara. Ispravno je: zapis id 26359 ostaviti kao Franjo Carević (KNS), a zapis id 26360 preimenovati u Zdravko Kolar (HSLS, SDP, HNS, SDH)."
+  },
+  "FRANJO KOLAR|FRANJO CAREVIĆ ZDRAVKO KOLAR": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Najvjerojatnije nije ista osoba, i to iz tri vrlo jasna razloga:\n\nRazličita imena (spojeni zapis): U drugom zapisu vjerojatno je došlo do greške pri obradi ili parsiranju podataka s glasačkog listića/zapisnika, pa su spojena dva različita kandidata: Franjo Carević i Zdravko Kolar. Druga osoba je dakle Zdravko Kolar, a ne Franjo Kolar.\n\nSuprotne političke opcije (1993. godine): Oba zapisa odnose se na iste lokalne izbore 1993. godine. Franjo Kolar je bio kandidat HDZ-a, dok je drugi zapis bio na listi oporbene koalicije HSLS, SDP, HNS, SDH. Gotovo je nemoguće da ista osoba na istim izborima nastupa istovremeno kao nositelj liste HDZ-a i oporbene koalicije.\n\nRazličiti ID-evi u bazi: Sustav im je dodijelio dva odvojena identifikacijska broja (id 21359 i id 26360), što također upućuje na različite entitete.\n\nZaključak: Radi se o grešci u bazi podataka gdje su spojena dva imena (Franjo Carević i Zdravko Kolar) u jedan redak,"
+  },
   "IVAN DRMIĆ|IVAN DOMAGOJ DRMIĆ": {
    "date": "2026-12-24",
    "decision": "different",
    "note": ""
   },
+  "IVAN IVIĆ|IVAN SKOKANDIĆ IVIĆ": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Ne, radi se o dvjema različitim osobama.\n\nIvan Ivić (Satnica Đakovačka) je lokalni političar iz Slavonije (Osječko-baranjska županija) koji se 2009. i 2013. godine kandidirao za načelnika i nositelja liste općinskog vijeća ispred stranke HDSSB. [izvor: Ministarstvo pravosuđa i uprave Republike Hrvatske]\n\nIvan Skokandić Ivić (Korčula) je osoba s otoka Korčule čije je pravo prezime Skokandić, a „Ivić“ je zapravo obiteljski ili osobni nadimak (u službenim korčulanskim dokumentima navodi se i kao Ivan Skokandić \"Ivić\" ili Ivan Skokandić – Ivić). Bio je predstavnik HNS-a u Korčuli (zabilježen u gradskim dokumentima i godinama nakon 1993., primjerice 2007. i 2014., što dodatno potvrđuje da nije riječ o istoj osobi koja je u istom razdoblju djelovala u Satnici Đakovačkoj). [izvor: korcula.hr]"
+  },
   "IVAN SKOKANDIĆ|IVAN SKOKANDIĆ IVIĆ": {
    "date": "2026-12-22",
    "decision": "different",
    "note": ""
+  },
+  "IVANA MARKOVIĆ|IVANA FRLJIĆ MARKOVIĆ": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Ne, to nisu iste osobe.\n\nRadi se o dvjema potpuno različitim političarkama s različitim imenima, političkim opcijama i izbornim jedinicama:\n\nIvana Marković (id 2264): Dugogodišnja je gradonačelnica Supetra na otoku Braču i članica SDP-a. Na svim parlamentarnim izborima (2015., 2016., 2020. i 2024.) bila je kandidatkinja SDP-ovih koalicija u X. izbornoj jedinici (južna Dalmacija).\n\nIvana Frljić Marković (id 1391): Bila je kandidatkinja koalicije Mosta i Hrvatskih suverenista na parlamentarnim izborima 2024. godine, i to u VI. izbornoj jedinici (zapadni dio Zagreba i okolice).\n\nČak su se na istim parlamentarnim izborima 2024. godine pojavile na potpuno suprotnim listama (lijevi centar vs. desnica) i u različitim dijelovima Hrvatske."
   },
   "IVANA MARUŽIN|IVANA MARUŽIN MRZLIĆ": {
    "date": "2026-12-19",
@@ -120,15 +175,30 @@
    "decision": "same",
    "note": ""
   },
+  "JOSIP DRAŽETIĆ|JOSIP DRAŽETIĆ ZDENKO FIALA": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Najvjerojatnije nije riječ o istoj osobi, nego o grešci u unosu/parsiranju podataka (rezultati lokalnih izbora 1993.).\n\nRazličite stranke / koalicije na istoj izbornoj jedinici (PETRINJA, XII. izborna jedinica): id 22693: JOSIP DRAŽETIĆ (HSS); id 22694: JOSIP DRAŽETIĆ ZDENKO FIALA (HSLS, HNS, SDP).\n\nDva spojena imena u drugom zapisu: Drugi unos očito sadrži dva imena i prezimena spojena u jedno polje: Josip Dražetić i Zdenko Fiala. Skripta ih je prilikom uvoza vjerojatno spojila u jedno polje s novim ID-jem (22694), ili je u pitanju tehnička pogreška u izvornom zapisu (npr. Zdenko Fiala je kandidat koalicije HSLS-HNS-SDP, a ime Josip Dražetić se \"prelilo\" iz prethodnog retka #1).\n\nZaključak: prvi je čisti unos za Josipa Dražetića (HSS), a drugi je gotovo sigurno tehnički spojen zapis za koaliciju HSLS, HNS, SDP. Različite stranke upućuju na to da su u pitanju različite kandidature, a ime se ponovilo zbog greške u podacima."
+  },
   "JOSIP KUHARIĆ|JOSIP KASTRO KUHARIĆ": {
    "date": "2026-12-19",
    "decision": "different",
    "note": "lista iz 2005. prebačena na Josipa Kastra Kuharića (split_persons)"
   },
+  "JOSIP KUZMANIĆ|JOSIP KUZMANIĆ BEPICA": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Najvjerojatnije nije ista osoba, nego su u bazi pod id 19926 pogrešno spojena dvojica imenjaka — jedan iz Trogira/Okruga, a drugi iz Supetra na Braču.\n\nOsoba 1 — Trogir / Okrug (HDZ): 1993. Trogir, XIII. izborna jedinica #1 (HDZ); 1997. Okrug, III. izborna jedinica #1 (HDZ). Općina Okrug (na Čiovu) do 1997. je bila u sastavu Trogira, pa se isti HDZ-ov kandidat 1993. kandidirao za Trogir, a 1997. za novonastalu Općinu Okrug. Nemoguće je da se ista osoba na istim izborima 1997. istovremeno kandidira i u Okrugu za HDZ i u Supetru na Braču za HSS.\n\nOsoba 2 — Supetar (HSLS/SDP/... → HSS): 1993. Supetar, II. izborna jedinica #1 — JOSIP KUZMANIĆ BEPICA (HSLS, HNS, SDP, SDH, SSH); 1997. Supetar, II. izborna jedinica #1 — JOSIP KUZMANIĆ (HSS). Točno isti grad i ista izborna jedinica, a nadimak (Bepica) je 1997. samo izostavljen na listi. Prelazak iz oporbene koalicije na listu HSS-a u istoj izbornoj jedinici uobičajen je za 90-e.\n\nZaključak za čišćenje baze: zapis 1997. SUPETAR, II. izborna jedinica #1 JOSIP KUZMANIĆ (HSS) treba odvojiti od Trogira/Okruga i pripojiti Josipu Kuzmaniću Bepici. [Primijenjeno: zapis prebačen na Josipa Kuzmanića Bepicu u split_persons.]"
+  },
   "JOSIP PETKOVIĆ|JOSIP PETKOVIĆ FAJNIK": {
    "date": "2026-12-19",
    "decision": "different",
    "note": ""
+  },
+  "JOSIP ŽUŽIĆ|JOSIP PINO ŽUŽIĆ": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Na temelju dostupnih podataka i javnih arhiva nije moguće sa sigurnošću potvrditi da se radi o istoj osobi, ali postoje snažni indiciji da su barem neki od ovih unosa različite osobe.\n\nGeografski i politički raskorak u istoj izbornoj godini (1993.): JOSIP PINO ŽUŽIĆ (IDS, Rovinj) vezan je uz Istru i regionalnu stranku IDS. JOSIP ŽUŽIĆ (HDZ, Krk) vezan je uz Primorsko-goransku županiju / otok Krk. JOSIP ŽUŽIĆ (HSS, Osječko-baranjska županija) nalazi se na sasvim drugom kraju Hrvatske i na listi druge stranke u istoj godini. Istodobno pojavljivanje na tri različite stranačke liste (HDZ, HSS, IDS) u tri različite regije 1993. godine u pravilu je crvena zastavica za homonime, a ne za jednu osobu.\n\nŠto bi ipak moglo upućivati na istu osobu: nadimak „Pino” — Josip Žužić i Josip Pino Žužić mogli bi biti varijante istog imena, ali samo ako se podudaraju godina rođenja, prebivalište i matični podaci.\n\nZaključak: Dok se ne potvrdi godina rođenja/prebivalište u izvornim listama iz 1993., nemoj ih tretirati kao istu osobu — najvjerojatnije je riječ o homonimima (posebno za osječko-baranjski HSS zapis), dok je za Josipa Žužića (HDZ) i Josipa Pina Žužića (IDS) potrebno provjeriti eventualnu lokalnu poveznicu."
   },
   "JOSIPA MARAŠ|JOSIPA MARAŠ KELIŠ": {
    "date": "2026-12-19",
@@ -190,6 +260,16 @@
    "decision": "different",
    "note": ""
   },
+  "MARINA KOVAČ|MARINA KOVAČ JURKOVIĆ": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Ne, radi se o dvije različite osobe. To potvrđuju različiti OIB-ovi, prebivališta i stranački angažmani:\n\nMarina Kovač (2015. Sabor, VI. izborna jedinica, Reformisti / Naprijed Hrvatska) — rođena 1962., s prebivalištem u Zagrebu. Na izborima 2015. osvojila je 470 glasova. [izvor: Narodne novine]\n\nMarina Kovač Jurković (2013. EP, HDSSB / HDSSD) — iz Dalja u Slavoniji (vlasnica obrta za promidžbu, usluge i trgovinu). Na izborima za Europski parlament 2013. osvojila je 189 glasova. [izvor: Zakon.hr]"
+  },
+  "MARKO ŠIMUNOVIĆ|MARKO VUČEMILOVIĆ ŠIMUNOVIĆ": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Ne, gotovo sigurno nije riječ o istoj osobi — radi se o dvojici različitih ljudi s različitim prezimenima, prebivalištima i političkim putevima:\n\nMarko Vučemilović-Šimunović (id 21805) bio je vezan uz Osijek i Osječko-baranjsku županiju (HDZ 1993. i 1997., zatim Demokratski centar – DC 2001.). Prema osmrtnicama, Marko Vučemilović-Šimunović (rođen 1946./1947.) preminuo je u rujnu 2021. godine i pokopan je na Centralnom groblju u Osijeku.\n\nMarko Šimunović (id 28257) vezan je uz Čađavicu u Virovitičko-podravskoj županiji, gdje je 2005. godine izabran u općinsko vijeće na listi SDP-a. U lokalnim se vijestima s tog područja (vezano uz poljoprivredu i općinu Čađavicu) spominje i 2022. godine, dakle nakon smrti osječkog Marka Vučemilović-Šimunovića.\n\nOsim što su u pitanju različite županije i suprotne političke opcije (HDZ/DC nasuprot SDP-u), i prezimena su im različita (dvojno prezime Vučemilović-Šimunović nasuprot Šimunović)."
+  },
   "MARTINA VLAŠIĆ|MARTINA VLAŠIĆ ILJKIĆ": {
    "date": "2026-12-25",
    "decision": "same",
@@ -209,6 +289,11 @@
    "date": "2026-12-24",
    "decision": "same",
    "note": ""
+  },
+  "NIKOLA LOŠIĆ|NIKOLA BONAČIĆ LOŠIĆ": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Ne, radi se o dvije različite osobe.\n\nIsti izborni ciklus (1997.) na različitim krajevima države: Oba unosa odnose se na lokalne izbore 1997. godine, ali u potpuno različitim općinama i županijama — Stari Jankovci (točnije Srijemske Laze u Vukovarsko-srijemskoj županiji) i Milna (na otoku Braču u Splitsko-dalmatinskoj županiji). Ista osoba ne može se istodobno kandidirati na lokalnim izborima u dvije različite jedinice lokalne samouprave.\n\nRazličita prezimena: Lošić je prezime prisutno u Slavoniji/Srijemu, dok je dvostruko prezime Bonačić Lošić (često pisano i s crticom, Bonačić-Lošić) tradicionalno vezano uz Milnu na Braču.\n\nRazličite političke opcije: 1997. godine Nikola Lošić u Starim Jankovcima nastupa za SDSS, dok Nikola Bonačić Lošić u Milni nastupa za HSLS (a kasnije nastavlja biti aktivan u lokalnoj politici Milne kao nositelj liste SDP-a)."
   },
   "NIKOLA PETROVIĆ|NIKOLA TVRTKO PETROVIĆ": {
    "date": "2026-12-24",
@@ -289,6 +374,11 @@
    "date": "2026-12-25",
    "decision": "different",
    "note": ""
+  },
+  "ŽELJKA BARIČEVIĆ|ŽELJKA ILIJAŠ BARIČEVIĆ": {
+   "date": "2026-12-25",
+   "decision": "different",
+   "note": "Gemini: Ne, radi se o dvije različite osobe.\n\nŽeljka Baričević (id 1978) — kandidatkinja Hrvatske stranke prava dr. Ante Starčević (HSP AS) u IX. izbornoj jedinici, s prebivalištem u Zadru (rođena 1981.). [izvor: 057info]\n\nŽeljka Ilijaš Baričević (id 138) — kandidatkinja Mosta u IV. izbornoj jedinici i na izborima za Europski parlament, rođena i živi u Virovitici (predsjednica Županijske organizacije Mosta Virovitičko-podravske županije i županijska vijećnica). [izvor: MOST]"
   },
   "ŽELJKO MANZONI|ŽELJKO MATEJ MANZONI": {
    "date": "2026-12-25",

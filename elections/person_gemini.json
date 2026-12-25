@@ -1651,5 +1651,12 @@
    "verdict": "DJELOMIČNO"
   }
  },
- "checked": "2026-12-19"
+ "checked": "2026-12-19",
+ "merges": {
+  "MARKO SKOKANDIĆ|MARKO SKOKANDIĆ MAKI": {
+   "verdict": "NEPOZNATO",
+   "note": "Na temelju samih podataka koje ste naveli ne može se sa sigurnošću potvrditi je li riječ o istoj osobi, ali postoje jaki razlozi za oprez:\n\nRazličit ID u bazi (31017 vs 26177): Sustav iz kojeg ste preuzeli podatke vodi ih kao dva odvojena zapisa (najvjerojatnije zato što su se imena razlikovala u nadimku „MAKI“ ili nisu imali iste osobne identifikatore poput JMBG-a/OIB-a za automatsko spajanje, osobito na izborima 1993.).\n\nRazličita politička opcija: Marko Skokandić (31017) pojavljuje se 2001. i 2021. na listama HSS-a (2021. u koaliciji HDZ–HSS–HSP). Marko Skokandić Maki (26177) pojavljuje se 1993. ispred HNS-a. (Naravno, u razdoblju od 8 godina, između 1993. i 2001., prelazak iz jedne stranke u drugu nije nemoguć, ali smanjuje vjerojatnost da je bez daljnje provjere riječ o istoj osobi.)\n\nKontekst prezimena: Skokandić je vrlo često i tipično prezime na otoku Korčuli (osobito u Žrnovu i gradu Korčuli), pa je lako moguće da su na lokalnoj razini u različitim desetljećima sudjelovala dva različita imenjaka i prezimenjaka — što je vjerojatno i razlog zašto je kandidat 1993. uz ime imao dodan nadimak Maki.\n\nAko spajate ili čistite zapise u bazi podataka, ove dvije stavke ne bi trebalo automatski spojiti dok se iz vanjskih izvora ne potvrdi.",
+   "sources": []
+  }
+ }
 }

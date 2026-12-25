@@ -34,6 +34,15 @@ def reviewed():
     return {'merges': data.get('merges', {}), 'splits': data.get('splits', {})}
 
 
+def gemini_merge_hints():
+    """{merge pair key: {"verdict", "note", "sources"}}: Gemini's answers on
+    merge pairs it could not settle (shown on the review page, no decision)."""
+    try:
+        return json.loads(GEMINI_PATH.read_text(encoding='utf-8')).get('merges', {})
+    except FileNotFoundError:
+        return {}
+
+
 def gemini_hints():
     """{split case key: {"verdict", "note", "sources": [{"url", "check"}]}}. `check`
     is ok (the page opens and prints the surname), pdf (not opened), noname or

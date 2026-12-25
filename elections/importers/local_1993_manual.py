@@ -24,6 +24,9 @@ MANUAL_WARDS = {
     ('01', 'SAMOBORA', 13): [('Branko Adamek', 'HSLS, HNS, HKDS', 993), ('Blaženka Horvat', 'HDZ', 466)],
     # 432 + 103 = 535 against 562 - 36 = 526: printed so.
     ('03', 'NOVSKA', 4): [('Ivica Kozić', 'HDZ', 432), ('Krešimir Stublija', '', 103)],
+    # Likewise "JOSIP DRAŽETIĆ ZDENKO FIALA": the 2nd candidate is Zdenko Fiala.
+    ('03', 'PETRINJA', 12): [('Josip Dražetić', 'HSS', 232), ('Zdenko Fiala', 'HSLS, HNS, SDP', 49),
+                             ('Srećko Rajan', 'HDZ', 231)],
     ('03', 'PETRINJA', 13): [('Ivan Roksa', 'HDZ', 193), ('Josip Vuić', 'HSS', 496)],
     ('04', 'local_county_assembly', 6): [('Zdenko Cindrić', 'HSP', 19), ('Ivan Mateša', 'HDZ', 97)],
     ('04', 'local_county_assembly', 12): [('Josip Goršćak', 'HSS', 1186), ('Miroslav Migalić', 'HDZ', 2408),
@@ -234,6 +237,10 @@ MANUAL_WARDS = {
                             ('Božidar Lovrić', 'HSLS', 96)],
     ('19', 'METKOVIĆ', 4): [('Mario Gabrić, dipl.ing.el.', 'HKDS', 128), ('Izvor Matičević', 'HDZ', 72),
                             ('Željko Mordžin', 'HSLS', 132)],
+    # OCR fused the 1st candidate's name into the 2nd's ("FRANJO CAREVIĆ ZDRAVKO
+    # KOLAR"); the scan prints them on two rows and elects Zdravko Kolar.
+    ('20', 'local_county_assembly', 16): [('Franjo Carević', 'KNS', 591), ('Zdravko Kolar', 'HSLS, SDP, HNS, SDH', 1804),
+                                          ('Mladen Kos', 'HSS', 599), ('Ivan Patafta', 'HDZ', 622)],
     ('20', 'local_county_assembly', 10): [('Zdravko Golubić', 'HSLS, SDP, HNS, SDH', 1380), ('Vinko Horvat', 'HKDU', 464),
                                           ('Stanislav Trstenjak', 'HDZ', 1346)],
     ('20', 'local_county_assembly', 18): [('Nikola Breznik', 'HSS', 550), ('Stjepan Cirković', 'KNS', 215),

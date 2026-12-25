@@ -22,7 +22,7 @@ from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 
 from elections.models import Candidacy, ListHolder, ParliamentMember
-from elections.person_review import gemini_hints, reviewed, save
+from elections.person_review import gemini_hints, gemini_merge_hints, reviewed, save
 
 from .merge_person_aliases import Command as Merge, keeps_short, pair_key
 from .split_persons import Command as Split, case_key, list_place, list_rows
@@ -101,10 +101,11 @@ def _records(person):
 
 
 def build():
-    merges = []
+    merges, merge_hints = [], gemini_merge_hints()
     for short, long, overlap, same_race, races, same_place in Merge.candidate_pairs():
         merges.append({
             'key': pair_key(Merge._name(short), Merge._name(long)),
+            'gemini': merge_hints.get(pair_key(Merge._name(short), Merge._name(long))),
             'short': {'id': short.pk, 'name': Merge._name(short), 'records': _records(short)},
             'long': {'id': long.pk, 'name': Merge._name(long), 'records': _records(long)},
             'keep': Merge._name(short if keeps_short(short, long) else long),
@@ -285,6 +286,7 @@ function mergeCard(c) {
   const side = p => `<div class="col-md-6"><div class="fw-bold">${esc(p.name)} <span class="text-muted small">id ${p.id}</span></div>${p.records.map(recHtml).join('') || '<div class="rec text-muted">bez zapisa</div>'}</div>`;
   return `<div class="case${d ? ' done' : ''}" data-kind="merges" data-key="${esc(c.key)}">
     <div class="mb-1">${flags}</div>
+    ${geminiHtml(c.gemini)}
     <div class="row g-3">${side(c.short)}${side(c.long)}</div>
     ${actions('merges', d, [['same', `Ista osoba (spoji u: ${esc(c.keep)})`, 'success'], ['different', 'Različite osobe', 'secondary']])}
   </div>`;

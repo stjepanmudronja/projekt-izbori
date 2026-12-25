@@ -345,6 +345,12 @@ KNOWN_DISTINCT = [
      'Krašić ("JOSIP PETKOVIĆ, dipl.oec.") is Josip Petković Fajnik, who leads '
      'lists there in later years; the other Josip Petković is another man',
      'JOSIP PETKOVIĆ FAJNIK'),
+    ('JOSIP KUZMANIĆ', '', [('local_council_ward', 1997, 42302)],
+     'Gemini (25 Dec 2026), applied at the data owner\'s request: the 1997 HSS '
+     'candidate in Supetar ward II is the Josip Kuzmanić "Bepica" of the same '
+     'ward in 1993; the other Josip Kuzmanić stood for HDZ in Trogir (1993) and '
+     'Okrug (1997), the same year',
+     'JOSIP KUZMANIĆ BEPICA'),
     ('JOSIP KUHARIĆ', '', [('local_city_council', 2005, 41)],
      "confirmed by the data's owner: the holder of the 2005 LS list in Zlatar is "
      'Josip Kastro Kuharić, who also held the 2001 one; the 1992 KNS - HSS '
