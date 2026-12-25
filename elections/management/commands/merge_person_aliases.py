@@ -137,6 +137,9 @@ KNOWN_COUNCILLORS = [
     ('MARKO JONJIĆ', 'vijećnik, Podbablje',
      "confirmed by the data's owner (25 Dec 2026); 5th on the HSP - Podbablje sutra "
      "list for Podbablje's council in 2021 and 2025, the HSP načelnik candidate of 2017"),
+    ('ANTE KUJUNDŽIĆ', 'vijećnik, Splitsko-dalmatinska županija',
+     "confirmed by the data's owner (25 Dec 2026); on Most's Splitsko-dalmatinska "
+     'assembly list in 2021 as in 2025, when he also ran for župan'),
 ]
 
 
