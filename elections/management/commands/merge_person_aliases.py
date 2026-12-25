@@ -121,6 +121,10 @@ KNOWN_ALIASES = [
     ('TOMISLAV MLADENOVIĆ', 'TOMISLAV -TOMICA MLADENOVIĆ',
      "confirmed by the data's owner; SDSS list holder in Popovac in 2001 "
      '(with the nickname "Tomica"), 2005 and 2009'),
+    ('MATE MALJKOVIĆ', 'MATE MALJKOVIĆ MOTIKA',
+     "confirmed by the data's owner; independent around Split and Kaštela: "
+     'Vijeće općina 1990 (Kaštela, with the nickname "Motika"), Sabor 1992 '
+     '(Split 2) and 1995 (XX.)'),
 ]
 
 
