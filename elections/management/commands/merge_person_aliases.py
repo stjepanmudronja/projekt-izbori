@@ -132,6 +132,10 @@ KNOWN_ALIASES = [
     ('VINKO FABRIS', 'VINKO BRACO FABRIS',
      "confirmed by the data's owner; HDZ in Korčula council wards, VI. in 1993 "
      '(with the nickname "Braco") and III. in 1997'),
+    ('MLADEN ILIJA KEŽIĆ', 'MLADEN KEŽIĆ',
+     "confirmed by the data's owner; Selca (Brač): the SDP list holder of 2001 "
+     'and the HNS-SDP načelnik candidate of 2009. The 2001 HSP list holder in '
+     'Ploče is another man, split off again in split_persons'),
 ]
 
 

@@ -332,6 +332,12 @@ KNOWN_DISTINCT = [
      'local_council_ward 1997: HSS in Imotski ward II — the Most Ante Kujundžić '
      "(Sabor 2020/2024, Podbablje 2017, župan 2025) was born in 1984 in Split, "
      "per the data's owner, so 13 in 1997"),
+    ('MLADEN ILIJA KEŽIĆ', 'Ploče, 2001.', [('local_city_council', 2001, 513)],
+     'local_city_council 2001: HSP list holder in Ploče, printed "Mladen Kežić" '
+     'and folded in by the MLADEN KEŽIĆ alias — the same year Mladen Ilija '
+     "Kežić led SDP's list in Selca, and nobody leads two councils' lists; "
+     "confirmed by the data's owner",
+     'MLADEN KEŽIĆ'),
     # An empty label moves the record onto the unlabelled row of the name in
     # the fifth field: here the same man, printed in 2005 without "Fajnik".
     ('JOSIP PETKOVIĆ', '', [('local_municipal_council', 2005, 21)],
