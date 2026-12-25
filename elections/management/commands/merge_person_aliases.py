@@ -125,6 +125,10 @@ KNOWN_ALIASES = [
      "confirmed by the data's owner; independent around Split and Kaštela: "
      'Vijeće općina 1990 (Kaštela, with the nickname "Motika"), Sabor 1992 '
      '(Split 2) and 1995 (XX.)'),
+    ('VELIMIR ĆOSIĆ', 'VELIMIR BRACO COSIĆ',
+     "confirmed by the data's owner; Imotski: HSS in ward VII in 1993, printed "
+     '"Velimir Braco Cosić" (nickname, Ć missing), and the 2005 independent '
+     'city list holder'),
 ]
 
 
