@@ -328,6 +328,10 @@ KNOWN_DISTINCT = [
      'local_council_ward 1993: SDP in Ploče ward IV — confirmed not the HSS '
      'Milan Poljak of Bistra (ward II 1997 as "Milan Poljak Boris", list '
      'holder 2005)'),
+    ('ANTE KUJUNDŽIĆ', 'Imotski, 1997.', [('local_council_ward', 1997, 41402)],
+     'local_council_ward 1997: HSS in Imotski ward II — the Most Ante Kujundžić '
+     "(Sabor 2020/2024, Podbablje 2017, župan 2025) was born in 1984 in Split, "
+     "per the data's owner, so 13 in 1997"),
     # An empty label moves the record onto the unlabelled row of the name in
     # the fifth field: here the same man, printed in 2005 without "Fajnik".
     ('JOSIP PETKOVIĆ', '', [('local_municipal_council', 2005, 21)],
