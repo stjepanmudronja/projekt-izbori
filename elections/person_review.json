@@ -672,6 +672,25 @@
    "name": "ANTE VUČEMILOVIĆ",
    "note": "Gemini: Najvjerojatnije nije ista osoba, nego su u nekoj bazi podataka (vjerojatno automatski ili po imenu i prezimenu) pogrešno spojena dva različita čovjeka istog imena i prezimena.\nEvo zašto:\nRazličiti gradovi na istim izborima (1997.)\nU istoj izbornoj godini (1997.) pojavljuje se i u Imotskom (Splitsko-dalmatinska županija) i u Bakru (Primorsko-goranska županija). Prema hrvatskom izbornom zakonu za lokalne izbore, kandidat mora imati prebivalište na području jedinice lokalne samouprave u kojoj se kandidira. Nemoguće je legalno istovremeno imati prebivalište u Imotskom i u Bakru i biti nositelj liste (#1) u oba grada na istim izborima.\nRazličit zapis prezimena (kvačice)\nU Imotskom je 1997. zapisan s dijakritičkim znakovima (VUČEMILOVIĆ), a u Bakru iste godine bez njih (VUCEMILOVIC). To je čest trag da je sustav naknadno normalizirao imena (uklanjanjem č/ć/š/ž) i spojio dva različita kandidata pod isti ID (17468).\nKontinuitet u Imotskom\nZapis iz 1997. (Imotski, HDZ) i 2001. (Imotski, nositelj liste HDZ–HSP) vrlo vjerojatno pripadaju istoj osobi (Ante Vučemilović iz Imotskog). Zapis iz Bakra (1997.) je gotovo sigurno druga osoba istog imena i prezimena (ili eventualno kandidat iz tog kraja s istim imenom), a greškom je pridružen istom ID-u.\nAko provjeravaš za neku evidenciju ili bazu podataka, najsigurnije je odvojiti Bakar 1997. kao zasebnu osobu (osim ako u izvornim listama DIP-a iz 1997. ne stoji datum rođenja ili adresa koji bi dokazali suprotno — što je zbog prebivališta praktički isključeno)."
   },
+  "ANTE VUKASOVIC|": {
+   "date": "2026-12-25",
+   "decision": "split",
+   "groups": [
+    {
+     "label": "Slavonski Brod, 1990.",
+     "selectors": [
+      [
+       "sabor_vur",
+       1990,
+       13,
+       "Nezavisni kandidat - ANTE VUKASOVIĆ"
+      ]
+     ]
+    }
+   ],
+   "name": "ANTE VUKASOVIĆ",
+   "note": "Gemini: Vrlo vjerojatno ne — najvjerojatnije se radi o dvjema različitim osobama koje su u bazi/popisu spojene pod istim ID-jem zbog podudaranja imena i prezimena (ili o pogrešci pri automatskom spajanju zapisa).\nZašto je to vjerojatno greška u spajanju (ID 11021)\nRazličito prebivalište u službenim zapisima: U arhivskim rezultatima izbora 1990. javljaju se dva odvojena upisa — Ante Vukasović, Zagreb (Hrvatska demokratska stranka / Koalicija narodnog sporazuma) i Ante Vukasović, Slavonski Brod (nezavisni kandidat).\nizbori.hr\nStranački vs. nezavisni status na istim izborima: Iako je teoretski moguće da netko promijeni angažman ili se pojavi na različitim razinama/vijećima, kombinacija stranačkog kandidata (HDS – KNS) u jednoj jedinici (Korčula, DPV) i nezavisnog kandidata u drugoj jedinici (Slavonski Brod I, VUR) bez ikakve napomene o promjeni često je tipičan znak entity resolution greške u bazama kandidata.\nPoznati kontekst imena: Prof.\n dr.\n sc.\n Ante Vukasović (1929.–2021.), pedagog i sveučilišni profesor u Zagrebu, bio je povezan s HDS-om (dopredsjednik 1989.–1992.), što se prirodnije uklapa u zagrebački/HDS zapis nego u nezavisnu kandidaturu iz Slavonskog Broda — no to samo po sebi ne dokazuje da slavonskobrodski kandidat nije imenjak.\nogranak hpkz bjelovar\n+ 1\nŠto provjeriti da budete 100 % sigurni\nIzvorne kandidacijske liste (1990.): Usporedite datum rođenja, JMBG/OIB (ako je dostupan u arhivi), zanimanje i adresu u zapisnicima izbornih povjerenstava za 80. IJ (DPV) i 13. IJ (VUR) te u arhivi DIP-a (izbori.hr).\nLogiku ID-ja u bazi: Provjerite koristi li sustav ID 11021 za osobu (pa je riječ o pogrešnom spajanju) ili za kandidaturu/zapis (pa je greška u prikazu)."
+  },
   "ANTUN BRANKOVIC|": {
    "date": "2026-12-25",
    "decision": "split",
@@ -749,6 +768,25 @@
    ],
    "name": "ANTUN KOVAČ",
    "note": "Gemini: Na temelju javno dostupnih podataka ne može se pouzdano potvrditi da je riječ o istoj osobi — dapače, u ovakvim izbornim bazama i arhivima (gdje se osobe često spajaju po istom imenu i prezimenu, osobito kad nema OIB-a, datuma rođenja ili adrese) ovo je vrlo vjerojatno greška spajanja (false positive), barem za dio stavki.\nZašto je spajanje upitno\nTri geografski udaljene sredine u kratkom roku\nBeli Manastir\n (Baranja / Osječko-baranjska županija)   \nZavod za kulturu vojvođanskih Hrvata\nMeđimurska županija\n (krajnji sjever Hrvatske)   \nNacionalna i sveučilišna knjižnica u Zagrebu\nDežanovac\n (zapadna Slavonija / Bjelovarsko-bilogorska županija)\nizbori.hr\nIako selidbe nisu nemoguće, nositelji lista i kandidati na lokalnim izborima 1993. i 2005. obično su lokalno vezani ljudi.\nIstovremene kandidature na dva kraja države 1993.\nObje stavke iz 1993. vode se kao #1 (nositelj/prvi na listi HDZ-a) — jedna u Belom Manastiru, a druga u Međimurskoj županiji. U praksi je to znatno češće znak dviju različitih osoba istog imena i prezimena nego jedne osobe.\nPromjena stranke (HDZ → HSP)\nSama promjena stranke između 1993. i 2005. ne dokazuje da nisu ista osoba (prelasci su u hrvatskoj politici česti), ali u kombinaciji s različitim regijama i nedostatkom jedinstvenog identifikatora dodatno slabi pretpostavku da je to jedan čovjek.\nizbori.hr\nTehnička napomena za id 24763\nAko taj ID dolazi iz neke neslužbene baze, arhiva ili agregatora kandidata, interni ID često označava zapis/profil u bazi, a ne pravno potvrđen identitet osobe (javni podaci o samom id 24763 nisu pronađeni)."
+  },
+  "ANTUN LOVRIC|": {
+   "date": "2026-12-25",
+   "decision": "split",
+   "groups": [
+    {
+     "label": "Slavonska Požega, 1990.",
+     "selectors": [
+      [
+       "sabor_vo",
+       1990,
+       83,
+       "HSLS, HDS, SDSH, HKDS - KNS"
+      ]
+     ]
+    }
+   ],
+   "name": "ANTUN LOVRIĆ",
+   "note": "Gemini: Na temelju samih podataka koje ste naveli i dostupnih javnih izvora, nije moguće sa sigurnošću potvrditi da je riječ o istoj osobi — zapravo, ovdje ima ozbiljnih razloga za sumnju da su spojena dva različita kandidata (ili da je barem jedan unos pogrešno grupiran pod isti ID).\nZašto se čini vjerojatnijim da su u pitanju dvije osobe\nRazličita geografska i izborna uporišta: Jedan zapis veže se uz 83. izbornu jedinicu – Slavonska Požega (prebivalište/mjesto [Slavonska Požega]), a druga dva uz 142. izbornu jedinicu – Osijek s naznakom [Bošnjaci] (kraj Županje). U 1990. to su udaljene sredine u različitim dijelovima Slavonije.\nunios.hr\nRazličite stranačke kombinacije unutar KNS-a: U Slavonskoj Požegi navedena je koalicija HSLS, HDS, SDSH, HKDS – KNS, dok je u Bošnjacima naveden HSS – KNS.\nWikipedia\nPovijesni trag u Saboru: U javnim zapisima o prvom sazivu Hrvatskoga sabora (1990.) pojavljuje se zastupnik Antun Lovrić (HSS–KNS), što se prirodno poklapa s unosima za Vijeće udruženog rada (VUR) u izbornoj jedinici Osijek / Bošnjaci.\n Za kandidata iz Slavonske Požege (VO) iz ovih podataka se ne vidi potvrda da je to ista osoba.   \n| Hrvatski sabor\nKada bi ipak mogla biti ista osoba?\nU izborima 1990. bilo je tehnički moguće da se netko kandidira u dva različita vijeća Sabora (npr. Vijeće općina i Vijeće udruženog rada) u istom izbornom ciklusu, pa se u bazama podataka (poput onih koje dodjeljuju interni id po imenu i prezimenu) takvi zapisi ponekad automatski spoje."
   },
   "ANTUN MATIC|": {
    "date": "2026-12-25",
@@ -2754,6 +2792,36 @@
    ],
    "name": "IVAN MIJIĆ",
    "note": "Gemini: Gotovo je sigurno da nije riječ o istoj osobi, već su u bazi podataka greškom spojena najmanje dva različita čovjeka s istim imenom i prezimenom.\nEvo zašto je to praktički nemoguće da bude jedna osoba:\nDva različita grada i županije na istim izborima (1997.)\nTe iste 1997. godine lokalni izbori u Hrvatskoj održani su istovremeno (1997.).\nPrema izbornom zakonu, kandidat na lokalnim izborima može se kandidirati samo u jednoj općini ili gradu – onoj u kojoj ima prijavljeno prebivalište. Jedna osoba ne može istovremeno biti nositelj liste u Sinju (Splitsko-dalmatinska županija) i u Skradinu (Šibensko-kninska županija).\nDvije različite stranke istovremeno (1997.)\nU Sinju je kandidat HDZ-a (što se poklapa s njegovom kandidaturom za HDZ u Sinju i 1993. godine).\nU Skradinu je kandidat HSS-a.\nZaključak za bazu podataka (id 19304):\nOvdje se radi o klasičnoj grešci automatskog spajanja zapisa (entity resolution) isključivo na temelju podudaranja imena i prezimena (\"IVAN MIJIĆ\"). Zapisi iz Sinja (1993. i 1997., HDZ) vrlo vjerojatno pripadaju istoj osobi, dok zapis iz Skradina (1997., HSS) treba odvojiti u zaseban ID."
+  },
+  "IVAN MILAS|": {
+   "date": "2026-12-25",
+   "decision": "split",
+   "groups": [
+    {
+     "label": "Slavonski Brod, 1990.",
+     "selectors": [
+      [
+       "sabor_vur",
+       1990,
+       13,
+       "Savez komunista Hrvatske - Stranka demok"
+      ]
+     ]
+    },
+    {
+     "label": "Zmijavci, 2009.",
+     "selectors": [
+      [
+       "local_mayor",
+       2009,
+       467,
+       "IVAN MILAS, dipl.iur."
+      ]
+     ]
+    }
+   ],
+   "name": "IVAN MILAS",
+   "note": "Gemini: Ne – gotovo sigurno nije ista osoba, nego je riječ o spajanju zapisa više različitih kandidata istog imena i prezimena (tipična greška u izbornim bazama koje grupiraju kandidate samo po imenu, prezimenu ili internom ID-u).\nŠto se poklapa (HDZ / Sabor 1990. i 1992.)\nVečernji.hr\n1990. (Sabor DPV, Zagreb – Peščenica, HDZ)\n i 1992. (Sabor, LVII. izborna jedinica, HDZ) odnose se na poznatog HDZ-ova političara i pravnika Ivana Milasa (1939.–2011.), rodom iz Zmijavaca, koji je u prvim višestranačkim izborima ušao u Sabor.\nVečernji.hr\n+ 1\nZašto ostale stavke gotovo sigurno ne pripadaju njemu\n1990. Sabor VUR · Slavonski Brod I (SKH – SDP): U izborima 1990. u Slavonskom Brodu doista je postojao kandidat Ivan Milas na listi SKH–SDP-a.\n Međutim, HDZ-ov Ivan Milas bio je politički emigrant u Austriji do veljače 1990., član Središnjeg odbora HDZ-a i kandidat/zastupnik HDZ-a u Saboru – nema nikakvih indicija da je istodobno nastupao za SKH–SDP u Slavonskom Brodu.\nSrce | Sveučilišni računski centar\n+ 1\n2009. načelnik · Zmijavci (nezavisni kandidat):\n Iako je poznati Ivan Milas rođen u Zmijavcima i tamo preminuo 2011., iz Sabora se povukao 2003., a izvještaji o njegovoj smrti navode da je već više od dvije godine prije smrti (dakle od oko 2009.) bio teško bolestan nakon srčane operacije i komatoznog stanja te slabo pokretan (dok je načelnik općine u tom kontekstu spominjan kao Miroslav Karoglan).\n Zato nezavisna kandidatura za načelnika 2009. najvjerojatnije pripada nekom drugom imenjaku iz istog kraja (ili je riječ o koliziji podataka u bazi).   \nVečernji.hr\n+ 1"
   },
   "IVAN MILICEVIC|": {
    "date": "2026-12-25",
